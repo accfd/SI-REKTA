@@ -16,7 +16,6 @@ import {
   GitBranch,
   Workflow,
   GraduationCap,
-  Building2,
   Sliders,
   RefreshCw,
 } from 'lucide-react';
@@ -1033,98 +1032,115 @@ export const InformasiPage: React.FC<InformasiPageProps> = ({ setActiveTab }) =>
       </section>
 
       {/* I. Manfaat dan batasan sistem */}
-      <section id="manfaat-batasan" className="scroll-mt-6 space-y-6">
-        {/* Manfaat */}
+      <section id="manfaat-batasan" className="scroll-mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* A. Manfaat bagi Mahasiswa */}
         <div className="bg-white p-5 sm:p-8 rounded-3xl border border-stone-200/90 shadow-xs space-y-5">
-          <div className="space-y-1">
-            <div className="flex items-center space-x-2 text-brand-700 font-bold text-xs uppercase tracking-wider">
-              <CheckCircle2 className="w-4 h-4 shrink-0" />
-              <span>Manfaat Sistem</span>
+          <div className="flex items-center space-x-3">
+            <div className="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0">
+              <GraduationCap className="w-5 h-5" />
             </div>
-            <h2 className="text-lg sm:text-xl font-bold text-stone-900">
-              Manfaat SI-REKTA bagi Mahasiswa dan Departemen
-            </h2>
+            <div>
+              <div className="text-brand-700 font-bold text-xs uppercase tracking-wider">
+                Manfaat Sistem
+              </div>
+              <h2 className="text-lg sm:text-xl font-bold text-stone-900">
+                Manfaat bagi Mahasiswa
+              </h2>
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="p-5 rounded-2xl bg-brand-50/40 border border-brand-100 space-y-3">
-              <div className="flex items-center space-x-2.5">
-                <div className="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0">
-                  <GraduationCap className="w-4 h-4" />
-                </div>
-                <h3 className="text-sm sm:text-base font-bold text-stone-900">Bagi Mahasiswa</h3>
+          <div className="space-y-3">
+            <div className="p-4 rounded-2xl bg-brand-50/40 border border-brand-100 flex items-start space-x-3">
+              <CheckCircle2 className="w-4 h-4 text-brand-600 shrink-0 mt-0.5" />
+              <div>
+                <h3 className="text-sm font-bold text-stone-900">
+                  Mempercepat Pencarian Calon Pembimbing
+                </h3>
+                <p className="text-xs sm:text-sm text-stone-600 mt-0.5 leading-relaxed">
+                  Membantu mahasiswa menemukan calon dosen pembimbing berdasarkan topik TA tanpa harus menelusuri informasi dosen satu per satu.
+                </p>
               </div>
-              <ul className="space-y-2 text-xs sm:text-sm text-stone-700 leading-relaxed">
-                <li className="flex items-start space-x-2">
-                  <CheckCircle2 className="w-4 h-4 text-brand-600 shrink-0 mt-0.5" />
-                  <span>Mempercepat pencarian calon dosen pembimbing.</span>
-                </li>
-                <li className="flex items-start space-x-2">
-                  <CheckCircle2 className="w-4 h-4 text-brand-600 shrink-0 mt-0.5" />
-                  <span>Membantu membandingkan keahlian dosen dengan topik TA.</span>
-                </li>
-                <li className="flex items-start space-x-2">
-                  <CheckCircle2 className="w-4 h-4 text-brand-600 shrink-0 mt-0.5" />
-                  <span>Memudahkan penelusuran riwayat bimbingan dan publikasi.</span>
-                </li>
-              </ul>
             </div>
 
-            <div className="p-5 rounded-2xl bg-copper-50/40 border border-copper-100 space-y-3">
-              <div className="flex items-center space-x-2.5">
-                <div className="w-9 h-9 rounded-xl bg-copper-600 text-white flex items-center justify-center shrink-0">
-                  <Building2 className="w-4 h-4" />
-                </div>
-                <h3 className="text-sm sm:text-base font-bold text-stone-900">Bagi Departemen</h3>
+            <div className="p-4 rounded-2xl bg-brand-50/40 border border-brand-100 flex items-start space-x-3">
+              <CheckCircle2 className="w-4 h-4 text-brand-600 shrink-0 mt-0.5" />
+              <div>
+                <h3 className="text-sm font-bold text-stone-900">
+                  Membantu Membandingkan Keahlian Dosen
+                </h3>
+                <p className="text-xs sm:text-sm text-stone-600 mt-0.5 leading-relaxed">
+                  Memudahkan mahasiswa melihat kesesuaian keahlian dosen dengan topik TA yang diajukan.
+                </p>
               </div>
-              <ul className="space-y-2 text-xs sm:text-sm text-stone-700 leading-relaxed">
-                <li className="flex items-start space-x-2">
-                  <CheckCircle2 className="w-4 h-4 text-copper-600 shrink-0 mt-0.5" />
-                  <span>Membantu mahasiswa memanfaatkan data akademik yang sudah tersedia.</span>
-                </li>
-                <li className="flex items-start space-x-2">
-                  <CheckCircle2 className="w-4 h-4 text-copper-600 shrink-0 mt-0.5" />
-                  <span>Menyediakan informasi keahlian dosen dalam bentuk yang lebih mudah ditelusuri.</span>
-                </li>
-                <li className="flex items-start space-x-2">
-                  <CheckCircle2 className="w-4 h-4 text-copper-600 shrink-0 mt-0.5" />
-                  <span>Menjadi alat bantu awal dalam proses pencarian calon pembimbing.</span>
-                </li>
-              </ul>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-brand-50/40 border border-brand-100 flex items-start space-x-3">
+              <CheckCircle2 className="w-4 h-4 text-brand-600 shrink-0 mt-0.5" />
+              <div>
+                <h3 className="text-sm font-bold text-stone-900">
+                  Memudahkan Penelusuran Informasi Dosen
+                </h3>
+                <p className="text-xs sm:text-sm text-stone-600 mt-0.5 leading-relaxed">
+                  Memudahkan mahasiswa melihat riwayat bimbingan TA dan publikasi ilmiah dosen melalui satu sistem.
+                </p>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Batasan */}
-        <div className="bg-white p-5 sm:p-8 rounded-3xl border border-stone-200/90 shadow-xs space-y-4">
-          <div className="space-y-1">
-            <div className="flex items-center space-x-2 text-rose-600 font-bold text-xs uppercase tracking-wider">
-              <ShieldAlert className="w-4 h-4 shrink-0" />
-              <span>Batasan Sistem</span>
+        {/* B. Batasan Sistem */}
+        <div className="bg-white p-5 sm:p-8 rounded-3xl border border-stone-200/90 shadow-xs space-y-5">
+          <div className="flex items-center space-x-3">
+            <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 flex items-center justify-center shrink-0">
+              <ShieldAlert className="w-5 h-5" />
             </div>
-            <h2 className="text-lg sm:text-xl font-bold text-stone-900">
-              Hal yang Perlu Diperhatikan Pengguna
-            </h2>
+            <div>
+              <div className="text-rose-600 font-bold text-xs uppercase tracking-wider">
+                Ruang Lingkup
+              </div>
+              <h2 className="text-lg sm:text-xl font-bold text-stone-900">
+                Batasan Sistem
+              </h2>
+            </div>
           </div>
 
-          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm text-stone-700 leading-relaxed">
-            <li className="p-3.5 rounded-2xl bg-stone-50 border border-stone-200/80 flex items-start space-x-2.5">
+          <div className="space-y-3">
+            <div className="p-4 rounded-2xl bg-stone-50 border border-stone-200/80 flex items-start space-x-3">
               <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-              <span>Rekomendasi didasarkan pada kemiripan teks antara judul TA masukan dan data judul dosen.</span>
-            </li>
-            <li className="p-3.5 rounded-2xl bg-stone-50 border border-stone-200/80 flex items-start space-x-2.5">
+              <div>
+                <h3 className="text-sm font-bold text-stone-900">
+                  Hanya Memberikan Rekomendasi
+                </h3>
+                <p className="text-xs sm:text-sm text-stone-600 mt-0.5 leading-relaxed">
+                  SI-REKTA membantu menemukan calon dosen pembimbing, tetapi tidak menentukan dosen pembimbing secara resmi.
+                </p>
+              </div>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-stone-50 border border-stone-200/80 flex items-start space-x-3">
               <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-              <span>Kualitas rekomendasi bergantung pada kelengkapan dan kualitas data yang tersedia.</span>
-            </li>
-            <li className="p-3.5 rounded-2xl bg-stone-50 border border-stone-200/80 flex items-start space-x-2.5">
+              <div>
+                <h3 className="text-sm font-bold text-stone-900">
+                  Berdasarkan Kemiripan Teks
+                </h3>
+                <p className="text-xs sm:text-sm text-stone-600 mt-0.5 leading-relaxed">
+                  Rekomendasi dihasilkan berdasarkan kemiripan teks antara judul TA mahasiswa dan informasi keahlian dosen menggunakan TF-IDF dan Cosine Similarity.
+                </p>
+              </div>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-stone-50 border border-stone-200/80 flex items-start space-x-3">
               <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-              <span>Sistem belum mempertimbangkan kuota dan ketersediaan dosen untuk menerima bimbingan.</span>
-            </li>
-            <li className="p-3.5 rounded-2xl bg-stone-50 border border-stone-200/80 flex items-start space-x-2.5">
-              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-              <span>Hasil rekomendasi tidak menggantikan keputusan resmi dan ketentuan Departemen Sistem Informasi.</span>
-            </li>
-          </ul>
+              <div>
+                <h3 className="text-sm font-bold text-stone-900">
+                  Tidak Menjamin Kesediaan Dosen
+                </h3>
+                <p className="text-xs sm:text-sm text-stone-600 mt-0.5 leading-relaxed">
+                  Dosen yang muncul dalam hasil rekomendasi belum tentu bersedia atau tersedia untuk membimbing mahasiswa.
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 

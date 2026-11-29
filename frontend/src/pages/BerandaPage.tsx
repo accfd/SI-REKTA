@@ -41,7 +41,7 @@ export const BerandaPage: React.FC<BerandaPageProps> = ({ setActiveTab, onSelect
   return (
     <div className="space-y-16">
       {/* Hero Section */}
-      <section className="relative overflow-hidden rounded-3xl bg-white border border-stone-200/90 shadow-xl px-5 py-10 sm:px-12 sm:py-20">
+      <section className="relative overflow-hidden rounded-3xl bg-white border border-stone-200/90 shadow-xl px-5 py-10 sm:px-12 sm:py-20 xl:pb-24">
         {/* Subtle Dot-Grid Background */}
         <div
           className="absolute inset-0 opacity-45 pointer-events-none"
@@ -75,7 +75,7 @@ export const BerandaPage: React.FC<BerandaPageProps> = ({ setActiveTab, onSelect
             <Cpu className="w-4 h-4" />
           </div>
           <div>
-            <div className="text-[11px] font-bold text-stone-800">TF-IDF N-Gram</div>
+            <div className="text-[11px] font-bold text-stone-800">TF-IDF N-Gram (1,2)</div>
             <div className="text-[10px] text-stone-400">8.332 Fitur Teks</div>
           </div>
         </div>
@@ -112,7 +112,7 @@ export const BerandaPage: React.FC<BerandaPageProps> = ({ setActiveTab, onSelect
         </div>
 
         {/* Floating Tilted Preview Card - Bottom Left (Desktop) */}
-        <div className="hidden xl:block absolute -bottom-5 left-6 z-10 w-60 -rotate-3 bg-white rounded-2xl border border-stone-200/90 shadow-lg p-3.5">
+        <div className="hidden xl:block absolute bottom-4 left-6 z-10 w-60 -rotate-3 bg-white rounded-2xl border border-stone-200/90 shadow-lg p-3.5">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[10px] font-bold uppercase tracking-wider text-brand-700">Top-3 Rekomendasi</span>
             <span className="px-1.5 py-0.5 rounded-md bg-brand-50 text-brand-700 text-[10px] font-bold">Instan</span>
@@ -134,14 +134,14 @@ export const BerandaPage: React.FC<BerandaPageProps> = ({ setActiveTab, onSelect
         </div>
 
         {/* Floating Tilted Preview Card - Bottom Right (Desktop) */}
-        <div className="hidden xl:block absolute -bottom-5 right-6 z-10 w-60 rotate-3 bg-white rounded-2xl border border-stone-200/90 shadow-lg p-3.5">
+        <div className="hidden xl:block absolute bottom-4 right-6 z-10 w-60 rotate-3 bg-white rounded-2xl border border-stone-200/90 shadow-lg p-3.5">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[10px] font-bold uppercase tracking-wider text-stone-500">Evaluasi Model</span>
-            <span className="px-1.5 py-0.5 rounded-md bg-copper-50 text-copper-700 text-[10px] font-bold">79.65%</span>
+            <span className="px-1.5 py-0.5 rounded-md bg-copper-50 text-copper-700 text-[10px] font-bold">Top-3</span>
           </div>
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <div>
-              <div className="flex justify-between text-[10px] text-stone-600 mb-1">
+              <div className="flex justify-between text-[10px] text-stone-600 mb-0.5">
                 <span>Hit Rate@3</span>
                 <span className="font-bold text-brand-700">79.65%</span>
               </div>
@@ -150,12 +150,21 @@ export const BerandaPage: React.FC<BerandaPageProps> = ({ setActiveTab, onSelect
               </div>
             </div>
             <div>
-              <div className="flex justify-between text-[10px] text-stone-600 mb-1">
+              <div className="flex justify-between text-[10px] text-stone-600 mb-0.5">
                 <span>Recall@3</span>
                 <span className="font-bold text-copper-600">75.22%</span>
               </div>
               <div className="h-1.5 rounded-full bg-stone-100 overflow-hidden">
                 <div className="h-full w-[75%] rounded-full bg-copper-500" />
+              </div>
+            </div>
+            <div>
+              <div className="flex justify-between text-[10px] text-stone-600 mb-0.5">
+                <span>MRR@3</span>
+                <span className="font-bold text-stone-700">61.36%</span>
+              </div>
+              <div className="h-1.5 rounded-full bg-stone-100 overflow-hidden">
+                <div className="h-full w-[61%] rounded-full bg-stone-600" />
               </div>
             </div>
           </div>
