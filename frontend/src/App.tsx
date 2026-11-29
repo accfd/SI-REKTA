@@ -237,7 +237,7 @@ export const App: React.FC = () => {
             />
           )}
 
-          {activeTab === 'informasi' && <InformasiPage />}
+          {activeTab === 'informasi' && <InformasiPage setActiveTab={navigateToTab} />}
         </main>
 
         <Footer />
