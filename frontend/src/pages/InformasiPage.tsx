@@ -4,7 +4,6 @@ import {
   Target,
   Layers,
   Cpu,
-  Database,
   BarChart3,
   ShieldAlert,
   CheckCircle2,
@@ -14,7 +13,6 @@ import {
   Server,
   HardDrive,
   GitBranch,
-  Workflow,
   GraduationCap,
   Sliders,
   RefreshCw,
@@ -76,81 +74,46 @@ const GOALS: TextItem[] = [
 const OFFLINE_STEPS: TextItem[] = [
   {
     title: 'Pengumpulan Data',
-    desc: 'Mengambil data riwayat bimbingan TA dan publikasi ilmiah dosen dari sumber data jurusan.',
+    desc: 'Menghimpun data riwayat bimbingan TA dan publikasi ilmiah 17 dosen DSI.',
   },
   {
-    title: 'Pembersihan dan Persiapan Data',
-    desc: 'Membersihkan data kosong, memotong ekor sitasi jurnal, menyeragamkan nama dosen, dan menyusun relasi dokumen.',
+    title: 'Pembersihan & Integrasi',
+    desc: 'Membersihkan, menyeragamkan nama dosen, dan menyatukan dua sumber data.',
   },
   {
     title: 'Text Preprocessing',
-    desc: 'Mengubah huruf menjadi kecil, menghapus tanda baca, dan menyaring kata henti akademik.',
+    desc: 'Menormalisasi teks dan menyaring kata tidak relevan sebelum ekstraksi fitur.',
   },
   {
-    title: 'Pembentukan Fitur TF-IDF',
-    desc: 'Mengubah dokumen training menjadi angka berdasarkan bobot kata tunggal dan frasa dua kata.',
+    title: 'Pembobotan TF-IDF',
+    desc: 'Mengubah dokumen training menjadi vektor bobot kata dan frasa.',
   },
   {
-    title: 'Pembentukan Profil Keahlian Dosen',
-    desc: 'Merata-ratakan vektor dokumen milik setiap dosen, lalu dinormalisasi L2 menjadi 17 vektor profil.',
+    title: 'Profil 17 Dosen',
+    desc: 'Merata-ratakan vektor dokumen tiap dosen lalu dinormalisasi L2 menjadi matriks profil.',
   },
 ];
 
 const REALTIME_STEPS: TextItem[] = [
   {
     title: 'Input Judul TA',
-    desc: 'Mahasiswa memasukkan judul atau rencana topik TA (6 sampai 30 kata).',
+    desc: 'Mahasiswa mengirim judul (6–30 kata) dari Frontend ke Backend (POST /api/recommend).',
   },
   {
-    title: 'Preprocessing Teks',
-    desc: 'Teks masukan dibersihkan dengan aturan yang sama seperti saat pelatihan.',
+    title: 'Validasi & Preprocessing',
+    desc: 'FastAPI memvalidasi judul, lalu teks dibersihkan dengan aturan yang sama seperti training.',
   },
   {
     title: 'Transformasi TF-IDF',
-    desc: 'Teks diubah menjadi vektor memakai kamus dan bobot IDF dari data training.',
+    desc: 'Teks diubah menjadi vektor memakai vectorizer.joblib hasil training.',
   },
   {
-    title: 'Hitung Cosine Similarity',
-    desc: 'Vektor masukan dibandingkan dengan 17 vektor profil keahlian dosen.',
+    title: 'Cosine Similarity',
+    desc: 'Vektor kueri dibandingkan terhadap 17 profil dosen pada matriks_tfidf_profil_dosen.npz.',
   },
   {
-    title: 'Urutkan Top-3',
-    desc: 'Nilai kemiripan diurutkan dan tiga dosen teratas ditampilkan.',
-  },
-];
-
-const INTEGRATION_FLOW = [
-  {
-    actor: 'Frontend',
-    action: 'Mahasiswa mengisi judul TA pada halaman Cari Dosen (/cari).',
-  },
-  {
-    actor: 'Frontend ke Backend',
-    action: 'Frontend mengirim permintaan POST /api/recommend berisi judul masukan.',
-  },
-  {
-    actor: 'Backend API',
-    action: 'FastAPI memeriksa panjang judul (6 sampai 30 kata) melalui fungsi validasi_judul.',
-  },
-  {
-    actor: 'Recommender Engine',
-    action: 'Teks diproses, diubah dengan vectorizer.joblib, lalu dihitung Cosine Similarity terhadap matriks profil dosen.',
-  },
-  {
-    actor: 'Recommender Engine',
-    action: 'Tiga dosen dengan nilai tertinggi dipilih beserta kata kunci yang cocok. Skor mentah hanya dipakai di internal sistem.',
-  },
-  {
-    actor: 'Backend + MySQL',
-    action: 'Backend mengambil nama, kelompok keahlian, jumlah dokumen, dan kata kunci keahlian dosen dari sirekta_db.',
-  },
-  {
-    actor: 'Frontend',
-    action: 'Halaman rekomendasi menampilkan tiga dosen teratas beserta kata kunci yang cocok.',
-  },
-  {
-    actor: 'Frontend + Backend',
-    action: 'Mahasiswa dapat membuka profil dosen (/dosen/:slug) yang memanggil GET /api/dosen/{id}/documents untuk melihat riwayat TA dan publikasi.',
+    title: 'Top-3 & Detail Dosen',
+    desc: 'Backend melengkapi 3 dosen teratas dari MySQL lalu menampilkannya beserta kata kunci cocok.',
   },
 ];
 
@@ -202,33 +165,6 @@ const TFIDF_SETTINGS = [
     value: 'True',
     source: 'Bawaan scikit-learn',
     note: 'Mengaktifkan pembobotan keunikan kata di seluruh dokumen training.',
-  },
-];
-
-const DATA_PROCESSING_ITEMS: TextItem[] = [
-  {
-    title: 'Data Cleaning',
-    desc: 'Mengubah tanda "-" menjadi nilai kosong, mengeluarkan 2 baris TA tanpa pembimbing, memotong ekor sitasi jurnal, menghapus artefak "JMKSP" (judul sah seperti "GIS" tetap dijaga), dan menghapus duplikasi.',
-  },
-  {
-    title: 'Data Standardization',
-    desc: 'Menyeragamkan variasi penulisan nama pembimbing 1 dan 2 melalui daftar alias agar sesuai dengan 17 nama baku dosen DSI.',
-  },
-  {
-    title: 'Text Preprocessing',
-    desc: 'Mengubah huruf menjadi kecil, menghapus URL dan tanda baca, lalu merapikan spasi.',
-  },
-  {
-    title: 'Hybrid Academic Stopwords (3 Lapisan)',
-    desc: 'Menyaring kata hubung bahasa Indonesia dan Inggris, kata templat judul skripsi (seperti pembangunan atau perancangan), serta nama institusi dan istilah umum jurusan.',
-  },
-  {
-    title: 'Tanpa Stemming',
-    desc: 'Bentuk asli kata dipertahankan agar istilah teknologi berbahasa Indonesia maupun Inggris tidak rusak akibat pemotongan imbuhan.',
-  },
-  {
-    title: 'Data Integration',
-    desc: 'Menggabungkan 707 relasi bimbingan TA dan 610 publikasi ilmiah menjadi 1.317 baris relasi dosen dan dokumen.',
   },
 ];
 
@@ -305,7 +241,7 @@ const SectionHeader: React.FC<SectionHeaderProps> = ({
   title,
   description,
 }) => (
-  <div className="max-w-3xl space-y-2">
+  <div className="space-y-2">
     <div className={`flex items-center space-x-2 font-bold text-xs uppercase tracking-wider ${eyebrowClass}`}>
       <Icon className="w-4 h-4 shrink-0" />
       <span>
@@ -313,7 +249,7 @@ const SectionHeader: React.FC<SectionHeaderProps> = ({
       </span>
     </div>
     <h2 className="text-xl sm:text-2xl font-extrabold text-stone-900 tracking-tight">{title}</h2>
-    {description && <p className="text-sm text-stone-600 leading-relaxed">{description}</p>}
+    {description && <p className="text-sm text-stone-600 leading-relaxed max-w-3xl">{description}</p>}
   </div>
 );
 
@@ -447,8 +383,6 @@ export const InformasiPage: React.FC<InformasiPageProps> = ({ setActiveTab }) =>
   // Nilai dari API GET /api/info dengan fallback terverifikasi dari metadata_model.json dan sirekta.sql
   const jumlahDosen = info?.jumlah_dosen ?? 17;
   const jumlahFitur = info?.jumlah_fitur_tfidf ?? 8332;
-  const totalTa = info?.total_riwayat_ta ?? 623;
-  const totalPub = info?.total_publikasi ?? 610;
   const hitRate = info?.hit_rate_at_3 ?? 79.65;
   const recallAt3 = info?.recall_at_3 ?? 75.22;
 
@@ -466,29 +400,16 @@ export const InformasiPage: React.FC<InformasiPageProps> = ({ setActiveTab }) =>
     <div className="space-y-8 sm:space-y-10">
       {/* Header halaman */}
       <header className="bg-white p-5 sm:p-8 rounded-3xl border border-stone-200/90 shadow-xs space-y-5">
-        <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
-          <div className="max-w-3xl space-y-2">
-            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-brand-50 text-brand-700 border border-brand-200/70">
-              Informasi Sistem
-            </span>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight">
-              Transparansi dan Metodologi SI-REKTA
-            </h1>
-            <p className="text-sm sm:text-base text-stone-600 leading-relaxed">
-              Kenali data, metode Machine Learning, dan proses kerja SI-REKTA dalam memberikan rekomendasi dosen pembimbing berdasarkan topik tugas akhir.
-            </p>
-          </div>
-
-          {setActiveTab && (
-            <button
-              type="button"
-              onClick={() => setActiveTab('cari')}
-              className="inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 shadow-xs transition-colors shrink-0 cursor-pointer"
-            >
-              <span>Buka Halaman Rekomendasi</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          )}
+        <div className="max-w-3xl space-y-2">
+          <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-brand-50 text-brand-700 border border-brand-200/70">
+            Informasi Sistem
+          </span>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight">
+            Transparansi dan Metodologi SI-REKTA
+          </h1>
+          <p className="text-sm sm:text-base text-stone-600 leading-relaxed">
+            Kenali data, metode Machine Learning, dan proses kerja SI-REKTA dalam memberikan rekomendasi dosen pembimbing berdasarkan topik tugas akhir.
+          </p>
         </div>
 
         <nav
@@ -679,38 +600,10 @@ export const InformasiPage: React.FC<InformasiPageProps> = ({ setActiveTab }) =>
           <SubHeading
             label="C"
             icon={Cpu}
-            title="Alur Rekomendasi (Real-Time)"
-            description="Saat mahasiswa mencari dosen, sistem langsung memakai artefak model yang sudah tersimpan tanpa melatih ulang."
+            title="Alur Rekomendasi & Integrasi (Real-Time)"
+            description="Saat mahasiswa mencari dosen, sistem langsung memakai artefak model yang tersimpan tanpa melatih ulang. Skor kemiripan mentah hanya dipakai di internal untuk pengurutan."
           />
           <FlowSteps steps={REALTIME_STEPS} tone="copper" />
-        </div>
-
-        {/* D. Integrasi model dengan sistem informasi */}
-        <div className="space-y-4 pt-6 border-t border-stone-100">
-          <SubHeading
-            label="D"
-            icon={Workflow}
-            title="Integrasi Model dengan Sistem Informasi"
-            description="Urutan berikut sesuai dengan kode SI-REKTA, mulai dari mahasiswa mengirim judul TA sampai membuka profil dosen."
-          />
-          <ol className="grid grid-cols-1 lg:grid-cols-2 gap-x-6 gap-y-3">
-            {INTEGRATION_FLOW.map((item, idx) => (
-              <li
-                key={`${item.actor}-${idx}`}
-                className="flex items-start space-x-3 py-2.5 border-b border-stone-100 last:border-b-0 lg:[&:nth-last-child(2)]:border-b-0"
-              >
-                <span className="w-6 h-6 rounded-lg bg-brand-600 text-white text-xs font-bold flex items-center justify-center shrink-0">
-                  {idx + 1}
-                </span>
-                <div className="min-w-0 space-y-1">
-                  <span className="inline-block px-2 py-0.5 rounded-md bg-stone-100 border border-stone-200 text-[10px] font-bold text-stone-600">
-                    {item.actor}
-                  </span>
-                  <p className="text-xs sm:text-sm text-stone-700 leading-relaxed break-words">{item.action}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
         </div>
       </section>
 
@@ -722,7 +615,7 @@ export const InformasiPage: React.FC<InformasiPageProps> = ({ setActiveTab }) =>
           eyebrowClass="text-brand-700"
           eyebrow="Metode Machine Learning"
           title="TF-IDF dan Cosine Similarity"
-          description="Bagian ini menjelaskan metode yang dipakai, pengaturannya, dan cara data diolah sampai siap digunakan model."
+          description="Penjelasan metode yang dipakai untuk menghitung kemiripan topik, alasan pemilihannya, dan pengaturan parameter TF-IDF."
         />
 
         {/* A. Dua metode utama */}
@@ -803,110 +696,6 @@ export const InformasiPage: React.FC<InformasiPageProps> = ({ setActiveTab }) =>
           <p className="text-xs text-stone-500 leading-relaxed">
             Lima parameter pertama ditulis langsung saat inisialisasi <code>TfidfVectorizer</code> di <code>docs/SIREKTA.ipynb</code>. Tiga parameter terakhir mengikuti bawaan scikit-learn dan tercatat di <code>model/metadata_model.json</code>.
           </p>
-        </div>
-
-        {/* D. Dataset dan pengolahan data */}
-        <div className="space-y-5 pt-6 border-t border-stone-100">
-          <SubHeading
-            label="D"
-            icon={Database}
-            title="Dataset dan Pengolahan Data"
-            description={
-              <>
-                Angka berikut diambil dari <code>docs/SIREKTA.ipynb</code>, <code>model/metadata_model.json</code>, database <code>sirekta_db</code>, dan endpoint <code>GET /api/info</code>.
-              </>
-            }
-          />
-
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            <div className="p-4 sm:p-5 rounded-2xl bg-emerald-50/60 border border-emerald-200/70">
-              <div className="text-2xl font-black text-emerald-900">{jumlahDosen}</div>
-              <div className="text-xs font-bold text-emerald-800 mt-1">Dosen Tetap DSI</div>
-              <p className="text-[11px] text-stone-600 mt-1">4 Kelompok Keahlian: RDBI, SD, SE, TKITI.</p>
-            </div>
-            <div className="p-4 sm:p-5 rounded-2xl bg-brand-50/60 border border-brand-200/70">
-              <div className="text-2xl font-black text-brand-900">{formatNumberId(totalTa)}</div>
-              <div className="text-xs font-bold text-brand-800 mt-1">Judul TA Bersih</div>
-              <p className="text-[11px] text-stone-600 mt-1">Membentuk 707 relasi pembimbing 1 dan 2.</p>
-            </div>
-            <div className="p-4 sm:p-5 rounded-2xl bg-copper-50/60 border border-copper-200/70">
-              <div className="text-2xl font-black text-copper-900">{formatNumberId(totalPub)}</div>
-              <div className="text-xs font-bold text-copper-800 mt-1">Publikasi Ilmiah</div>
-              <p className="text-[11px] text-stone-600 mt-1">Seluruhnya masuk ke data training.</p>
-            </div>
-            <div className="p-4 sm:p-5 rounded-2xl bg-stone-50 border border-stone-200/90">
-              <div className="text-2xl font-black text-stone-900">1.317</div>
-              <div className="text-xs font-bold text-stone-800 mt-1">Baris Relasi Dokumen</div>
-              <p className="text-[11px] text-stone-600 mt-1">707 relasi TA + 610 publikasi. Tersedia 136 kata kunci.</p>
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            <h4 className="text-sm font-bold text-stone-900">Pembagian Data Training dan Testing</h4>
-            <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
-              Satu judul TA bisa memiliki dua pembimbing, jadi jumlah baris relasi berbeda dari jumlah judul unik. Dari 707 relasi TA terdapat 593 judul unik. Sebanyak 31 judul sama dengan judul publikasi sehingga tetap di training, dan 562 judul sisanya dibagi dengan target testing 20%.
-            </p>
-            <div className="overflow-x-auto rounded-xl border border-stone-200 bg-white">
-              <table className="w-full text-left border-collapse min-w-[520px] text-xs">
-                <thead>
-                  <tr className="bg-stone-50 border-b border-stone-200 font-bold text-stone-700">
-                    <th className="py-2.5 px-3.5">Subset</th>
-                    <th className="py-2.5 px-3.5">Judul TA Unik</th>
-                    <th className="py-2.5 px-3.5">Baris Relasi TA</th>
-                    <th className="py-2.5 px-3.5">Publikasi</th>
-                    <th className="py-2.5 px-3.5">Ukuran Matriks</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-stone-100 text-stone-700">
-                  <tr>
-                    <td className="py-2.5 px-3.5 font-semibold text-stone-900">Training</td>
-                    <td className="py-2.5 px-3.5">480</td>
-                    <td className="py-2.5 px-3.5">576</td>
-                    <td className="py-2.5 px-3.5">610</td>
-                    <td className="py-2.5 px-3.5 font-mono font-semibold text-brand-800">
-                      1.186 x {formatNumberId(jumlahFitur)}
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="py-2.5 px-3.5 font-semibold text-stone-900">Testing</td>
-                    <td className="py-2.5 px-3.5">113</td>
-                    <td className="py-2.5 px-3.5">131</td>
-                    <td className="py-2.5 px-3.5">0</td>
-                    <td className="py-2.5 px-3.5 font-mono font-semibold text-copper-700">
-                      131 x {formatNumberId(jumlahFitur)}
-                    </td>
-                  </tr>
-                  <tr className="bg-stone-50/70 font-semibold">
-                    <td className="py-2.5 px-3.5 text-stone-900">Total</td>
-                    <td className="py-2.5 px-3.5">593</td>
-                    <td className="py-2.5 px-3.5">707</td>
-                    <td className="py-2.5 px-3.5">610</td>
-                    <td className="py-2.5 px-3.5 font-mono text-stone-900">1.317 baris (0 irisan judul)</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            <h4 className="text-sm font-bold text-stone-900">Tahapan Pengolahan Data</h4>
-            <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
-              Tahapan ini membersihkan teks, menyeragamkan nama dosen, mengurangi kata yang tidak relevan, dan menggabungkan dua sumber data.
-            </p>
-            <ol className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-1">
-              {DATA_PROCESSING_ITEMS.map((item, idx) => (
-                <li key={item.title} className="flex items-start space-x-3 py-2.5 border-b border-stone-100">
-                  <span className="w-6 h-6 rounded-lg bg-brand-50 text-brand-700 border border-brand-100 text-xs font-bold flex items-center justify-center shrink-0">
-                    {idx + 1}
-                  </span>
-                  <div>
-                    <h5 className="text-sm font-bold text-stone-900">{item.title}</h5>
-                    <p className="text-xs text-stone-600 mt-0.5 leading-relaxed">{item.desc}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
         </div>
       </section>
 
