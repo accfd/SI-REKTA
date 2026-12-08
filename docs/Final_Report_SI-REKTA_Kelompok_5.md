@@ -773,26 +773,7 @@ Pada kode di atas, setiap baris profil dosen pada matriks TF-IDF diurutkan dari 
 
 Artefak model dimuat satu kali ke memori saat server FastAPI menyala melalui siklus hidup aplikasi (*lifespan*). Alur permintaan rekomendasi (POST /api/recommend) dari antarmuka pengguna hingga respons server diperlihatkan pada Gambar 4.3.
 
-```mermaid
-sequenceDiagram
-    actor M as Mahasiswa
-    participant FE as Frontend (React)
-    participant API as Backend (FastAPI)
-    participant ML as RecommenderEngine
-    participant DB as MySQL (sirekta_db)
-
-    M->>FE: Input judul TA (6-30 kata) & klik Cari
-    FE->>API: POST /api/recommend { judul }
-    API->>API: validasi_judul(judul)
-    API->>ML: recommend(judul, top_n=3)
-    ML->>ML: bersihkan_teks -> vectorizer.transform -> cosine_similarity (17x8332)
-    ML-->>API: Top-3 nama_dosen, kata_kunci_cocok, is_low_confidence
-    API->>DB: Query detail 3 dosen, KK, profil, & kata kunci
-    DB-->>API: Metadata lengkap 3 dosen
-    API-->>FE: JSON RecommendResponse (tanpa raw_score)
-    FE-->>M: Tampil kartu Top-3 & kata kunci cocok
-```
-
+![Sequence Diagram Alur Permintaan Rekomendasi SI-REKTA](report_assets/gambar_4_3_sequence_rekomendasi.png)  
 *Gambar 4.3 Sequence Diagram Alur Permintaan Rekomendasi SI-REKTA.*
 
 Proses inferensi pada modul mesin rekomendasi yang menangani pembersihan teks, transformasi vektor, perhitungan kemiripan kosinus, dan pemeriksaan keyakinan rendah dijalankan melalui cuplikan kode berikut:
