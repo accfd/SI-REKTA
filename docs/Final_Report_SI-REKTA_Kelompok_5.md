@@ -23,14 +23,21 @@
 
 ## KATA PENGANTAR
 
-Puji syukur ke hadirat Allah Subhanahu Wa Ta'ala karena atas rahmat dan karunia-Nya, tim penyusun dapat menyelesaikan Laporan Akhir Proyek Machine Learning berjudul *"Pembangunan Sistem Rekomendasi Dosen Pembimbing Tugas Akhir Berbasis Content-Based Filtering Menggunakan Metode TF-IDF dan Cosine Similarity di Departemen Sistem Informasi Universitas Andalas"* tepat pada waktunya.
+Menyelesaikan laporan akhir proyek mata kuliah Machine Learning (DSI61133) berjudul *"Pembangunan Sistem Rekomendasi Dosen Pembimbing Tugas Akhir Berbasis Content-Based Filtering Menggunakan Metode TF-IDF dan Cosine Similarity di Departemen Sistem Informasi Universitas Andalas"* membawa banyak pelajaran bagi kami, mulai dari mengumpulkan serta membersihkan ratusan data riwayat tugas akhir dan publikasi dosen, merancang model rekomendasi yang objektif, sampai mengintegrasikannya ke dalam aplikasi web SI-REKTA. Semua proses tersebut tidak mungkin tuntas sendiri, sehingga terima kasih yang tulus kami sampaikan kepada:
 
-Laporan ini mendokumentasikan pengerjaan proyek akhir mata kuliah Machine Learning (DSI61133) di Departemen Sistem Informasi, Fakultas Teknologi Informasi, Universitas Andalas. Isi laporan disusun berdasarkan implementasi pada repositori proyek, mulai dari identifikasi masalah, pengolahan data, perancangan model, integrasi ke aplikasi web, hingga evaluasi kinerja dan keterbatasan sistem.
+1. Allah SWT yang terus memberi kesehatan dan kelancaran sejak tahap perencanaan awal, Progress Report 1 dan 2, hingga laporan akhir ini selesai.
+2. Kedua orang tua dan keluarga di rumah atas doa dan dukungan yang tidak pernah putus selama pengerjaan proyek ini.
+3. Bapak Febby Apri Wenando, S.Kom., M.Eng., Ph.D., selaku dosen pengampu mata kuliah Machine Learning yang telah membimbing kami serta memberi banyak masukan metodologis terkait pemodelan, evaluasi temu balik informasi, dan perancangan sistem.
+4. Ibu Aina Hubby Aziira, S.Kom., M.Eng., selaku dosen pengampu mata kuliah Machine Learning yang telah mengarahkan kami dalam penyusunan eksperimen, evaluasi model, serta penyempurnaan laporan proyek.
+5. Departemen Sistem Informasi Fakultas Teknologi Informasi Universitas Andalas atas ketersediaan arsip riwayat bimbingan tugas akhir dan data publikasi ilmiah dosen yang menjadi dasar pengembangan sistem ini.
+6. Farrel Ghufran Rahman, terima kasih sudah tekun mengawal evaluasi model, menyiapkan artefak penyimpanan, serta ikut membangun antarmuka web agar sistem nyaman digunakan.
+7. Rafa Gian Atthari, terima kasih sudah konsisten membantu sejak perancangan pra-pemrosesan teks, pengembangan inti model Machine Learning, hingga merapikan rancangan sistem sampai tuntas.
+8. Terakhir, terima kasih untuk Ketua Kelompok 5, Fuadi Dhiyaulhaq. Terima kasih sudah memilih untuk bertahan, sabar mengatur jalannya pengerjaan tim, mengawal alur data, basis data, dan integrasi backend, serta merangkul semua anggota dari awal sampai proyek akhir ini selesai.
 
-Tim penyusun mengucapkan terima kasih kepada Bapak Febby Apri Wenando, S.Kom., M.Eng., Ph.D. dan Ibu Aina Hubby Aziira, S.Kom., M.Eng. selaku dosen pengampu atas bimbingan, masukan metodologis, dan evaluasi selama pengerjaan proyek. Tim menyadari laporan ini masih memiliki ruang penyempurnaan, sehingga kritik dan saran yang membangun tetap diharapkan untuk pengembangan sistem pada tahap berikutnya.
+Laporan ini merangkum seluruh rangkaian pengerjaan proyek SI-REKTA, mulai dari identifikasi masalah, pengolahan dataset, pengembangan dan evaluasi model Machine Learning, hingga implementasi sistem web. Kami sadar masih banyak hal yang bisa diperbaiki dari isi maupun penulisannya, sehingga masukan dari pembaca akan sangat berarti bagi kami. Semoga laporan ini dapat bermanfaat bagi mahasiswa maupun pengembangan layanan informasi akademik di Departemen Sistem Informasi Universitas Andalas.
 
 Padang, Desember 2026  
-Kelompok 5 - Tim Pengembang SI-REKTA
+Kelompok 5
 
 ---
 
