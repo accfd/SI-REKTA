@@ -182,9 +182,11 @@ SI-REKTA menggunakan dua sumber dataset yang dikumpulkan dari website resmi Depa
 
 ## 2.2 Analisis Eksplorasi dan Karakteristik Data
 
-Sebelum tahap pra-pemrosesan dan pemodelan dijalankan, dilakukan analisis eksplorasi data terhadap Judul_TA.csv dan Publikasi_Dosen.csv untuk memeriksa kelengkapan kolom, variasi penulisan nama dosen, distribusi panjang judul, serta sebaran dokumen per dosen. Temuan pada tahap inilah yang menjadi dasar langsung bagi aturan pembersihan data, standardisasi nama, dan validasi masukan judul pada sistem.
+Sebelum tahap pra-pemrosesan dan pemodelan dijalankan, dilakukan analisis eksplorasi secara terpisah terhadap kedua sumber dataset, yaitu Judul_TA.csv dan Publikasi_Dosen.csv. Pemisahan ini memudahkan pemetaan kondisi data mentah pada masing-masing berkas yang menjadi dasar aturan pembersihan data, standardisasi nama dosen, dan validasi masukan sistem.
 
-Pemeriksaan pertama difokuskan pada nilai kosong (NaN), penanda strip ("-"), dan baris tugas akhir tanpa pembimbing, disertai pemeriksaan kelengkapan kolom pada data publikasi:
+### 2.2.1 Eksplorasi Dataset Riwayat Bimbingan Tugas Akhir
+
+Pemeriksaan awal pada Judul_TA.csv difokuskan pada kelengkapan kolom, nilai kosong (NaN), penanda strip ("-"), dan baris tugas akhir yang tidak mencantumkan pembimbing:
 
 <table><tr><td><pre>jumlah_strip = df_ta.apply(lambda col: col.astype(str).str.strip().eq("-").sum())
 &#160;
@@ -201,19 +203,13 @@ mask_p1_kosong = df_ta["pembimbing_1"].isna() | df_ta["pembimbing_1"].astype(str
 mask_p2_kosong = df_ta["pembimbing_2"].isna() | df_ta["pembimbing_2"].astype(str).str.strip().isin(["", "-"])
 ta_tanpa_pembimbing = df_ta[mask_p1_kosong &amp; mask_p2_kosong]</pre></td></tr></table>
 
-**Hasil eksekusi pemeriksaan kelengkapan data TA dan publikasi:**
+**Hasil eksekusi pemeriksaan kelengkapan dataset tugas akhir:**
 <table><tr><td><pre>Judul_TA.csv (625 baris, 8 kolom, 0 duplikasi baris utuh)
 - pembimbing_1 : 1 NaN (0.16%), 1 tanda '-' (0.16%), 623 isian (24 variasi nama dosen)
 - pembimbing_2 : 0 NaN (0.00%), 457 tanda '-' (73.12%), 168 isian (18 variasi nama dosen)
-- Baris TA tanpa pembimbing 1 maupun pembimbing 2: 2 baris (no 248 dan no 254)
-&#160;
-Publikasi_Dosen.csv (614 baris, 5 kolom, 0 duplikasi baris utuh)
-- nama_dosen, kelompok_keahlian, judul_publikasi : 0 NaN (614 terisi)
-- tahun                                          : 37 NaN (6.03%)</pre></td></tr></table>
+- Baris TA tanpa pembimbing 1 maupun pembimbing 2: 2 baris (no 248 dan no 254)</pre></td></tr></table>
 
-Temuan di atas melandasi langsung tahap Data Cleaning pada Subbab 2.3.1. Karena terdapat 458 tanda strip "-" pada kolom pembimbing (1 pada kolom pembimbing pertama dan 457 pada kolom pembimbing kedua), tanda tersebut harus dinormalisasi menjadi nilai kosong standar (NaN) agar tidak terbaca sebagai nama dosen, sedangkan 2 baris TA yang sama sekali tidak memiliki pembimbing dikeluarkan dari dataset. Pemeriksaan lanjutan pada Publikasi_Dosen.csv juga menemukan 2 judul yang masih ditempeli ekor sitasi jurnal beserta nomor halaman, 1 baris artefak pecahan akronim jurnal tanpa tahun ("JMKSP"), 1 duplikat tersembunyi setelah ekor sitasi dihapus, dan 2 judul umum ("Perancangan Sistem" serta "Implementasi Sistem"), sementara judul satu kata yang sah dan bertahun jelas ("GIS") tetap dijaga.
-
-Pemeriksaan kedua menelusuri variasi ejaan nama pembimbing pada Judul_TA.csv serta statistik panjang kata judul TA:
+Selanjutnya, dilakukan penelusuran terhadap variasi penulisan nama pembimbing serta distribusi panjang kata pada 625 judul tugas akhir:
 
 <table><tr><td><pre>for kolom in ["pembimbing_1", "pembimbing_2"]:
     nama = df_ta[kolom].fillna("").astype(str).str.strip()
@@ -242,11 +238,35 @@ min       6.000000
 75%      19.000000
 max      30.000000</pre></td></tr></table>
 
-Hasil eksplorasi nama pembimbing memperlihatkan 24 variasi ejaan pada kolom pembimbing pertama dan 18 variasi pada kolom pembimbing kedua, termasuk perbedaan penulisan gelar ("Ph.D" dan "PhD", "MT" dan "M.T.", "M.Kom" dan "M.Kom."), salah ketik spasi ("Jefril Ramadoni,M.Kom"), serta 7 variasi nama pembimbing dari luar 17 dosen tetap DSI. Temuan inilah yang mendasari penyusunan kamus alias pada tahap Data Standardization di Subbab 2.3.2 agar seluruh riwayat bimbingan terpetakan ke 17 nama baku dosen.
+Temuan pada Judul_TA.csv menjadi landasan langsung bagi tiga tahapan berikutnya. Pertama, adanya 458 tanda strip "-" pada kolom pembimbing (1 pada kolom pembimbing pertama dan 457 pada kolom pembimbing kedua) serta 2 baris TA tanpa pembimbing mendasari tahap Data Cleaning pada Subbab 2.3.1 agar tanda strip dinormalisasi menjadi nilai kosong standar (NaN) dan baris tanpa pembimbing dikeluarkan. Kedua, ditemukannya 24 variasi ejaan pada kolom pembimbing pertama dan 18 variasi pada kolom pembimbing kedua, termasuk perbedaan gelar ("Ph.D" dan "PhD", "MT" dan "M.T.", "M.Kom" dan "M.Kom."), salah ketik spasi ("Jefril Ramadoni,M.Kom"), serta 7 variasi nama dari luar 17 dosen tetap DSI, menjadi dasar penyusunan kamus alias pada tahap Data Standardization di Subbab 2.3.2.
 
-Sementara itu, distribusi panjang judul pada 625 tugas akhir menunjukkan panjang minimum 6 kata, kuartil bawah 14 kata, median 16 kata, rata-rata 16,60 kata (simpangan baku 3,98 kata), kuartil atas 19 kata, dan panjang maksimum 30 kata. Rentang empiris 6 hingga 30 kata tersebut dijadikan dasar aturan validasi masukan judul 6-30 kata pada formulir antarmuka web dan fungsi validasi judul di sisi backend, agar kueri mahasiswa cukup informatif namun tetap sebanding dengan pola panjang judul tugas akhir di DSI.
+Ketiga, distribusi panjang judul pada 625 tugas akhir menunjukkan panjang minimum 6 kata, kuartil bawah 14 kata, median 16 kata, rata-rata 16,60 kata (simpangan baku 3,98 kata), kuartil atas 19 kata, dan panjang maksimum 30 kata. Rentang empiris 6 hingga 30 kata inilah yang dijadikan dasar aturan validasi masukan judul 6-30 kata pada formulir antarmuka web dan fungsi validasi judul di sisi backend. Selain itu, karena satu judul TA dapat memiliki 1 atau 2 dosen pembimbing, data TA membentuk relasi *many-to-many* yang pada tahap standardisasi berkembang menjadi lebih dari satu baris relasi dosen dan dokumen.
 
-Dari sisi struktur relasi, satu judul TA pada data mentah dapat memiliki 1 atau 2 dosen pembimbing sehingga membentuk relasi *many-to-many* yang pada tahap standardisasi akan berkembang menjadi lebih dari satu baris relasi dosen dan dokumen. Sementara itu, pada data publikasi tercatat 17 nama dosen tetap DSI dengan sebaran jumlah publikasi yang tidak merata sebagaimana ditunjukkan pada Gambar 2.1, sehingga perlu penanganan normalisasi panjang vektor pada tahap pemodelan.
+### 2.2.2 Eksplorasi Dataset Publikasi Ilmiah Dosen
+
+Pemeriksaan kelengkapan kolom pada Publikasi_Dosen.csv dijalankan dengan cuplikan kode berikut:
+
+<table><tr><td><pre>ringkasan_pub = pd.DataFrame({
+    "Tipe Data": df_pub.dtypes.astype(str),
+    "Jumlah Nilai Terisi": df_pub.notna().sum(),
+    "Jumlah Missing": df_pub.isna().sum(),
+    "Persentase Missing (%)": (df_pub.isna().mean() * 100).round(2)
+})
+display(ringkasan_pub)
+print(f"Jumlah baris: {len(df_pub)}")
+print(f"Jumlah kolom: {df_pub.shape[1]}")
+print(f"Duplikasi seluruh baris: {df_pub.duplicated().sum()}")
+print(f"Jumlah dosen unik pada dataset publikasi: {df_pub['nama_dosen'].nunique()}")</pre></td></tr></table>
+
+**Hasil eksekusi pemeriksaan kelengkapan dataset publikasi dosen:**
+<table><tr><td><pre>Publikasi_Dosen.csv (614 baris, 5 kolom, 0 duplikasi baris utuh)
+- nama_dosen, kelompok_keahlian, judul_publikasi : 0 NaN (614 terisi)
+- tahun                                          : 37 NaN (6.03%)
+- Jumlah dosen unik pada dataset publikasi       : 17 dosen</pre></td></tr></table>
+
+Meskipun seluruh baris pada kolom nama dosen, kelompok keahlian, dan judul publikasi terisi lengkap, pemeriksaan lanjutan terhadap isi teks judul menemukan beberapa derau yang harus dibersihkan pada tahap Data Cleaning (Subbab 2.3.1) dan Text Preprocessing (Subbab 2.3.3). Terdapat 2 judul publikasi yang masih ditempeli ekor sitasi jurnal beserta nomor halaman, 1 baris artefak pecahan akronim jurnal tanpa tahun ("JMKSP"), 1 duplikat tersembunyi yang baru terlihat setelah ekor sitasi dihapus, dan 2 judul umum ("Perancangan Sistem" serta "Implementasi Sistem"). Sebaliknya, judul satu kata yang merujuk pada topik sah dan memiliki tahun terbit jelas ("GIS") tetap dipertahankan agar tidak terbuang saat pembersihan.
+
+Dari sisi sebaran per dosen, jumlah publikasi ilmiah milik 17 dosen tetap DSI tidak merata sebagaimana ditunjukkan pada Gambar 2.1. Perbedaan jumlah dokumen yang cukup lebar antar dosen ini menjadi salah satu pertimbangan utama penerapan normalisasi panjang vektor L2 pada tahap pemodelan di Bab III agar dosen dengan jumlah publikasi lebih sedikit tetap memiliki peluang peringkat yang seimbang.
 
 ![Distribusi Jumlah Publikasi Ilmiah per Dosen pada Tahap EDA](report_assets/eda_publikasi_per_dosen.png)  
 *Gambar 2.1 Distribusi Jumlah Publikasi Ilmiah per Dosen pada Data Awal (Tahap EDA).*
