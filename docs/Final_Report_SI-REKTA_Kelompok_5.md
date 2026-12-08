@@ -185,11 +185,8 @@ Sebelum tahap pra-pemrosesan dan pemodelan dijalankan, dilakukan analisis eksplo
 
 Pemeriksaan pertama difokuskan pada nilai kosong (NaN), penanda strip ("-"), dan baris tugas akhir tanpa pembimbing, disertai pemeriksaan kelengkapan kolom pada data publikasi:
 
-<table>
-<tr><td>
-<pre>
-jumlah_strip = df_ta.apply(lambda col: col.astype(str).str.strip().eq("-").sum())
-
+<table><tr><td><pre>jumlah_strip = df_ta.apply(lambda col: col.astype(str).str.strip().eq("-").sum())
+&#160;
 ringkasan_ta = pd.DataFrame({
     "Tipe Data": df_ta.dtypes.astype(str),
     "Jumlah Nilai Terisi": df_ta.notna().sum(),
@@ -198,60 +195,42 @@ ringkasan_ta = pd.DataFrame({
     "Jumlah Tanda '-'": jumlah_strip,
     "Persentase '-' (%)": (jumlah_strip / len(df_ta) * 100).round(2)
 })
-
+&#160;
 mask_p1_kosong = df_ta["pembimbing_1"].isna() | df_ta["pembimbing_1"].astype(str).str.strip().isin(["", "-"])
 mask_p2_kosong = df_ta["pembimbing_2"].isna() | df_ta["pembimbing_2"].astype(str).str.strip().isin(["", "-"])
-ta_tanpa_pembimbing = df_ta[mask_p1_kosong &amp; mask_p2_kosong]
-</pre>
-</td></tr>
-</table>
+ta_tanpa_pembimbing = df_ta[mask_p1_kosong &amp; mask_p2_kosong]</pre></td></tr></table>
 
 **Hasil eksekusi pemeriksaan kelengkapan data TA dan publikasi:**
-<table>
-<tr><td>
-<pre>
-Judul_TA.csv (625 baris, 8 kolom, 0 duplikasi baris utuh)
+<table><tr><td><pre>Judul_TA.csv (625 baris, 8 kolom, 0 duplikasi baris utuh)
 - pembimbing_1 : 1 NaN (0.16%), 1 tanda '-' (0.16%), 623 isian (24 variasi nama dosen)
 - pembimbing_2 : 0 NaN (0.00%), 457 tanda '-' (73.12%), 168 isian (18 variasi nama dosen)
 - Baris TA tanpa pembimbing 1 maupun pembimbing 2: 2 baris (no 248 dan no 254)
-
+&#160;
 Publikasi_Dosen.csv (614 baris, 5 kolom, 0 duplikasi baris utuh)
 - nama_dosen, kelompok_keahlian, judul_publikasi : 0 NaN (614 terisi)
-- tahun                                          : 37 NaN (6.03%)
-</pre>
-</td></tr>
-</table>
+- tahun                                          : 37 NaN (6.03%)</pre></td></tr></table>
 
 Temuan di atas melandasi langsung tahap Data Cleaning pada Subbab 2.3.1. Karena terdapat 458 tanda strip "-" pada kolom pembimbing (1 pada kolom pembimbing pertama dan 457 pada kolom pembimbing kedua), tanda tersebut harus dinormalisasi menjadi nilai kosong standar (NaN) agar tidak terbaca sebagai nama dosen, sedangkan 2 baris TA yang sama sekali tidak memiliki pembimbing dikeluarkan dari dataset. Pemeriksaan lanjutan pada Publikasi_Dosen.csv juga menemukan 2 judul yang masih ditempeli ekor sitasi jurnal beserta nomor halaman, 1 baris artefak pecahan akronim jurnal tanpa tahun ("JMKSP"), 1 duplikat tersembunyi setelah ekor sitasi dihapus, dan 2 judul umum ("Perancangan Sistem" serta "Implementasi Sistem"), sementara judul satu kata yang sah dan bertahun jelas ("GIS") tetap dijaga.
 
 Pemeriksaan kedua menelusuri variasi ejaan nama pembimbing pada Judul_TA.csv serta statistik panjang kata judul TA:
 
-<table>
-<tr><td>
-<pre>
-for kolom in ["pembimbing_1", "pembimbing_2"]:
+<table><tr><td><pre>for kolom in ["pembimbing_1", "pembimbing_2"]:
     nama = df_ta[kolom].fillna("").astype(str).str.strip()
     nama = nama[~nama.isin(["", "-"])]
     print(f"{kolom}: {nama.nunique()} variasi nama pembimbing dan {len(nama)} isian")
-
+&#160;
 word_count_ta = df_ta["judul_ta"].fillna("").astype(str).str.split().str.len()
 print("Statistik jumlah kata pada judul tugas akhir:")
-display(word_count_ta.describe().to_frame("Jumlah Kata"))
-</pre>
-</td></tr>
-</table>
+display(word_count_ta.describe().to_frame("Jumlah Kata"))</pre></td></tr></table>
 
 **Hasil eksekusi pemeriksaan variasi nama pembimbing dan panjang kata judul TA:**
-<table>
-<tr><td>
-<pre>
-pembimbing_1: 24 variasi nama pembimbing dan 623 isian
+<table><tr><td><pre>pembimbing_1: 24 variasi nama pembimbing dan 623 isian
   Contoh variasi: "Prof. Surya Afnarius, Ph.D" (59), "Prof. Surya Afnarius, PhD" (11),
                   "Ricky Akbar, M.Kom" (145), "Husnil Kamil, MT" (93)
 pembimbing_2: 18 variasi nama pembimbing dan 168 isian
   Contoh variasi: "Rahmatika Pratama S, MT" (17), "Rahmatika Pratama, MT" (4),
                   "Jefril Ramadoni,M.Kom" (4)
-
+&#160;
 Statistik jumlah kata pada judul tugas akhir (625 judul):
 count   625.000000
 mean     16.596800
@@ -260,10 +239,7 @@ min       6.000000
 25%      14.000000
 50%      16.000000
 75%      19.000000
-max      30.000000
-</pre>
-</td></tr>
-</table>
+max      30.000000</pre></td></tr></table>
 
 > *[Tempat Gambar 2.1: Tangkapan layar hasil analisis eksplorasi data meliputi ringkasan kelengkapan kolom, variasi nama pembimbing, dan statistik panjang kata judul TA]*
 
@@ -307,30 +283,21 @@ Seluruh tahap pra-pemrosesan dijalankan secara deterministik dalam empat langkah
 
 Cuplikan kode inti pembersihan placeholder, baris tanpa pembimbing, dan ekor sitasi jurnal:
 
-<table>
-<tr><td>
-<pre>
-# 1. Rapikan spasi dan konversi placeholder '-' / string kosong menjadi NaN standar.
+<table><tr><td><pre># 1. Rapikan spasi dan konversi placeholder '-' / string kosong menjadi NaN standar.
 for kolom in ["judul_ta", "pembimbing_1", "pembimbing_2"]:
     ta_work[kolom] = ta_work[kolom].apply(lambda x: x.strip() if isinstance(x, str) else x)
     ta_work[kolom] = ta_work[kolom].replace({"": np.nan, "-": np.nan})
-
+&#160;
 # 2. Keluarkan baris TA tanpa judul atau tanpa pembimbing sama sekali.
 ta_work = ta_work.dropna(subset=["judul_ta"])
 mask_ta_tanpa_pembimbing = ta_work["pembimbing_1"].isna() &amp; ta_work["pembimbing_2"].isna()
 ta_work = ta_work[~mask_ta_tanpa_pembimbing].reset_index(drop=True)
-
+&#160;
 # 3. Bersihkan ekor sitasi jurnal, volume, dan halaman pada judul publikasi.
-pola_sitasi = re.compile(r"\.\s+[^.]+,\s*\d+\s*\(\d+\),\s*\d+\s*[-–]\s*\d+\s*$")
-</pre>
-</td></tr>
-</table>
+pola_sitasi = re.compile(r"\.\s+[^.]+,\s*\d+\s*\(\d+\),\s*\d+\s*[-–]\s*\d+\s*$")</pre></td></tr></table>
 
 **Hasil eksekusi tahap pembersihan data:**
-<table>
-<tr><td>
-<pre>
-Baris TA awal                                      : 625
+<table><tr><td><pre>Baris TA awal                                      : 625
 Placeholder '-' pada pembimbing dinormalisasi ke NaN: 458
 Baris TA tanpa pembimbing yang dikeluarkan         : 2
 Baris TA bersih tersisa                            : 623
@@ -340,10 +307,7 @@ Judul publikasi yang dibersihkan ekor sitasinya    : 2
 Baris artefak nama jurnal ('JMKSP') dikeluarkan    : 1
 Duplikat publikasi tersembunyi yang dihapus        : 1
 Baris publikasi bersih tersisa                     : 612
-Verifikasi judul topik 1 kata 'GIS' tetap terjaga  : True
-</pre>
-</td></tr>
-</table>
+Verifikasi judul topik 1 kata 'GIS' tetap terjaga  : True</pre></td></tr></table>
 
 > *[Tempat Gambar 2.3: Tangkapan layar hasil eksekusi tahap pembersihan data]*
 
@@ -353,12 +317,9 @@ Melalui tahap ini, tanda strip "-" tidak lagi terbaca sebagai nama pembimbing, e
 
 Nama pembimbing pada data tugas akhir dicocokkan menggunakan fungsi standardisasi nama terhadap 17 nama baku dosen pada data publikasi:
 
-<table>
-<tr><td>
-<pre>
-daftar_dosen = set(pub_work["nama_dosen"].dropna().astype(str).str.strip().unique())
+<table><tr><td><pre>daftar_dosen = set(pub_work["nama_dosen"].dropna().astype(str).str.strip().unique())
 baris_ta = []
-
+&#160;
 for indeks, baris in ta_work.iterrows():
     for kolom in ["pembimbing_1", "pembimbing_2"]:
         nama_baku = standardisasi_nama(baris[kolom])
@@ -367,59 +328,44 @@ for indeks, baris in ta_work.iterrows():
                 "nama_dosen": nama_baku,
                 "judul_dokumen": baris["judul_ta"],
                 "jenis_dokumen": "tugas_akhir"
-            })
-</pre>
-</td></tr>
-</table>
+            })</pre></td></tr></table>
 
 **Hasil eksekusi tahap standardisasi nama dosen:**
-<table>
-<tr><td>
-<pre>
-Relasi dokumen tugas akhir yang cocok : 707
+<table><tr><td><pre>Relasi dokumen tugas akhir yang cocok : 707
 Dokumen publikasi yang dipertahankan : 612
-Variasi nama pembimbing tidak cocok  : 7
-</pre>
-</td></tr>
-</table>
+Variasi nama pembimbing tidak cocok  : 7</pre></td></tr></table>
 
 Karena kolom pembimbing pertama dan pembimbing kedua sama-sama dipetakan, 623 judul TA bersih berkembang menjadi 707 relasi dosen-TA yang terhubung ke 17 dosen DSI. Tujuh variasi nama pembimbing dari luar daftar 17 dosen tidak dipaksakan masuk agar profil keahlian tetap sesuai dengan dosen tetap departemen.
 
 ### 2.3.3 Text Preprocessing dan Hybrid Academic Stopwords
 
-<table>
-<tr><td>
-<pre>
-ACADEMIC_STOPWORDS = {
+<table><tr><td><pre>ACADEMIC_STOPWORDS = {
     # 1. Preposisi, Konjungsi &amp; Kata Hubung (ID &amp; EN)
     "dan", "di", "ke", "dari", "pada", "untuk", "dengan", "dalam", "yang",
     "terhadap", "tentang", "atau", "oleh", "sebagai", "ini", "itu", "bagi",
     "of", "in", "the", "and", "for", "on", "with", "by", "at", "to", "from",
     "as", "an", "a", "is", "are", "into", "through", "about", "via", "towards",
-
+&#160;
     # 2. Templat Prosedural &amp; Kata Kerja Skripsi (ID &amp; EN)
     "pembangunan", "rancang", "bangun", "pengembangan", "pembuatan", "perancangan",
     "penerapan", "implementasi", "analisis", "analisa", "evaluasi", "pemodelan",
     "menggunakan", "metode", "berbasis", "studi", "kasus", "fitur", "aplikasi",
     "using", "based", "study", "case", "analysis", "approach", "implementation",
     "development", "evaluation", "design", "review",
-
+&#160;
     # 3. Entitas Institusi, Lokasi, dan Istilah Umum Jurusan
     "sistem", "informasi", "system", "information",
     "universitas", "andalas", "unand", "fakultas", "teknologi", "jurusan", "departemen",
     "padang", "kota", "provinsi", "sumatera", "barat", "indonesia",
     "dinas", "pt", "cv", "kantor", "instansi"
 }
-
+&#160;
 def bersihkan_teks(teks):
     teks = str(teks).lower()
     teks = re.sub(r"https?://\S+|www\.\S+", " ", teks)
     teks = re.sub(r"[^\w\s]", " ", teks, flags=re.UNICODE).replace("_", " ")
     tokens = [t for t in teks.split() if t not in ACADEMIC_STOPWORDS and len(t) &gt; 1]
-    return " ".join(tokens)
-</pre>
-</td></tr>
-</table>
+    return " ".join(tokens)</pre></td></tr></table>
 
 **Tabel 2.3 Contoh Hasil Sebelum dan Sesudah Text Preprocessing**
 
@@ -433,30 +379,18 @@ Penyaringan tiga kelompok stopword akademik di atas menyisakan kata topik yang b
 
 ### 2.3.4 Data Integration
 
-<table>
-<tr><td>
-<pre>
-kolom_utama = ["nama_dosen", "judul_dokumen", "jenis_dokumen", "teks_dokumen"]
+<table><tr><td><pre>kolom_utama = ["nama_dosen", "judul_dokumen", "jenis_dokumen", "teks_dokumen"]
 df_sirekta = pd.concat(
     [ta_dokumen[kolom_utama], publikasi_dokumen[kolom_utama]],
     ignore_index=True
 ).drop_duplicates(
     subset=["nama_dosen", "judul_dokumen", "jenis_dokumen"]
-).reset_index(drop=True)
-</pre>
-</td></tr>
-</table>
+).reset_index(drop=True)</pre></td></tr></table>
 
 **Hasil eksekusi tahap integrasi data:**
-<table>
-<tr><td>
-<pre>
-Jumlah baris sebelum pemeriksaan duplikasi: 1317
+<table><tr><td><pre>Jumlah baris sebelum pemeriksaan duplikasi: 1317
 Jumlah duplikasi yang dihapus             : 0
-Ukuran dataset akhir                      : 1317 baris x 4 kolom
-</pre>
-</td></tr>
-</table>
+Ukuran dataset akhir                      : 1317 baris x 4 kolom</pre></td></tr></table>
 
 Penggabungan kedua sumber data tersebut menghasilkan 1.317 baris relasi (707 relasi TA dan 610 publikasi) tanpa nilai kosong maupun duplikasi lintas relasi, lalu hasilnya disimpan ke Dataset_SI_REKTA_Preprocessed.csv.
 
@@ -464,31 +398,22 @@ Penggabungan kedua sumber data tersebut menghasilkan 1.317 baris relasi (707 rel
 
 Untuk menjamin evaluasi bebas kebocoran data (*data leakage*), tahap pembagian data memisahkan subset training dan testing berdasarkan identitas dokumen (teks judul bersih tanpa nama dosen):
 
-<table>
-<tr><td>
-<pre>
-PROPORSI_TEST = 0.20
+<table><tr><td><pre>PROPORSI_TEST = 0.20
 RANDOM_STATE = 42
 rng = np.random.default_rng(RANDOM_STATE)
-
+&#160;
 # Hindari judul TA testing yang identik dengan judul publikasi pada training.
 id_publikasi = set(data_publikasi["id_dokumen"].unique())
 id_ta_unik = set(data_ta["id_dokumen"].unique())
 kandidat_ta = np.array(sorted(id_ta_unik - id_publikasi), dtype=object)
 rng.shuffle(kandidat_ta)
-
+&#160;
 # Validasi ketat bebas data leakage
 assert len(set(df_train["id_dokumen"]).intersection(set(df_test["id_dokumen"]))) == 0
-assert (df_test["jenis_dokumen"] == "publikasi").sum() == 0
-</pre>
-</td></tr>
-</table>
+assert (df_test["jenis_dokumen"] == "publikasi").sum() == 0</pre></td></tr></table>
 
 **Hasil eksekusi tahap pembagian data:**
-<table>
-<tr><td>
-<pre>
-Jumlah seluruh judul TA unik                  : 593
+<table><tr><td><pre>Jumlah seluruh judul TA unik                  : 593
 Judul TA identik dengan publikasi (training)  : 31
 Jumlah kandidat judul TA testing              : 562
 Target judul TA testing                       : 113
@@ -499,10 +424,7 @@ Judul TA unik testing                         : 113
 Jumlah publikasi pada training                : 610
 Jumlah seluruh dokumen training               : 1186
 Irisan judul identik train-test               : 0
-Proporsi testing dari kandidat TA             : 20.11%
-</pre>
-</td></tr>
-</table>
+Proporsi testing dari kandidat TA             : 20.11%</pre></td></tr></table>
 
 > *[Tempat Gambar 2.4: Tangkapan layar hasil pembagian data training dan testing]*
 
@@ -543,21 +465,18 @@ Pemilihan TF-IDF dan Cosine Similarity didasarkan pada kecocokan karakteristik d
 
 Pada tahap pelatihan model, TfidfVectorizer dari pustaka scikit-learn (Pedregosa et al., 2011) dilatih per baris dokumen training, tidak dari teks gabungan 17 dosen pada daftar profil dosen, agar nilai IDF mencerminkan sebaran kata pada 1.186 judul:
 
-<table>
-<tr><td>
-<pre>
-tfidf_vectorizer = TfidfVectorizer(
+<table><tr><td><pre>tfidf_vectorizer = TfidfVectorizer(
     lowercase=True,
     ngram_range=(1, 2),
     min_df=1,
     sublinear_tf=True,
     norm="l2"
 )
-
+&#160;
 # Pelajari kosakata dan bobot IDF hanya dari dokumen training.
 X_train_dokumen = tfidf_vectorizer.fit_transform(df_train["teks_dokumen"])
 X_test_dokumen = tfidf_vectorizer.transform(df_test["teks_dokumen"])
-
+&#160;
 # Hitung vektor profil sebagai rata-rata vektor dokumen training per dosen (mean pooling) lalu L2 norm.
 nama_dosen_model = profil_dosen["nama_dosen"].tolist()
 vektor_profil = []
@@ -565,24 +484,15 @@ for nama_dosen in nama_dosen_model:
     indeks = np.flatnonzero(df_train["nama_dosen"].to_numpy() == nama_dosen)
     vektor_rata = X_train_dokumen[indeks].mean(axis=0)
     vektor_profil.append(np.asarray(vektor_rata).ravel())
-
-X_profil_dosen = normalize(vstack([csr_matrix(v.reshape(1, -1)) for v in vektor_profil]))
-</pre>
-</td></tr>
-</table>
+&#160;
+X_profil_dosen = normalize(vstack([csr_matrix(v.reshape(1, -1)) for v in vektor_profil]))</pre></td></tr></table>
 
 **Hasil eksekusi tahap pembobotan TF-IDF dan pembentukan profil dosen:**
-<table>
-<tr><td>
-<pre>
-Ukuran matriks dokumen training : (1186, 8332)
+<table><tr><td><pre>Ukuran matriks dokumen training : (1186, 8332)
 Ukuran matriks dokumen testing  : (131, 8332)
 Ukuran matriks profil dosen     : (17, 8332)
 Jumlah fitur/kosakata TF-IDF    : 8332
-Seluruh fitur TF-IDF dipelajari dari data training.
-</pre>
-</td></tr>
-</table>
+Seluruh fitur TF-IDF dipelajari dari data training.</pre></td></tr></table>
 
 > *[Tempat Gambar 3.1: Tangkapan layar dimensi matriks TF-IDF dan profil 17 dosen]*
 
@@ -634,20 +544,14 @@ Pengaruh urutan kata terhadap skor juga diuji langsung pada mesin rekomendasi. P
 
 Pada tahap penyimpanan model, seluruh artefak diekspor ke folder penyimpanan model dan diverifikasi ulang secara otomatis untuk menjamin dimensi serta urutan baris dosen tetap identik:
 
-<table>
-<tr><td>
-<pre>
-joblib.dump(tfidf_vectorizer, DIREKTORI_MODEL / "vectorizer.joblib", compress=3)
+<table><tr><td><pre>joblib.dump(tfidf_vectorizer, DIREKTORI_MODEL / "vectorizer.joblib", compress=3)
 save_npz(DIREKTORI_MODEL / "matriks_tfidf_profil_dosen.npz", X_profil_dosen)
 profil_dosen.to_csv(DIREKTORI_MODEL / "daftar_profil_dosen.csv", index=False, encoding="utf-8-sig")
-
+&#160;
 # Verifikasi muat ulang artefak
 assert matriks_profil_tersimpan.shape == X_profil_dosen.shape
 assert daftar_profil_tersimpan["nama_dosen"].tolist() == nama_dosen_model
-assert len(vectorizer_tersimpan.get_feature_names_out()) == X_profil_dosen.shape[1]
-</pre>
-</td></tr>
-</table>
+assert len(vectorizer_tersimpan.get_feature_names_out()) == X_profil_dosen.shape[1]</pre></td></tr></table>
 
 **Tabel 3.4 Spesifikasi Artefak Model yang Disimpan**
 
@@ -710,10 +614,7 @@ erDiagram
 *Gambar 4.2 Diagram Entity-Relationship (ERD) Ringkas Database sirekta_db.*
 
 **Cuplikan kode ekstraksi otomatis Top-8 kata kunci per dosen:**
-<table>
-<tr><td>
-<pre>
-for i, nama in enumerate(model_dosen_list):
+<table><tr><td><pre>for i, nama in enumerate(model_dosen_list):
     row = mat[i].toarray().ravel()
     top_indices = np.argsort(row)[::-1]
     cur_kw = []
@@ -724,10 +625,7 @@ for i, nama in enumerate(model_dosen_list):
         cur_kw.append((word, round(float(row[idx]), 4)))
         if len(cur_kw) &gt;= 8:
             break
-    keywords_per_dosen[nama] = cur_kw
-</pre>
-</td></tr>
-</table>
+    keywords_per_dosen[nama] = cur_kw</pre></td></tr></table>
 
 Ke-136 kata kunci di basis data diambil otomatis dari 8 bobot TF-IDF tertinggi milik masing-masing dosen untuk ditampilkan sebagai ringkasan bidang keahlian pada antarmuka pengguna. Pada saat proses rekomendasi berjalan, perhitungan Cosine Similarity tetap membandingkan judul mahasiswa terhadap seluruh 8.332 fitur pada artefak model.
 
@@ -758,23 +656,17 @@ sequenceDiagram
 *Gambar 4.3 Sequence Diagram Alur Permintaan Rekomendasi (POST /api/recommend).*
 
 **Cuplikan kode inti inferensi pada modul mesin rekomendasi:**
-<table>
-<tr><td>
-<pre>
-teks_bersih = bersihkan_teks(judul)
+<table><tr><td><pre>teks_bersih = bersihkan_teks(judul)
 vektor_input = self.vectorizer.transform([teks_bersih])
 query_nonzeros = vektor_input.nonzero()[1]
 kata_kunci_kueri = [self.feature_names[idx] for idx in query_nonzeros]
-
+&#160;
 # Hitung Cosine Similarity terhadap seluruh 17 profil dosen
 skor = cosine_similarity(vektor_input, self.matrix).ravel()
 sorted_indices = np.argsort(skor)[::-1]
-
+&#160;
 top_score = skor[sorted_indices[0]] if len(sorted_indices) &gt; 0 else 0
-is_low_confidence = bool(top_score &lt; 0.05 or len(query_nonzeros) == 0)
-</pre>
-</td></tr>
-</table>
+is_low_confidence = bool(top_score &lt; 0.05 or len(query_nonzeros) == 0)</pre></td></tr></table>
 
 Mekanisme di atas memproses kueri menggunakan transformasi vektor tanpa melatih ulang model, lalu mengaktifkan penanda keyakinan rendah (*low confidence*) apabila skor tertinggi berada di bawah 0,05 atau tidak ada fitur yang cocok. Aturan *Zero Score Exposure* juga diterapkan pada lapisan API dengan tidak menyertakan skor kemiripan mentah dalam skema respons publik.
 
@@ -865,12 +757,9 @@ Pemeriksaan build dan integrasi dijalankan pada sisi frontend, backend, dan basi
 
 Evaluasi resmi dijalankan menggunakan 113 judul TA unik dari data testing yang tidak pernah dipakai saat pelatihan. Pengujian memakai pustaka ranx (Bassani, 2022) dengan *Query Relevance Judgments* (Qrels, bernilai 1 untuk setiap dosen pembimbing asli pada judul uji) dan Run (skor Cosine Similarity seluruh 17 dosen):
 
-<table>
-<tr><td>
-<pre>
-from ranx import Qrels, Run, evaluate
+<table><tr><td><pre>from ranx import Qrels, Run, evaluate
 from sklearn.metrics.pairwise import cosine_similarity
-
+&#160;
 qrels_dict = {
     str(baris["id_dokumen"]): {
         str(nama_dosen): 1 for nama_dosen in baris["dosen_relevan"]
@@ -878,7 +767,7 @@ qrels_dict = {
     for _, baris in label_testing.iterrows()
 }
 qrels = Qrels(qrels_dict)
-
+&#160;
 run_dict = {}
 for _, baris in label_testing.iterrows():
     id_kueri = str(baris["id_dokumen"])
@@ -888,31 +777,22 @@ for _, baris in label_testing.iterrows():
         str(nama_dosen): float(nilai_skor)
         for nama_dosen, nilai_skor in zip(nama_dosen_model, skor)
     }
-
+&#160;
 run = Run(run_dict, name="TF-IDF_Cosine_Similarity")
 hasil_metrik_ranx = evaluate(
     qrels, run, ["hit_rate@3", "recall@3", "mrr@3"],
     return_mean=True, save_results_in_run=True
-)
-</pre>
-</td></tr>
-</table>
+)</pre></td></tr></table>
 
 **Hasil eksekusi evaluasi model menggunakan ranx:**
-<table>
-<tr><td>
-<pre>
-Jumlah kueri judul TA unik yang dievaluasi: 113
+<table><tr><td><pre>Jumlah kueri judul TA unik yang dievaluasi: 113
 Jumlah dosen kandidat pada setiap kueri  : 17
 Hasil evaluasi menggunakan ranx:
-
+&#160;
        Metrik   Nilai
 0  Hit Rate@3  0.7965
 1    Recall@3  0.7522
-2       MRR@3  0.6136
-</pre>
-</td></tr>
-</table>
+2       MRR@3  0.6136</pre></td></tr></table>
 
 > *[Tempat Gambar 5.1: Tangkapan layar hasil eksekusi evaluasi pustaka ranx pada 113 judul uji]*  
 > *Gambar 5.1 Hasil Eksekusi Evaluasi Model Menggunakan Pustaka ranx pada 113 Judul Uji.*
@@ -1021,10 +901,7 @@ Studer, S., Bui, T. B., Drescher, C., Hanuschkin, A., Winkler, L., Peters, S., &
 
 ## Lampiran B - Ringkasan `model/metadata_model.json`
 
-<table>
-<tr><td>
-<pre>
-{
+<table><tr><td><pre>{
   "nama_model": "SI-REKTA",
   "metode_pembobotan": "TF-IDF",
   "metode_pemeringkatan": "Cosine Similarity",
@@ -1043,7 +920,4 @@ Studer, S., Bui, T. B., Drescher, C., Hanuschkin, A., Winkler, L., Peters, S., &
     "Recall@3": 0.7522,
     "MRR@3": 0.6136
   }
-}
-</pre>
-</td></tr>
-</table>
+}</pre></td></tr></table>
