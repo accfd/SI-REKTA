@@ -1,6 +1,6 @@
 # LAPORAN AKHIR PROYEK MACHINE LEARNING
 
-## SI-REKTA: Sistem Informasi Rekomendasi Dosen Pembimbing Tugas Akhir Berbasis TF-IDF dan Cosine Similarity Menggunakan Data Riwayat Bimbingan dan Publikasi Ilmiah
+## Pembangunan Sistem Rekomendasi Dosen Pembimbing Tugas Akhir Berbasis *Content-Based Filtering* Menggunakan Metode TF-IDF dan Cosine Similarity di Departemen Sistem Informasi Universitas Andalas
 
 ---
 
@@ -23,7 +23,7 @@
 
 ## KATA PENGANTAR
 
-Puji syukur ke hadirat Allah Subhanahu Wa Ta'ala karena atas rahmat dan karunia-Nya, tim penyusun dapat menyelesaikan Laporan Akhir Proyek Machine Learning berjudul *"SI-REKTA: Sistem Informasi Rekomendasi Dosen Pembimbing Tugas Akhir Berbasis TF-IDF dan Cosine Similarity Menggunakan Data Riwayat Bimbingan dan Publikasi Ilmiah"* tepat pada waktunya.
+Puji syukur ke hadirat Allah Subhanahu Wa Ta'ala karena atas rahmat dan karunia-Nya, tim penyusun dapat menyelesaikan Laporan Akhir Proyek Machine Learning berjudul *"Pembangunan Sistem Rekomendasi Dosen Pembimbing Tugas Akhir Berbasis Content-Based Filtering Menggunakan Metode TF-IDF dan Cosine Similarity di Departemen Sistem Informasi Universitas Andalas"* tepat pada waktunya.
 
 Laporan ini mendokumentasikan pengerjaan proyek akhir mata kuliah Machine Learning (DSI61133) di Departemen Sistem Informasi, Fakultas Teknologi Informasi, Universitas Andalas. Isi laporan disusun berdasarkan implementasi pada repositori proyek, mulai dari identifikasi masalah, pengolahan data, perancangan model, integrasi ke aplikasi web, hingga evaluasi kinerja dan keterbatasan sistem.
 
