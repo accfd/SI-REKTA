@@ -725,7 +725,54 @@ Antarmuka web dibangun menggunakan React, TypeScript, Vite, dan Tailwind CSS den
 | `/history` | `HistoryPage.tsx` | Riwayat pencarian lokal (`localStorage`), fitur cari ulang judul, hapus satuan maupun semua riwayat, dan tautan ke profil dosen. |
 | `/informasi` | `InformasiPage.tsx` | Transparansi 6 bagian utama (Permasalahan, Tujuan, Solusi, Metode ML, Hasil Evaluasi dari `GET /api/info`, serta Manfaat dan Batasan). |
 
-> *[Tempat Gambar 4.4: Tangkapan layar antarmuka web SI-REKTA meliputi halaman Beranda, hasil rekomendasi Top-3, halaman Profil Dosen, halaman Informasi, dan tampilan responsif seluler 375 piksel]*
+Tampilan halaman Beranda SI-REKTA diperlihatkan pada Gambar 4.4.
+
+> *[Tempat Gambar 4.4: Tangkapan layar Halaman Beranda SI-REKTA]*  
+> *Gambar 4.4 Tampilan Halaman Beranda SI-REKTA.*
+
+Halaman Beranda menyajikan pengantar fungsi sistem beserta ringkasan statistik data yang digunakan, meliputi 17 dosen tetap, 707 relasi riwayat bimbingan tugas akhir, dan 610 publikasi ilmiah. Pada halaman ini juga ditampilkan pratinjau hasil evaluasi model Top-3, alur singkat cara kerja rekomendasi, serta tiga contoh judul cepat yang dapat langsung dicoba pengguna menuju halaman pencarian.
+
+Halaman utama untuk memasukkan rencana judul dan melihat hasil rekomendasi Top-3 ditunjukkan pada Gambar 4.5.
+
+> *[Tempat Gambar 4.5: Tangkapan layar Halaman Pencarian dan Hasil Rekomendasi Top-3 SI-REKTA]*  
+> *Gambar 4.5 Tampilan Halaman Pencarian dan Hasil Rekomendasi Top-3 SI-REKTA.*
+
+Pengguna memasukkan rencana judul tugas akhir pada formulir yang dilengkapi penghitung kata waktu nyata dan validasi batas 6 hingga 30 kata. Setelah kueri diproses, halaman menampilkan tiga kartu dosen teratas beserta daftar kata kunci yang cocok (`kata_kunci_cocok`) dan tabel perbandingan tanpa memunculkan skor mentah sesuai aturan *Zero Score Exposure*. Apabila kueri berada di luar domain Sistem Informasi atau memiliki tingkat kecocokan sangat rendah, sistem menampilkan pesan peringatan *low confidence*.
+
+Untuk menelusuri daftar seluruh dosen tetap DSI secara mandiri, pengguna dapat membuka halaman Direktori Dosen sebagaimana terlihat pada Gambar 4.6.
+
+> *[Tempat Gambar 4.6: Tangkapan layar Halaman Direktori Dosen SI-REKTA]*  
+> *Gambar 4.6 Tampilan Halaman Direktori Dosen SI-REKTA.*
+
+Halaman Direktori Dosen memuat kartu profil ringkas seluruh 17 dosen DSI lengkap dengan Kelompok Keahlian, jumlah riwayat bimbingan TA, jumlah publikasi, dan ringkasan kata kunci keahlian. Pengguna dapat mencari dosen berdasarkan nama atau kata kunci, menyaring berdasarkan empat Kelompok Keahlian, serta mengurutkan daftar menurut nama, jumlah bimbingan TA, atau jumlah publikasi. Setiap kartu dosen dapat diklik untuk langsung membuka halaman profil detail dosen bersangkutan.
+
+Tampilan halaman Profil Detail Dosen yang diakses melalui URL berbasis slug diperlihatkan pada Gambar 4.7.
+
+> *[Tempat Gambar 4.7: Tangkapan layar Halaman Profil Detail Dosen SI-REKTA]*  
+> *Gambar 4.7 Tampilan Halaman Profil Detail Dosen SI-REKTA.*
+
+Halaman ini menampilkan identitas akademik dosen, Kelompok Keahlian, delapan kata kunci keahlian utama hasil ekstraksi TF-IDF, serta tombol salin tautan untuk berbagi halaman profil. Apabila halaman dibuka dari hasil pencarian rekomendasi, kata kunci yang cocok dengan judul masukan mahasiswa ikut disorot agar keterkaitannya mudah diamati. Di bagian bawah tersedia tab dan pencarian internal untuk menelusuri seluruh riwayat bimbingan TA beserta posisi pembimbingnya maupun daftar lengkap publikasi ilmiah dosen.
+
+Akses terhadap berkas acuan tugas akhir departemen disediakan pada halaman Dokumen Pedoman Tugas Akhir seperti pada Gambar 4.8.
+
+> *[Tempat Gambar 4.8: Tangkapan layar Halaman Dokumen Pedoman Tugas Akhir SI-REKTA]*  
+> *Gambar 4.8 Tampilan Halaman Dokumen Pedoman Tugas Akhir SI-REKTA.*
+
+Halaman ini menampilkan daftar dokumen resmi panduan tugas akhir dan pedoman topik tugas akhir Departemen Sistem Informasi. Pengguna dapat membaca isi berkas PDF secara langsung melalui pratinjau di dalam browser atau mengunduh berkas tersebut ke perangkat lokal.
+
+Pencatatan kueri yang pernah dicoba pengguna ditampilkan pada halaman Riwayat Pencarian sebagaimana tampak pada Gambar 4.9.
+
+> *[Tempat Gambar 4.9: Tangkapan layar Halaman Riwayat Pencarian SI-REKTA]*  
+> *Gambar 4.9 Tampilan Halaman Riwayat Pencarian SI-REKTA.*
+
+Seluruh riwayat pencarian disimpan secara lokal pada `localStorage` browser tanpa memerlukan akun login. Melalui halaman ini, mahasiswa dapat menjalankan ulang pencarian terhadap judul sebelumnya, menghapus riwayat secara satuan maupun sekaligus, serta membuka kembali halaman profil dosen dari hasil rekomendasi terdahulu.
+
+Terakhir, penjelasan mengenai cara kerja model dan evaluasi sistem disajikan pada halaman Informasi Sistem seperti ditunjukkan pada Gambar 4.10.
+
+> *[Tempat Gambar 4.10: Tangkapan layar Halaman Informasi Sistem SI-REKTA]*  
+> *Gambar 4.10 Tampilan Halaman Informasi Sistem SI-REKTA.*
+
+Halaman Informasi Sistem dibagi menjadi enam bagian utama, yaitu Permasalahan, Tujuan, Solusi, Metode Machine Learning, Hasil Evaluasi, serta Manfaat dan Batasan. Nilai metrik evaluasi dan metadata model pada bagian Hasil Evaluasi disinkronkan langsung dari endpoint `GET /api/info` sehingga informasi yang dilihat pengguna selalu sesuai dengan artefak model yang aktif di server.
 
 ## 4.5 Pengujian Fungsional dan Pemeriksaan Build
 
