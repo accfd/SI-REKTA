@@ -85,7 +85,7 @@ Model menggunakan TfidfVectorizer dengan penyeragaman huruf kecil, rentang N-gra
    - 3.1 Kerangka Kerja Pengembangan
    - 3.2 Pemilihan Algoritma dan Perbandingan Alternatif
    - 3.3 Pembobotan TF-IDF, Parameter, dan Pembentukan Profil 17 Dosen
-   - 3.4 Simulasi Perhitungan Nyata dan Uji Sensitivitas Urutan Kata
+   - 3.4 Simulasi Perhitungan Rekomendasi pada Kueri Nyata
    - 3.5 Penyimpanan dan Verifikasi Artefak Model
 4. [BAB IV ARSITEKTUR SISTEM INFORMASI DAN INTEGRASI MODEL](#bab-iv-arsitektur-sistem-informasi-dan-integrasi-model)
    - 4.1 Arsitektur Sistem Informasi SI-REKTA
@@ -247,33 +247,7 @@ Hasil eksplorasi nama pembimbing memperlihatkan 24 variasi ejaan pada kolom pemb
 
 Sementara itu, distribusi panjang judul pada 625 tugas akhir menunjukkan panjang minimum 6 kata, kuartil bawah 14 kata, median 16 kata, rata-rata 16,60 kata (simpangan baku 3,98 kata), kuartil atas 19 kata, dan panjang maksimum 30 kata. Rentang empiris 6 hingga 30 kata tersebut dijadikan dasar aturan validasi masukan judul 6-30 kata pada formulir antarmuka web dan fungsi validasi judul di sisi backend, agar kueri mahasiswa cukup informatif namun tetap sebanding dengan pola panjang judul tugas akhir di DSI.
 
-Dari sisi struktur relasi, satu judul TA dapat memiliki 1 atau 2 dosen pembimbing sehingga membentuk relasi *many-to-many* yang menghasilkan lebih dari satu baris relasi dosen dan dokumen. Distribusi jumlah dokumen training antar dosen juga timpang, mulai dari 8 dokumen (Nisa Dwi Angresti, M.Kom.) hingga 188 dokumen (Ricky Akbar, M.Kom.) dengan rasio 23,5 : 1. Tiga di antara 17 dosen tersebut berstatus *publikasi-only* karena belum memiliki riwayat bimbingan TA pada dataset. Rincian distribusi seluruh 17 dosen disajikan pada Tabel 2.2 dan Gambar 2.2.
-
-**Tabel 2.2 Distribusi Dokumen Training per 17 Dosen DSI (daftar_profil_dosen.json)**
-
-| No | Nama Dosen | KK | TA (Training) | Publikasi | Total Training | Status |
-|---:|---|---|---:|---:|---:|---|
-| 1 | Adi Arga Arifnur, M.Kom. | TK-ITI | 3 | 20 | 23 | TA + Publikasi |
-| 2 | Afriyanti Dwi Kartika, S.Pd., M.T. | SD | 13 | 32 | 45 | TA + Publikasi |
-| 3 | Aina Hubby Aziira, M.Eng. | RD-BI | 6 | 6 | 12 | TA + Publikasi |
-| 4 | Dwi Welly Sukma Nirad, M.T. | SD | 22 | 26 | 48 | TA + Publikasi |
-| 5 | Fajril Akbar, M.Sc. | TK-ITI | 63 | 70 | 133 | TA + Publikasi |
-| 6 | Febby Apri Wenando, M.Eng., Ph.D. | RD-BI | 0 | 48 | 48 | Publikasi-only |
-| 7 | Hafizah Hanim, M.Kom. | SE | 4 | 25 | 29 | TA + Publikasi |
-| 8 | Hafzatin Nurlatifa, M.Eng. | SD | 0 | 10 | 10 | Publikasi-only |
-| 9 | Haris Suryamen, M.Sc. | SE | 57 | 32 | 89 | TA + Publikasi |
-| 10 | Hasdi Putra, M.T. | TK-ITI | 56 | 38 | 94 | TA + Publikasi |
-| 11 | Husnil Kamil, M.T. | SD | 82 | 28 | 110 | TA + Publikasi |
-| 12 | Jefril Rahmadoni, M.Kom. | SE | 13 | 56 | 69 | TA + Publikasi |
-| 13 | Nisa Dwi Angresti, M.Kom. | SD | 0 | 8 | 8 | Publikasi-only |
-| 14 | Prof. Surya Afnarius, Ph.D. | RD-BI | 70 | 82 | 152 | TA + Publikasi |
-| 15 | Rahmatika Pratama Santi, M.T. | RD-BI | 42 | 43 | 85 | TA + Publikasi |
-| 16 | Ricky Akbar, M.Kom. | SE | 125 | 63 | 188 | TA + Publikasi |
-| 17 | Ullya Mega Wahyuni, M.Kom. | SE | 20 | 23 | 43 | TA + Publikasi |
-| | **Total** | **4 KK** | **576** | **610** | **1.186** | **17 Dosen** |
-
-![Distribusi Dokumen Training per 17 Dosen DSI](report_assets/distribusi_dokumen_dosen.png)  
-*Gambar 2.2 Distribusi Dokumen Training (Riwayat TA dan Publikasi Ilmiah) per 17 Dosen DSI.*
+Dari sisi struktur relasi, satu judul TA pada data mentah dapat memiliki 1 atau 2 dosen pembimbing sehingga membentuk relasi *many-to-many* yang pada tahap standardisasi akan berkembang menjadi lebih dari satu baris relasi dosen dan dokumen. Sementara itu, pada data publikasi tercatat 17 nama dosen tetap DSI dengan sebaran jumlah publikasi yang tidak merata, sehingga perlu penanganan normalisasi panjang vektor pada tahap pemodelan.
 
 ## 2.3 Tahapan Pra-pemrosesan Data
 
@@ -309,7 +283,7 @@ Duplikat publikasi tersembunyi yang dihapus        : 1
 Baris publikasi bersih tersisa                     : 612
 Verifikasi judul topik 1 kata 'GIS' tetap terjaga  : True</pre></td></tr></table>
 
-> *[Tempat Gambar 2.3: Tangkapan layar hasil eksekusi tahap pembersihan data]*
+> *[Tempat Gambar 2.2: Tangkapan layar hasil eksekusi tahap pembersihan data]*
 
 Melalui tahap ini, tanda strip "-" tidak lagi terbaca sebagai nama pembimbing, ekor sitasi jurnal dihapus agar nama jurnal tidak masuk ke kamus TF-IDF, artefak "JMKSP" dibuang, sedangkan judul topik sah "GIS" tetap terjaga.
 
@@ -367,7 +341,7 @@ def bersihkan_teks(teks):
     tokens = [t for t in teks.split() if t not in ACADEMIC_STOPWORDS and len(t) &gt; 1]
     return " ".join(tokens)</pre></td></tr></table>
 
-**Tabel 2.3 Contoh Hasil Sebelum dan Sesudah Text Preprocessing**
+**Tabel 2.2 Contoh Hasil Sebelum dan Sesudah Text Preprocessing**
 
 | Jenis | Judul Asli (judul_dokumen) | Teks Bersih (teks_dokumen) |
 |---|---|---|
@@ -426,9 +400,9 @@ Jumlah seluruh dokumen training               : 1186
 Irisan judul identik train-test               : 0
 Proporsi testing dari kandidat TA             : 20.11%</pre></td></tr></table>
 
-> *[Tempat Gambar 2.4: Tangkapan layar hasil pembagian data training dan testing]*
+> *[Tempat Gambar 2.3: Tangkapan layar hasil pembagian data training dan testing]*
 
-**Tabel 2.4 Rekonsiliasi Pembagian Data Training dan Testing**
+**Tabel 2.3 Rekonsiliasi Pembagian Data Training dan Testing**
 
 | Subset | Judul TA Unik | Baris Relasi TA | Publikasi | Total Baris Matriks TF-IDF |
 |---|---:|---:|---:|---|
@@ -437,6 +411,34 @@ Proporsi testing dari kandidat TA             : 20.11%</pre></td></tr></table>
 | **Total Terintegrasi** | **593** | **707** | **610** | **1.317 baris (0 irisan judul)** |
 
 Aturan *group-aware* menjaga agar judul TA dengan dua pembimbing tidak terpecah antara training dan testing, sekaligus mencegah 31 judul TA yang sama dengan publikasi masuk ke data uji. Seluruh pemeriksaan validasi otomatis lolos dengan 0 irisan judul identik.
+
+Setelah seluruh data dibersihkan, nama dosen disamakan ke 17 nama baku, dan dipisahkan menjadi 1.186 dokumen training, sebaran jumlah dokumen latih antar dosen memperlihatkan ketimpangan yang nyata. Jumlah dokumen training berkisar dari 8 dokumen (Nisa Dwi Angresti, M.Kom.) hingga 188 dokumen (Ricky Akbar, M.Kom.) dengan rasio 23,5 : 1, serta terdapat 3 dosen berstatus *publikasi-only* karena belum memiliki riwayat bimbingan TA pada dataset. Rincian distribusi dokumen training seluruh 17 dosen disajikan pada Tabel 2.4 dan Gambar 2.4.
+
+**Tabel 2.4 Distribusi Dokumen Training per 17 Dosen DSI**
+
+| No | Nama Dosen | KK | TA (Training) | Publikasi | Total Training | Status |
+|---:|---|---|---:|---:|---:|---|
+| 1 | Adi Arga Arifnur, M.Kom. | TK-ITI | 3 | 20 | 23 | TA + Publikasi |
+| 2 | Afriyanti Dwi Kartika, S.Pd., M.T. | SD | 13 | 32 | 45 | TA + Publikasi |
+| 3 | Aina Hubby Aziira, M.Eng. | RD-BI | 6 | 6 | 12 | TA + Publikasi |
+| 4 | Dwi Welly Sukma Nirad, M.T. | SD | 22 | 26 | 48 | TA + Publikasi |
+| 5 | Fajril Akbar, M.Sc. | TK-ITI | 63 | 70 | 133 | TA + Publikasi |
+| 6 | Febby Apri Wenando, M.Eng., Ph.D. | RD-BI | 0 | 48 | 48 | Publikasi-only |
+| 7 | Hafizah Hanim, M.Kom. | SE | 4 | 25 | 29 | TA + Publikasi |
+| 8 | Hafzatin Nurlatifa, M.Eng. | SD | 0 | 10 | 10 | Publikasi-only |
+| 9 | Haris Suryamen, M.Sc. | SE | 57 | 32 | 89 | TA + Publikasi |
+| 10 | Hasdi Putra, M.T. | TK-ITI | 56 | 38 | 94 | TA + Publikasi |
+| 11 | Husnil Kamil, M.T. | SD | 82 | 28 | 110 | TA + Publikasi |
+| 12 | Jefril Rahmadoni, M.Kom. | SE | 13 | 56 | 69 | TA + Publikasi |
+| 13 | Nisa Dwi Angresti, M.Kom. | SD | 0 | 8 | 8 | Publikasi-only |
+| 14 | Prof. Surya Afnarius, Ph.D. | RD-BI | 70 | 82 | 152 | TA + Publikasi |
+| 15 | Rahmatika Pratama Santi, M.T. | RD-BI | 42 | 43 | 85 | TA + Publikasi |
+| 16 | Ricky Akbar, M.Kom. | SE | 125 | 63 | 188 | TA + Publikasi |
+| 17 | Ullya Mega Wahyuni, M.Kom. | SE | 20 | 23 | 43 | TA + Publikasi |
+| | **Total** | **4 KK** | **576** | **610** | **1.186** | **17 Dosen** |
+
+![Distribusi Dokumen Training per 17 Dosen DSI](report_assets/distribusi_dokumen_dosen.png)  
+*Gambar 2.4 Distribusi Dokumen Training (Riwayat TA dan Publikasi Ilmiah) per 17 Dosen DSI.*
 
 ---
 
@@ -511,34 +513,50 @@ Hasil pelatihan membentuk 8.332 fitur yang terdiri atas 2.776 unigram dan 5.556 
 | max_df | 1.0 | Bawaan scikit-learn | Tidak memangkas batas atas frekuensi karena stopword akademik sudah disaring di Text Preprocessing. |
 | use_idf | True | Bawaan scikit-learn | Mengaktifkan pembobotan keunikan kata lintas 1.186 dokumen training. |
 
-## 3.4 Simulasi Perhitungan Nyata dan Uji Sensitivitas Urutan Kata
+## 3.4 Simulasi Perhitungan Rekomendasi pada Kueri Nyata
 
-Rumus pembobotan scikit-learn yang berjalan pada SI-REKTA adalah:
+Rumus pembobotan scikit-learn dan kemiripan kosinus yang berjalan pada SI-REKTA adalah:
 
 $$\text{tf}_{\text{sub}}(t, d) = 1 + \ln(\text{tf}(t, d)), \quad \text{idf}(t) = \ln\!\left(\frac{1 + N}{1 + \text{df}(t)}\right) + 1, \quad \text{Cosine}(q, p_j) = \frac{q \cdot p_j}{\|q\|_2 \, \|p_j\|_2} = \sum_{i=1}^{8332} q_i \, p_{j,i}$$
 
-Sebagai verifikasi perhitungan, diambil satu judul publikasi asli milik Husnil Kamil, M.T., yaitu *"Pengembangan Fasilitas Bimbingan Akademik Online pada Portal Akademik Universitas Andalas"*. Setelah Text Preprocessing, judul tersebut menjadi "fasilitas bimbingan akademik online portal akademik" (6 kata, dengan kata "akademik" muncul 2 kali). Hasil perhitungan aktual dari artefak vectorizer.joblib ($N = 1.186$) dan matriks profil dosen disajikan pada Tabel 3.3.
+Untuk menggambarkan cara kerja model dari awal hingga menghasilkan tiga rekomendasi teratas, dilakukan simulasi perhitungan langsung menggunakan artefak model terlatih ($N = 1.186$ dokumen training dan 8.332 fitur) terhadap satu judul rencana tugas akhir mahasiswa yang memenuhi aturan 6 hingga 30 kata, yaitu *"Pembangunan Aplikasi Mobile GIS Wisata Sejarah Provinsi Sumatera Barat Berbasis Android"* (11 kata).
 
-**Tabel 3.3 Simulasi Perhitungan Nyata TF-IDF pada Judul Publikasi Husnil Kamil, M.T.**
+Pada langkah pertama, teks masukan dibersihkan melalui fungsi Text Preprocessing. Enam kata yang termasuk dalam kamus *Academic Stopwords* ("pembangunan", "aplikasi", "provinsi", "sumatera", "barat", dan "berbasis") dibuang sehingga tersisa 5 kata bersih, yaitu "mobile gis wisata sejarah android".
 
-| Fitur (N-Gram 1,2) | TF Mentah | Sublinear TF | df (dari 1.186) | IDF | TF x IDF | Vektor Dokumen (÷ 21,4469) | Profil Final Husnil Kamil |
+Pada langkah kedua, ekstraksi N-Gram (1, 2) memecah teks bersih tersebut menjadi 9 kandidat fitur yang terdiri atas 5 unigram ("mobile", "gis", "wisata", "sejarah", "android") dan 4 bigram ("mobile gis", "gis wisata", "wisata sejarah", "sejarah android"). Dari kesembilan kandidat tersebut, 6 fitur terdaftar dalam kamus 8.332 fitur model ("gis wisata", "mobile gis", "android", "wisata", "gis", dan "mobile"), sedangkan 3 kandidat lain ("sejarah", "wisata sejarah", dan "sejarah android") tidak pernah muncul pada data training (*Out-of-Vocabulary*) sehingga diabaikan.
+
+Pada langkah ketiga, keenam fitur aktif diberi bobot TF-IDF lalu dinormalisasi L2 untuk membentuk vektor kueri $q$. Karena tiap fitur muncul 1 kali pada judul masukan, nilai Sublinear TF seluruh fitur adalah $1 + \ln(1) = 1,0000$. Sebagai contoh pada bigram "gis wisata" yang muncul pada 6 dari 1.186 dokumen training ($\text{df} = 6$), nilai IDF dihitung sebagai $\ln((1 + 1.186)/(1 + 6)) + 1 = 6,1333$. Panjang norm L2 dari keenam nilai $\text{TF} \times \text{IDF}$ tersebut adalah:
+
+$$\|q_{\text{mentah}}\|_2 = \sqrt{6,1333^2 + 4,9881^2 + 4,9011^2 + 4,4957^2 + 3,7225^2 + 2,9317^2} = 11,3658$$
+
+Setiap nilai $\text{TF} \times \text{IDF}$ kemudian dibagi dengan 11,3658 agar vektor kueri bernorm 1. Rincian pembobotan keenam fitur aktif kueri disajikan pada Tabel 3.3.
+
+**Tabel 3.3 Pembobotan TF-IDF dan Normalisasi L2 Vektor Kueri pada Judul Uji 11 Kata**
+
+| Fitur Aktif (N-Gram 1,2) | TF Mentah | Sublinear TF | df (dari 1.186) | IDF | TF x IDF | Vektor Kueri L2 (÷ 11,3658) |
+|---|---:|---:|---:|---:|---:|---:|
+| gis wisata | 1 | 1,0000 | 6 | 6,1333 | 6,1333 | 0,5396 |
+| mobile gis | 1 | 1,0000 | 21 | 4,9881 | 4,9881 | 0,4389 |
+| android | 1 | 1,0000 | 23 | 4,9011 | 4,9011 | 0,4312 |
+| wisata | 1 | 1,0000 | 35 | 4,4957 | 4,4957 | 0,3955 |
+| gis | 1 | 1,0000 | 77 | 3,7225 | 3,7225 | 0,3275 |
+| mobile | 1 | 1,0000 | 171 | 2,9317 | 2,9317 | 0,2579 |
+
+Pada langkah keempat, vektor kueri $q$ dibandingkan terhadap seluruh 17 vektor profil dosen pada matriks profil (17 x 8.332). Karena baik vektor kueri maupun vektor profil dosen sama-sama sudah dinormalisasi L2 (panjang = 1), penyebut $\|q\|_2 \|p_j\|_2$ bernilai 1 sehingga skor Cosine Similarity dihitung langsung melalui penjumlahan hasil perkalian titik $q_i \times p_{j,i}$ pada 6 fitur yang aktif. Perbandingan perhitungan aktual untuk tiga dosen dengan skor tertinggi ditampilkan pada Tabel 3.4.
+
+**Tabel 3.4 Perhitungan Cosine Similarity Vektor Kueri terhadap Profil Tiga Dosen Teratas**
+
+| Fitur Aktif | $q_i$ | Prof. Surya Afnarius ($p_1$) | $q_i \times p_1$ | Husnil Kamil ($p_2$) | $q_i \times p_2$ | Fajril Akbar ($p_3$) | $q_i \times p_3$ |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| akademik | 2 | 1,6931 | 10 | 5,6813 | 9,6193 | 0,4485 | 0,1165 |
-| fasilitas bimbingan | 1 | 1,0000 | 2 | 6,9806 | 6,9806 | 0,3255 | 0,0419 |
-| bimbingan akademik | 1 | 1,0000 | 2 | 6,9806 | 6,9806 | 0,3255 | 0,0419 |
-| akademik online | 1 | 1,0000 | 2 | 6,9806 | 6,9806 | 0,3255 | 0,0419 |
-| online portal | 1 | 1,0000 | 3 | 6,6929 | 6,6929 | 0,3121 | 0,0601 |
-| portal akademik | 1 | 1,0000 | 3 | 6,6929 | 6,6929 | 0,3121 | 0,0601 |
-| bimbingan | 1 | 1,0000 | 5 | 6,2874 | 6,2874 | 0,2932 | 0,0506 |
-| portal | 1 | 1,0000 | 5 | 6,2874 | 6,2874 | 0,2932 | 0,0564 |
-| fasilitas | 1 | 1,0000 | 15 | 5,3066 | 5,3066 | 0,2474 | 0,0785 |
-| online | 1 | 1,0000 | 22 | 4,9437 | 4,9437 | 0,2305 | 0,0444 |
+| gis wisata | 0,5396 | 0,0753 | 0,0406 | 0,0000 | 0,0000 | 0,0248 | 0,0134 |
+| mobile gis | 0,4389 | 0,1745 | 0,0766 | 0,0000 | 0,0000 | 0,0237 | 0,0104 |
+| android | 0,4312 | 0,0000 | 0,0000 | 0,0947 | 0,0408 | 0,0107 | 0,0046 |
+| wisata | 0,3955 | 0,2397 | 0,0948 | 0,0102 | 0,0040 | 0,0365 | 0,0144 |
+| gis | 0,3275 | 0,3617 | 0,1185 | 0,0000 | 0,0000 | 0,1298 | 0,0425 |
+| mobile | 0,2579 | 0,3189 | 0,0822 | 0,2654 | 0,0685 | 0,0906 | 0,0234 |
+| **Total Skor Cosine** | | | **0,4128** | | **0,1133** | | **0,1087** |
 
-Untuk melihat cara kerja Cosine Similarity, misalnya mahasiswa memasukkan kueri dengan teks bersih "portal akademik" (fitur: "portal", "akademik", dan "portal akademik"). Vektor kueri yang telah dinormalisasi L2 memiliki bobot "portal" sebesar 0,5823, "akademik" sebesar 0,5261, dan "portal akademik" sebesar 0,6198 (hasil pembagian terhadap norm L2 sebesar 10,7983). Karena kedua vektor sudah bernorm L2 = 1, skor Cosine Similarity terhadap profil Husnil Kamil, M.T. dihitung langsung melalui perkalian titik:
-
-$$(0,5823 \times 0,0564) + (0,5261 \times 0,1165) + (0,6198 \times 0,0601) = 0,0328 + 0,0613 + 0,0373 = 0,1314$$
-
-Pengaruh urutan kata terhadap skor juga diuji langsung pada mesin rekomendasi. Pemindahan posisi kata yang tidak memecah frasa bigram tidak mengubah skor kemiripan. Sebaliknya, pembalikan frasa bigram memengaruhi skor: kueri *"Analisis Sentimen Machine Learning Twitter"* memiliki 5 fitur termasuk bigram "machine learning" dengan skor #1 pada Febby Apri Wenando sebesar 0,1688, sedangkan kueri *"Twitter Learning Machine Sentimen Analisis"* kehilangan bigram "machine learning" sehingga skornya turun menjadi 0,1496. Hasil tersebut memperlihatkan bahwa konfigurasi N-gram (1, 2) memang menangkap konteks frasa dua kata.
+Pada langkah kelima, hasil skor internal tersebut diurutkan dari terbesar ke terkecil sehingga menghasilkan peringkat #1 Prof. Surya Afnarius, Ph.D. (0,4128), peringkat #2 Husnil Kamil, M.T. (0,1133), dan peringkat #3 Fajril Akbar, M.Sc. (0,1087). Terlihat bahwa Prof. Surya Afnarius unggul jauh karena memiliki bobot profil tinggi pada lima fitur sekaligus, termasuk dua bigram spesifik ("gis wisata" dan "mobile gis"), sedangkan Husnil Kamil menempati peringkat kedua karena bobot kuat pada "mobile" dan "android". Saat hasil dikirim ke antarmuka web mahasiswa, aturan *Zero Score Exposure* menyembunyikan angka skor mentah tersebut dan hanya menampilkan peringkat #1 sampai #3 beserta kata kunci yang cocok.
 
 ## 3.5 Penyimpanan dan Verifikasi Artefak Model
 
@@ -553,7 +571,7 @@ assert matriks_profil_tersimpan.shape == X_profil_dosen.shape
 assert daftar_profil_tersimpan["nama_dosen"].tolist() == nama_dosen_model
 assert len(vectorizer_tersimpan.get_feature_names_out()) == X_profil_dosen.shape[1]</pre></td></tr></table>
 
-**Tabel 3.4 Spesifikasi Artefak Model yang Disimpan**
+**Tabel 3.5 Spesifikasi Artefak Model yang Disimpan**
 
 | Nama Berkas | Ukuran Aktual | Isi dan Fungsi |
 |---|---:|---|
