@@ -49,6 +49,8 @@ SI-REKTA dikembangkan sebagai sistem rekomendasi berbasis konten (*content-based
 
 Model menggunakan TfidfVectorizer dengan penyeragaman huruf kecil, rentang N-gram (1, 2), frekuensi dokumen minimum 1, pembobotan TF sublinear, normalisasi L2, serta pengaturan bawaan scikit-learn (penghalusan IDF tanpa pembatasan frekuensi atas), yang menghasilkan 8.332 fitur (2.776 unigram dan 5.556 bigram). Vektor dokumen training milik setiap dosen dirata-ratakan (*mean pooling*) lalu dinormalisasi L2 untuk membentuk matriks profil berukuran 17 x 8.332. Pengujian pada 113 judul TA testing menggunakan pustaka ranx menghasilkan Hit Rate@3 sebesar 79,65%, Recall@3 sebesar 75,22%, dan MRR@3 sebesar 0,6136 (61,36%). Model tersebut kemudian diintegrasikan ke dalam aplikasi web menggunakan React, TypeScript, Vite, Tailwind CSS, FastAPI, SQLAlchemy, dan MySQL (sirekta_db).
 
+**Kata Kunci:** *Sistem Rekomendasi, Content-Based Filtering, TF-IDF, Cosine Similarity, Dosen Pembimbing, Tugas Akhir*
+
 ---
 
 ## GLOSARIUM ISTILAH TEKNIS
@@ -105,6 +107,42 @@ Model menggunakan TfidfVectorizer dengan penyeragaman huruf kecil, rentang N-gra
    - 6.2 Saran Pengembangan Selanjutnya
 7. [DAFTAR PUSTAKA](#daftar-pustaka)
 8. [LAMPIRAN](#lampiran)
+
+## DAFTAR TABEL
+
+- Tabel 1.1 Perbandingan Kondisi Sebelum (*As-Is*) dan Sesudah (*To-Be*) SI-REKTA
+- Tabel 1.2 Pemetaan Kebutuhan Fungsional dan Non-Fungsional SI-REKTA
+- Tabel 2.1 Struktur Kolom Dataset Sumber
+- Tabel 2.2 Contoh Hasil Sebelum dan Sesudah Text Preprocessing
+- Tabel 2.3 Rekonsiliasi Pembagian Data Training dan Testing
+- Tabel 2.4 Distribusi Dokumen Training per 17 Dosen DSI
+- Tabel 3.1 Perbandingan Pertimbangan Desain Pendekatan Pemodelan
+- Tabel 3.2 Hyperparameter TfidfVectorizer pada Model SI-REKTA
+- Tabel 3.3 Pembobotan TF-IDF dan Normalisasi L2 Vektor Kueri pada Judul Uji 11 Kata
+- Tabel 3.4 Perhitungan Cosine Similarity Vektor Kueri terhadap Profil Tiga Dosen Teratas
+- Tabel 3.5 Spesifikasi Artefak Model yang Disimpan
+- Tabel 4.1 Struktur 10 Tabel Relasional pada Database sirekta_db
+- Tabel 4.2 Daftar Endpoint REST API Backend SI-REKTA
+- Tabel 4.3 Daftar 7 Rute Aktif Antarmuka Web SI-REKTA
+- Tabel 5.1 Ringkasan Hasil Evaluasi Resmi Model pada 113 Judul TA Testing (ranx)
+- Tabel 5.2 Hasil Uji Kualitatif pada Empat Kueri Nyata
+- Tabel 5.3 Ringkasan Kendala Teknis Utama dan Solusi yang Diterapkan
+
+## DAFTAR GAMBAR
+
+- Gambar 2.1 Distribusi Jumlah Publikasi Ilmiah per Dosen pada Data Awal (Tahap EDA)
+- Gambar 2.2 Distribusi Dokumen Training (Riwayat TA dan Publikasi Ilmiah) per 17 Dosen DSI
+- Gambar 4.1 Diagram Arsitektur Empat Komponen SI-REKTA
+- Gambar 4.2 Diagram Entity-Relationship (ERD) Ringkas Database sirekta_db
+- Gambar 4.3 Sequence Diagram Alur Permintaan Rekomendasi (POST /api/recommend)
+- Gambar 4.4 Tampilan Halaman Beranda SI-REKTA
+- Gambar 4.5 Tampilan Halaman Pencarian dan Hasil Rekomendasi Top-3 SI-REKTA
+- Gambar 4.6 Tampilan Halaman Direktori Dosen SI-REKTA
+- Gambar 4.7 Tampilan Halaman Profil Detail Dosen SI-REKTA
+- Gambar 4.8 Tampilan Halaman Dokumen Pedoman Tugas Akhir SI-REKTA
+- Gambar 4.9 Tampilan Halaman Riwayat Pencarian SI-REKTA
+- Gambar 4.10 Tampilan Halaman Informasi Sistem SI-REKTA
+- Gambar 5.1 Grafik Perbandingan Metrik Evaluasi Model SI-REKTA (Hit Rate@3, Recall@3, MRR@3)
 
 ---
 
@@ -464,7 +502,7 @@ Proporsi testing dari kandidat TA             : 20.11%</pre></td></tr></table>
 
 Aturan *group-aware* menjaga agar judul TA dengan dua pembimbing tidak terpecah antara training dan testing, sekaligus mencegah 31 judul TA yang sama dengan publikasi masuk ke data uji. Seluruh pemeriksaan validasi otomatis lolos dengan 0 irisan judul identik.
 
-Setelah seluruh data dibersihkan, nama dosen disamakan ke 17 nama baku, dan dipisahkan menjadi 1.186 dokumen training, sebaran jumlah dokumen latih antar dosen memperlihatkan ketimpangan yang nyata. Jumlah dokumen training berkisar dari 8 dokumen (Nisa Dwi Angresti, M.Kom.) hingga 188 dokumen (Ricky Akbar, M.Kom.) dengan rasio 23,5 : 1, serta terdapat 3 dosen berstatus *publikasi-only* karena belum memiliki riwayat bimbingan TA pada dataset. Rincian distribusi dokumen training seluruh 17 dosen disajikan pada Tabel 2.4 dan Gambar 2.2.
+Setelah seluruh data dibersihkan, nama dosen disamakan ke 17 nama baku, dan dipisahkan menjadi 1.186 dokumen training, sebaran jumlah dokumen latih antar dosen memperlihatkan ketimpangan yang nyata. Jumlah dokumen training berkisar dari 8 dokumen (Nisa Dwi Angresti, M.Kom.) hingga 188 dokumen (Ricky Akbar, M.Kom.) dengan rasio 23,5 : 1, serta terdapat 3 dosen berstatus *publikasi-only* karena belum memiliki riwayat bimbingan TA pada dataset. Rincian jumlah dokumen training untuk seluruh 17 dosen disajikan pada Tabel 2.4.
 
 **Tabel 2.4 Distribusi Dokumen Training per 17 Dosen DSI**
 
@@ -489,6 +527,8 @@ Setelah seluruh data dibersihkan, nama dosen disamakan ke 17 nama baku, dan dipi
 | 17 | Ullya Mega Wahyuni, M.Kom. | SE | 20 | 23 | 43 | TA + Publikasi |
 | | **Total** | **4 KK** | **576** | **610** | **1.186** | **17 Dosen** |
 
+Untuk memperjelas perbandingan proporsi antara dokumen riwayat TA dan publikasi ilmiah pada masing-masing dosen, sebaran data pada Tabel 2.4 divisualisasikan pada Gambar 2.2.
+
 ![Distribusi Dokumen Training per 17 Dosen DSI](report_assets/distribusi_dokumen_dosen.png)  
 *Gambar 2.2 Distribusi Dokumen Training (Riwayat TA dan Publikasi Ilmiah) per 17 Dosen DSI.*
 
@@ -499,6 +539,8 @@ Setelah seluruh data dibersihkan, nama dosen disamakan ke 17 nama baku, dan dipi
 ## 3.1 Kerangka Kerja Pengembangan
 
 Pengembangan model mengikuti alur kerja yang mengacu pada CRISP-ML(Q) (Studer et al., 2021). Tahapannya dimulai dari perumusan masalah, analisis kebutuhan, EDA, pra-pemrosesan data, dan pembagian data anti-leakage, kemudian dilanjutkan dengan seleksi algoritma, pembangunan model TF-IDF dan profil dosen, evaluasi dengan ranx, penyimpanan artefak, serta integrasi ke aplikasi web.
+
+Agar seluruh eksperimen dan sistem dapat direplikasi dengan hasil yang identik, seluruh proses dijalankan menggunakan bahasa Python dengan pustaka utama pandas, NumPy, SciPy, scikit-learn, joblib, dan ranx untuk pemodelan, serta FastAPI, SQLAlchemy, MySQL, React, TypeScript, dan Vite untuk aplikasi web. Urutan reproduksi sistem secara penuh dimulai dari menjalankan notebook pelatihan dengan nilai pengacakan tetap 42 untuk menghasilkan artefak model, dilanjutkan dengan menjalankan skrip pembangkit basis data untuk mengisi 10 tabel pada MySQL, lalu menjalankan layanan backend FastAPI dan antarmuka frontend React.
 
 ## 3.2 Pemilihan Algoritma dan Perbandingan Alternatif
 
@@ -697,6 +739,8 @@ erDiagram
 
 Penerapan bentuk normal ketiga (3NF) pada Gambar 4.2 mencegah redundansi data dan menjaga konsistensi relasi antar entitas. Satu Kelompok Keahlian berelasi satu-ke-banyak terhadap beberapa dosen, sedangkan setiap dosen berelasi satu-ke-satu dengan profil_dosen untuk menyimpan jumlah bimbingan TA, jumlah publikasi, dan penanda dosen berstatus *publikasi-only*. Relasi *many-to-many* antara dosen dan tugas akhir dipecah melalui tabel penghubung bimbingan_ta sehingga satu judul TA pada tabel tugas_akhir (623 baris) tetap tersimpan satu kali meskipun memiliki dua dosen pembimbing (707 baris relasi bimbingan beserta posisi pembimbing pertama atau kedua). Pola pemecahan serupa diterapkan pada tabel publikasi dan publikasi_dosen (610 baris).
 
+Meskipun data akademik SI-REKTA saat ini bersifat semi-statis karena diperbarui per semester, penggunaan basis data relasional MySQL tetap dipilih dibandingkan pembacaan berkas CSV atau JSON secara langsung. Selain menyesuaikan sifat relasi *many-to-many* antar tabel melalui kunci asing tanpa duplikasi, basis data relasional memudahkan backend API mengambil data parsial secara terindeks, misalnya saat membuka halaman profil satu dosen beserta daftar karya bimbingan dan publikasinya tanpa perlu memindai seluruh berkas mentah berulang kali. Pemisahan penyimpanan data aplikasi (profil dosen, pedoman tugas akhir, dan versi model) dari artefak model Machine Learning juga menyiapkan fondasi yang siap diperluas apabila sistem kelak dilengkapi fitur dinamis seperti pengelolaan data oleh admin departemen atau pemantauan kuota bimbingan.
+
 ### 4.2.2 Ekstraksi Otomatis Kata Kunci Keahlian Dosen
 
 Berbeda dengan tabel tugas akhir dan publikasi yang berasal langsung dari berkas CSV, tabel kata_kunci_dosen dibuat khusus agar mahasiswa dapat melihat gambaran cepat bidang keahlian tiap dosen pada halaman direktori dan halaman profil tanpa harus membaca puluhan judul terlebih dahulu. Apabila daftar kata kunci tersebut diisi secara manual, hasilnya berisiko subjektif dan tidak sejalan dengan profil teks yang dipelajari model. Oleh karena itu, skrip pembangkit basis data mengekstrak secara otomatis delapan fitur berbobot TF-IDF tertinggi untuk masing-masing dari 17 dosen (total 136 baris) langsung dari matriks profil dosen menggunakan cuplikan kode berikut:
@@ -887,7 +931,7 @@ Hasil evaluasi menggunakan ranx:
 
 ## 5.2 Hasil Evaluasi Kuantitatif dan Pembahasan
 
-Hasil pengujian pada 113 judul TA independen disajikan pada Tabel 5.1 dan Gambar 5.1.
+Ringkasan nilai ketiga metrik hasil pengujian pada 113 judul TA independen disajikan pada Tabel 5.1.
 
 **Tabel 5.1 Ringkasan Hasil Evaluasi Resmi Model pada 113 Judul TA Testing (ranx)**
 
@@ -896,6 +940,8 @@ Hasil pengujian pada 113 judul TA independen disajikan pada Tabel 5.1 dan Gambar
 | **Hit Rate@3** | 0,7965 | **79,65%** | Sekitar 90 dari 113 judul uji berhasil menempatkan minimal 1 dosen pembimbing asli di Top-3. |
 | **Recall@3** | 0,7522 | **75,22%** | Rata-rata 75,22% dari seluruh dosen pembimbing relevan berhasil tertangkap di Top-3. |
 | **MRR@3** | 0,6136 | **61,36%** | Dosen relevan pertama yang ditemukan umumnya menempati peringkat #1 atau #2. |
+
+Perbandingan capaian ketiga metrik pada Tabel 5.1 divisualisasikan pada Gambar 5.1.
 
 ![Hasil Evaluasi Model SI-REKTA pada 113 Judul TA Independen](report_assets/evaluasi_model_top3.png)  
 *Gambar 5.1 Grafik Perbandingan Metrik Evaluasi Model SI-REKTA (Hit Rate@3, Recall@3, MRR@3).*
@@ -923,7 +969,7 @@ Hasil keempat pengujian pada Tabel 5.2 memperlihatkan tiga perilaku utama model.
 
 ## 5.4 Analisis Kasus Gagal dan Keterbatasan Model
 
-Sekitar 20,35% atau sekitar 23 dari 113 judul uji belum menempatkan pembimbing aslinya pada Top-3. Penyebab utamanya berasal dari sifat pencocokan leksikal pada TF-IDF yang tidak mengenali sinonim berbeda ejaan maupun istilah baru di luar 8.332 fitur training (*Out-of-Vocabulary*). Karena belum tersedia mekanisme koreksi ejaan otomatis, kesalahan ketik (*typo*) pada kata kunci utama di masukan pengguna juga berpotensi membuat istilah tersebut tidak dikenali model. Selain itu, judul yang terlalu umum atau lintas bidang, seperti aplikasi manajemen berbasis web, beririsan dengan banyak dosen sehingga pembimbing asli mudah bergeser ke peringkat #4 atau #5. Pola serupa terlihat pada Kasus 3 Tabel 5.2, di mana istilah objek penelitian ("rumah sakit") mengangkat dosen dari bidang Business Intelligence dan Sistem Pendukung Keputusan ke peringkat #3 meskipun metode yang dipakai adalah TOGAF.
+Sekitar 20,35% atau sekitar 23 dari 113 judul uji belum menempatkan pembimbing aslinya pada Top-3. Penyebab utamanya berasal dari sifat pencocokan leksikal pada TF-IDF yang tidak mengenali sinonim berbeda ejaan maupun istilah baru di luar 8.332 fitur training (*Out-of-Vocabulary*). Karena belum tersedia mekanisme koreksi ejaan otomatis, kesalahan ketik (*typo*) pada kata kunci utama di masukan pengguna juga berpotensi membuat istilah tersebut tidak dikenali model. Selain itu, judul yang terlalu umum atau lintas bidang beririsan dengan banyak dosen sehingga pembimbing asli mudah bergeser ke peringkat #4 atau #5. Sebagai contoh nyata pada data uji, judul *"Pembangunan Sistem Informasi Absensi Karyawan Berbasis Geolokasi dan Device Binding Serta Manajemen Cuti Multi-Level Approval"* milik Afriyanti Dwi Kartika, S.Pd., M.T. tergeser keluar dari Top-3 oleh dosen dengan dokumen pengembangan aplikasi web yang lebih padat (Husnil Kamil, Ricky Akbar, dan Haris Suryamen). Contoh lainnya, judul *"Penerapan Business Intelligence Berbasis Dashboard Dengan Fitur Clustering..."* milik Dwi Welly Sukma Nirad, M.T. tergeser oleh dosen yang memiliki lebih banyak rekam jejak topik Business Intelligence dan dashboard (Rahmatika Pratama Santi, Hasdi Putra, dan Ricky Akbar). Pola serupa terlihat pada Kasus 3 Tabel 5.2, di mana istilah objek penelitian ("rumah sakit") mengangkat dosen dari bidang Business Intelligence dan Sistem Pendukung Keputusan ke peringkat #3 meskipun metode yang dipakai adalah TOGAF.
 
 Di luar faktor teks, penunjukan dosen pembimbing di lingkungan akademik juga dipengaruhi pertimbangan kuota dan pemerataan beban kerja, sehingga pembimbing pada riwayat lama bisa berbeda dari topik riset utamanya. Ketimpangan jumlah dokumen juga masih menyisakan perbedaan cakupan kosakata, sebab dosen dengan 8-10 dokumen memiliki minimal 124 fitur aktif sedangkan dosen berdokumen banyak mencapai 2.171 fitur aktif. Karena sistem hanya mengolah kemiripan teks judul, SI-REKTA tidak memantau kuota bimbingan, kesediaan dosen, maupun keputusan resmi komisi tugas akhir.
 
