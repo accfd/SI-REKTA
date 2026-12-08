@@ -93,7 +93,7 @@ Model menggunakan TfidfVectorizer dengan penyeragaman huruf kecil, rentang N-gra
    - 3.1 Kerangka Kerja Pengembangan
    - 3.2 Pemilihan Algoritma dan Perbandingan Alternatif
    - 3.3 Pembobotan TF-IDF, Parameter, dan Pembentukan Profil 17 Dosen
-   - 3.4 Simulasi Perhitungan Rekomendasi pada Kueri Nyata
+   - 3.4 Simulasi Perhitungan Rekomendasi
    - 3.5 Penyimpanan dan Verifikasi Artefak Model
 4. [BAB IV ARSITEKTUR SISTEM INFORMASI DAN INTEGRASI MODEL](#bab-iv-arsitektur-sistem-informasi-dan-integrasi-model)
    - 4.1 Arsitektur Sistem Informasi SI-REKTA
@@ -628,7 +628,7 @@ Hasil pelatihan membentuk 8.332 fitur yang terdiri atas 2.776 unigram dan 5.556 
 | max_df | 1.0 | Bawaan scikit-learn | Tidak memangkas batas atas frekuensi karena stopword akademik sudah disaring di Text Preprocessing. |
 | use_idf | True | Bawaan scikit-learn | Mengaktifkan pembobotan keunikan kata lintas 1.186 dokumen training. |
 
-## 3.4 Simulasi Perhitungan Rekomendasi pada Kueri Nyata
+## 3.4 Simulasi Perhitungan Rekomendasi
 
 Rumus pembobotan scikit-learn dan kemiripan kosinus yang berjalan pada SI-REKTA adalah:
 
@@ -661,7 +661,7 @@ Setiap nilai $\text{TF} \times \text{IDF}$ kemudian dibagi dengan 11,3658 agar v
 | gis | 1 | 1,0000 | 77 | 3,7225 | 3,7225 | 0,3275 |
 | mobile | 1 | 1,0000 | 171 | 2,9317 | 2,9317 | 0,2579 |
 
-Pada langkah keempat, vektor kueri q dibandingkan terhadap seluruh 17 vektor profil dosen pada matriks profil (17 x 8.332). Karena baik vektor kueri maupun vektor profil dosen sama-sama sudah dinormalisasi L2 (panjang = 1), penyebut ||q||<sub>2</sub> ||p<sub>j</sub>||<sub>2</sub> bernilai 1 sehingga skor Cosine Similarity dihitung langsung melalui penjumlahan hasil perkalian titik q<sub>i</sub> × p<sub>j,i</sub> pada 6 fitur yang aktif. Perbandingan perhitungan aktual untuk tiga dosen dengan skor tertinggi ditampilkan pada Tabel 3.4.
+Pada langkah keempat, vektor kueri q (1 x 8.332) dibandingkan terhadap seluruh 17 vektor profil dosen pada matriks profil (17 x 8.332) sehingga dihasilkan 17 skor Cosine Similarity secara serentak, yaitu satu skor kemiripan untuk masing-masing dosen. Karena baik vektor kueri maupun seluruh 17 vektor profil dosen sama-sama sudah dinormalisasi L2 (panjang = 1), penyebut ||q||<sub>2</sub> ||p<sub>j</sub>||<sub>2</sub> bernilai 1 sehingga setiap skor dihitung langsung melalui penjumlahan hasil perkalian titik q<sub>i</sub> × p<sub>j,i</sub> pada 6 fitur yang aktif. Rincian perkalian titik untuk tiga dosen dengan skor tertinggi dari ke-17 hasil perbandingan tersebut ditampilkan pada Tabel 3.4.
 
 **Tabel 3.4 Perhitungan Cosine Similarity Vektor Kueri terhadap Profil Tiga Dosen Teratas**
 
@@ -675,7 +675,7 @@ Pada langkah keempat, vektor kueri q dibandingkan terhadap seluruh 17 vektor pro
 | mobile | 0,2579 | 0,3189 | 0,0822 | 0,2654 | 0,0685 | 0,0906 | 0,0234 |
 | **Total Skor Cosine** | | | **0,4128** | | **0,1133** | | **0,1087** |
 
-Pada langkah kelima, hasil skor internal tersebut diurutkan dari terbesar ke terkecil sehingga menghasilkan peringkat #1 Prof. Surya Afnarius, Ph.D. (0,4128), peringkat #2 Husnil Kamil, M.T. (0,1133), dan peringkat #3 Fajril Akbar, M.Sc. (0,1087). Terlihat bahwa Prof. Surya Afnarius unggul jauh karena memiliki bobot profil tinggi pada lima fitur sekaligus, termasuk dua bigram spesifik ("gis wisata" dan "mobile gis"), sedangkan Husnil Kamil menempati peringkat kedua karena bobot kuat pada "mobile" dan "android". Saat hasil dikirim ke antarmuka web mahasiswa, aturan *Zero Score Exposure* menyembunyikan angka skor mentah tersebut dan hanya menampilkan peringkat #1 sampai #3 beserta kata kunci yang cocok.
+Pada langkah kelima, seluruh 17 skor kemiripan dosen diurutkan dari terbesar ke terkecil. Dari 17 kandidat yang dihitung, 14 dosen memperoleh skor positif (mulai dari 0,4128 hingga 0,0047) dan 3 dosen memperoleh skor 0,0000 karena tidak memiliki irisan pada keenam fitur aktif kueri. Setelah pengurutan, sistem memilih tiga dosen teratas (Top-3) sebagai rekomendasi, yaitu peringkat #1 Prof. Surya Afnarius, Ph.D. (0,4128), peringkat #2 Husnil Kamil, M.T. (0,1133), dan peringkat #3 Fajril Akbar, M.Sc. (0,1087), sedangkan peringkat #4 Haris Suryamen, M.Sc. (0,0656) berada tepat di bawah batas Top-3. Prof. Surya Afnarius unggul jauh karena memiliki bobot profil tinggi pada lima fitur sekaligus, termasuk dua bigram spesifik ("gis wisata" dan "mobile gis"), sedangkan Husnil Kamil menempati peringkat kedua karena bobot kuat pada "mobile" dan "android". Saat hasil dikirim ke antarmuka web mahasiswa, aturan *Zero Score Exposure* menyembunyikan angka skor mentah tersebut dan hanya menampilkan peringkat #1 sampai #3 beserta kata kunci yang cocok.
 
 ## 3.5 Penyimpanan dan Verifikasi Artefak Model
 
