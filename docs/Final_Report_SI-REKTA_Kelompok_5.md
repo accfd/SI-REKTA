@@ -615,6 +615,10 @@ flowchart LR
 
 *Gambar 4.1 Diagram Arsitektur Empat Komponen SI-REKTA.*
 
+Seperti terlihat pada Gambar 4.1, setiap komponen memiliki tanggung jawab yang terpisah namun saling terhubung. Lapisan Frontend (React, TypeScript, Vite, dan Tailwind CSS) menangani tampilan antarmuka pada browser desktop maupun seluler, memeriksa panjang masukan secara langsung, dan mengirimkan permintaan HTTP JSON ke server. Lapisan Backend REST API (FastAPI dan SQLAlchemy) menerima permintaan tersebut, menjalankan validasi ulang di sisi server, meneruskan teks judul ke mesin rekomendasi, lalu memperkaya hasil peringkat dosen dengan data lengkap dari basis data. Modul *Recommender Engine* memuat artefak model terlatih (vectorizer.joblib dan matriks_tfidf_profil_dosen.npz) satu kali ke memori saat server menyala agar proses transformasi TF-IDF dan perhitungan Cosine Similarity berjalan cepat tanpa pelatihan ulang. Sementara itu, basis data relasional MySQL (sirekta_db) menyimpan seluruh data terstruktur dalam 10 tabel bentuk normal ketiga (3NF), mulai dari profil 17 dosen, 136 kata kunci keahlian, riwayat bimbingan TA, publikasi ilmiah, hingga berkas pedoman.
+
+Pemilihan arsitektur *client-server* yang memisahkan antarmuka, layanan API, modul model, dan basis data didasarkan pada dua kebutuhan teknis. Pertama, pembaruan artefak model atau data semester baru dapat dilakukan di sisi backend dan basis data tanpa perlu mengubah kode antarmuka frontend. Kedua, isolasi proses inferensi di sisi server menjamin kepatuhan terhadap aturan *Zero Score Exposure*, karena skor Cosine Similarity mentah hanya diproses secara internal di backend dan tidak pernah dikirim ke browser pengguna.
+
 ## 4.2 Perancangan Basis Data dan Ekstraksi Kata Kunci
 
 Skema database sirekta_db dirancang dalam bentuk normal ketiga (3NF) dengan 10 tabel relasional yang dibangkitkan otomatis melalui generate_sql.py ke sirekta.sql. Struktur tabel dan relasi ERD disajikan pada Tabel 4.1 dan Gambar 4.2.
