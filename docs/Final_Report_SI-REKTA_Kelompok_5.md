@@ -71,20 +71,20 @@ Model menggunakan `TfidfVectorizer` dengan `lowercase=True`, `ngram_range=(1, 2)
    - 1.4 Ruang Lingkup dan Batasan Proyek
 2. [BAB II DATASET, KARAKTERISTIK DATA, DAN PRA-PEMROSESAN](#bab-ii-dataset-karakteristik-data-dan-pra-pemrosesan)
    - 2.1 Sumber dan Deskripsi Dataset
-   - 2.2 Analisis Eksplorasi dan Karakteristik Data (EDA)
-   - 2.3 Tahapan Pra-pemrosesan Data (Kode, Output, dan Interpretasi)
-   - 2.4 Strategi Pembagian Data (Group-Aware Train-Test Split)
+   - 2.2 Analisis Eksplorasi dan Karakteristik Data
+   - 2.3 Tahapan Pra-pemrosesan Data
+   - 2.4 Strategi Pembagian Data Training dan Testing
 3. [BAB III METODOLOGI DAN PENGEMBANGAN MODEL MACHINE LEARNING](#bab-iii-metodologi-dan-pengembangan-model-machine-learning)
    - 3.1 Kerangka Kerja Pengembangan
    - 3.2 Pemilihan Algoritma dan Perbandingan Alternatif
    - 3.3 Pembobotan TF-IDF, Parameter, dan Pembentukan Profil 17 Dosen
    - 3.4 Simulasi Perhitungan Nyata dan Uji Sensitivitas Urutan Kata
-   - 3.5 Penyimpanan dan Verifikasi Artefak Model (Model Storage)
+   - 3.5 Penyimpanan dan Verifikasi Artefak Model
 4. [BAB IV ARSITEKTUR SISTEM INFORMASI DAN INTEGRASI MODEL](#bab-iv-arsitektur-sistem-informasi-dan-integrasi-model)
    - 4.1 Arsitektur Sistem Informasi SI-REKTA
-   - 4.2 Perancangan Basis Data (`sirekta_db`) dan Ekstraksi Kata Kunci
-   - 4.3 Mekanisme Integrasi Model ke Backend (FastAPI)
-   - 4.4 Implementasi Antarmuka Pengguna (Frontend)
+   - 4.2 Perancangan Basis Data dan Ekstraksi Kata Kunci
+   - 4.3 Mekanisme Integrasi Model ke Backend
+   - 4.4 Implementasi Antarmuka Pengguna
    - 4.5 Pengujian Fungsional dan Pemeriksaan Build
 5. [BAB V HASIL EVALUASI, ANALISIS PERFORMA, DAN PEMBAHASAN](#bab-v-hasil-evaluasi-analisis-performa-dan-pembahasan)
    - 5.1 Skenario, Kode Evaluasi `ranx`, dan Metrik
@@ -172,13 +172,83 @@ SI-REKTA menggunakan *dual-source dataset* dari dua berkas CSV. Berkas pertama a
 | `Judul_TA.csv` | `judul_ta`, `pembimbing_1`, `pembimbing_2`, `tahun`, `nama_mahasiswa`, `nim` | `judul_ta` dipakai untuk pelatihan dan pengujian model; `pembimbing_1` dan `pembimbing_2` dipetakan ke 17 dosen; metadata mahasiswa serta tahun ditampilkan pada profil dosen. |
 | `Publikasi_Dosen.csv` | `nama_dosen`, `kelompok_keahlian`, `judul_publikasi`, `tahun` | `judul_publikasi` memperkaya profil keahlian dosen pada data training; `kelompok_keahlian` memetakan 4 KK (`RD-BI`, `SD`, `SE`, `TK-ITI`). |
 
-## 2.2 Analisis Eksplorasi dan Karakteristik Data (EDA)
+## 2.2 Analisis Eksplorasi dan Karakteristik Data
 
-Eksplorasi awal terhadap kedua berkas CSV menemukan beberapa kondisi data mentah yang perlu ditangani sebelum pemodelan. Pada `Judul_TA.csv`, terdapat 458 sel kolom pembimbing yang diisi tanda strip (`"-"`) sebagai penanda kosong serta 2 baris TA yang tidak mencantumkan pembimbing pertama maupun kedua. Di samping itu, penulisan nama pembimbing pada data TA tidak seragam dengan nama baku pada `Publikasi_Dosen.csv` karena perbedaan gelar dan spasi (seperti `"Prof. Surya Afnarius, P.Hd"` dan `"Fajril Akbar, M.Kom"`), disertai 7 variasi nama pembimbing dari luar daftar 17 dosen tetap DSI.
+Sebelum tahap pra-pemrosesan dan pemodelan dijalankan, dilakukan analisis eksplorasi data terhadap `Judul_TA.csv` dan `Publikasi_Dosen.csv` untuk memeriksa kelengkapan kolom, variasi penulisan nama dosen, distribusi panjang judul, serta sebaran dokumen per dosen. Temuan pada tahap inilah yang menjadi dasar langsung bagi aturan pembersihan data, standardisasi nama, dan validasi masukan judul pada sistem.
 
-Masalah kebersihan teks juga ditemukan pada `Publikasi_Dosen.csv`. Dua judul publikasi masih memuat ekor sitasi jurnal beserta nomor halaman, satu baris berisi artefak pecahan akronim jurnal tanpa tahun (`"JMKSP"`), satu baris merupakan duplikat tersembunyi yang baru terlihat setelah ekor sitasi dihapus, dan dua baris hanya berisi judul umum (`"Perancangan Sistem"` serta `"Implementasi Sistem"`). Sebaliknya, judul satu kata yang memang merujuk pada topik sah dan memiliki tahun terbit jelas (`"GIS"`) tetap dipertahankan agar tidak hilang saat pembersihan.
+Pemeriksaan pertama difokuskan pada nilai kosong (`NaN`), penanda strip (`"-"`), dan baris tugas akhir tanpa pembimbing, disertai pemeriksaan kelengkapan kolom pada data publikasi:
 
-Dari sisi struktur relasi, satu judul TA dapat memiliki 1 atau 2 dosen pembimbing sehingga membentuk relasi *many-to-many* yang menghasilkan lebih dari satu baris relasi dosen dan dokumen. Distribusi jumlah dokumen training antar dosen juga timpang, mulai dari 8 dokumen (Nisa Dwi Angresti, M.Kom.) hingga 188 dokumen (Ricky Akbar, M.Kom.) dengan rasio 23,5 : 1. Tiga di antara 17 dosen tersebut berstatus *publikasi-only* karena belum memiliki riwayat bimbingan TA pada dataset. Rincian distribusi seluruh 17 dosen disajikan pada Tabel 2.2 dan Gambar 2.1.
+```python
+jumlah_strip = df_ta.apply(lambda col: col.astype(str).str.strip().eq("-").sum())
+
+ringkasan_ta = pd.DataFrame({
+    "Tipe Data": df_ta.dtypes.astype(str),
+    "Jumlah Nilai Terisi": df_ta.notna().sum(),
+    "Jumlah Missing (NaN)": df_ta.isna().sum(),
+    "Persentase Missing (%)": (df_ta.isna().mean() * 100).round(2),
+    "Jumlah Tanda '-'": jumlah_strip,
+    "Persentase '-' (%)": (jumlah_strip / len(df_ta) * 100).round(2)
+})
+
+mask_p1_kosong = df_ta["pembimbing_1"].isna() | df_ta["pembimbing_1"].astype(str).str.strip().isin(["", "-"])
+mask_p2_kosong = df_ta["pembimbing_2"].isna() | df_ta["pembimbing_2"].astype(str).str.strip().isin(["", "-"])
+ta_tanpa_pembimbing = df_ta[mask_p1_kosong & mask_p2_kosong]
+```
+
+**Hasil eksekusi pemeriksaan kelengkapan data TA dan publikasi:**
+```text
+Judul_TA.csv (625 baris, 8 kolom, 0 duplikasi baris utuh)
+- pembimbing_1 : 1 NaN (0.16%), 1 tanda '-' (0.16%), 623 isian (24 variasi nama dosen)
+- pembimbing_2 : 0 NaN (0.00%), 457 tanda '-' (73.12%), 168 isian (18 variasi nama dosen)
+- Baris TA tanpa pembimbing 1 maupun pembimbing 2: 2 baris (no 248 dan no 254)
+
+Publikasi_Dosen.csv (614 baris, 5 kolom, 0 duplikasi baris utuh)
+- nama_dosen, kelompok_keahlian, judul_publikasi : 0 NaN (614 terisi)
+- tahun                                          : 37 NaN (6.03%)
+```
+
+Temuan di atas melandasi langsung tahap Data Cleaning pada Subbab 2.3.1. Karena terdapat 458 tanda strip `"-"` pada kolom pembimbing (1 pada `pembimbing_1` dan 457 pada `pembimbing_2`), tanda tersebut harus dinormalisasi menjadi `NaN` agar tidak terbaca sebagai nama dosen, sedangkan 2 baris TA yang sama sekali tidak memiliki pembimbing dikeluarkan dari dataset. Pemeriksaan lanjutan pada `Publikasi_Dosen.csv` juga menemukan 2 judul yang masih ditempeli ekor sitasi jurnal beserta nomor halaman, 1 baris artefak pecahan akronim jurnal tanpa tahun (`"JMKSP"`), 1 duplikat tersembunyi setelah ekor sitasi dihapus, dan 2 judul umum (`"Perancangan Sistem"` serta `"Implementasi Sistem"`), sementara judul satu kata yang sah dan bertahun jelas (`"GIS"`) tetap dijaga.
+
+Pemeriksaan kedua menelusuri variasi ejaan nama pembimbing pada `Judul_TA.csv` serta statistik panjang kata judul TA:
+
+```python
+for kolom in ["pembimbing_1", "pembimbing_2"]:
+    nama = df_ta[kolom].fillna("").astype(str).str.strip()
+    nama = nama[~nama.isin(["", "-"])]
+    print(f"{kolom}: {nama.nunique()} variasi nama pembimbing dan {len(nama)} isian")
+
+word_count_ta = df_ta["judul_ta"].fillna("").astype(str).str.split().str.len()
+print("Statistik jumlah kata pada judul tugas akhir:")
+display(word_count_ta.describe().to_frame("Jumlah Kata"))
+```
+
+**Hasil eksekusi pemeriksaan variasi nama pembimbing dan panjang kata judul TA:**
+```text
+pembimbing_1: 24 variasi nama pembimbing dan 623 isian
+  Contoh variasi: "Prof. Surya Afnarius, Ph.D" (59), "Prof. Surya Afnarius, PhD" (11),
+                  "Ricky Akbar, M.Kom" (145), "Husnil Kamil, MT" (93)
+pembimbing_2: 18 variasi nama pembimbing dan 168 isian
+  Contoh variasi: "Rahmatika Pratama S, MT" (17), "Rahmatika Pratama, MT" (4),
+                  "Jefril Ramadoni,M.Kom" (4)
+
+Statistik jumlah kata pada judul tugas akhir (625 judul):
+count   625.000000
+mean     16.596800
+std       3.978386
+min       6.000000
+25%      14.000000
+50%      16.000000
+75%      19.000000
+max      30.000000
+```
+
+> *[Tempat Gambar 2.1: Tangkapan layar hasil analisis eksplorasi data meliputi ringkasan kelengkapan kolom, variasi nama pembimbing, dan statistik panjang kata judul TA]*
+
+Hasil eksplorasi nama pembimbing memperlihatkan 24 variasi ejaan pada `pembimbing_1` dan 18 variasi pada `pembimbing_2`, termasuk perbedaan penulisan gelar (`Ph.D` dan `PhD`, `MT` dan `M.T.`, `M.Kom` dan `M.Kom.`), salah ketik spasi (`Jefril Ramadoni,M.Kom`), serta 7 variasi nama pembimbing dari luar 17 dosen tetap DSI. Temuan inilah yang mendasari penyusunan kamus alias pada tahap Data Standardization di Subbab 2.3.2 agar seluruh riwayat bimbingan terpetakan ke 17 nama baku dosen.
+
+Sementara itu, distribusi panjang judul pada 625 tugas akhir menunjukkan panjang minimum 6 kata, kuartil bawah 14 kata, median 16 kata, rata-rata 16,60 kata (simpangan baku 3,98 kata), kuartil atas 19 kata, dan panjang maksimum 30 kata. Rentang empiris 6 hingga 30 kata tersebut dijadikan dasar aturan validasi masukan judul 6-30 kata pada formulir antarmuka web dan fungsi `validasi_judul` di backend, agar kueri mahasiswa cukup informatif namun tetap sebanding dengan pola panjang judul tugas akhir di DSI.
+
+Dari sisi struktur relasi, satu judul TA dapat memiliki 1 atau 2 dosen pembimbing sehingga membentuk relasi *many-to-many* yang menghasilkan lebih dari satu baris relasi dosen dan dokumen. Distribusi jumlah dokumen training antar dosen juga timpang, mulai dari 8 dokumen (Nisa Dwi Angresti, M.Kom.) hingga 188 dokumen (Ricky Akbar, M.Kom.) dengan rasio 23,5 : 1. Tiga di antara 17 dosen tersebut berstatus *publikasi-only* karena belum memiliki riwayat bimbingan TA pada dataset. Rincian distribusi seluruh 17 dosen disajikan pada Tabel 2.2 dan Gambar 2.2.
 
 **Tabel 2.2 Distribusi Dokumen Training per 17 Dosen DSI (`daftar_profil_dosen.json`)**
 
@@ -204,9 +274,9 @@ Dari sisi struktur relasi, satu judul TA dapat memiliki 1 atau 2 dosen pembimbin
 | | **Total** | **4 KK** | **576** | **610** | **1.186** | **17 Dosen** |
 
 ![Distribusi Dokumen Training per 17 Dosen DSI](report_assets/distribusi_dokumen_dosen.png)  
-*Gambar 2.1 Distribusi Dokumen Training (Riwayat TA dan Publikasi Ilmiah) per 17 Dosen DSI.*
+*Gambar 2.2 Distribusi Dokumen Training (Riwayat TA dan Publikasi Ilmiah) per 17 Dosen DSI.*
 
-## 2.3 Tahapan Pra-pemrosesan Data (Kode, Output, dan Interpretasi)
+## 2.3 Tahapan Pra-pemrosesan Data
 
 Seluruh tahap pra-pemrosesan dijalankan secara deterministik dalam empat langkah terurut berikut.
 
@@ -244,7 +314,7 @@ Baris publikasi bersih tersisa                     : 612
 Verifikasi judul topik 1 kata 'GIS' tetap terjaga  : True
 ```
 
-> *[Tempat Gambar 2.2: Tangkapan layar hasil eksekusi tahap pembersihan data]*
+> *[Tempat Gambar 2.3: Tangkapan layar hasil eksekusi tahap pembersihan data]*
 
 Melalui tahap ini, tanda strip `"-"` tidak lagi terbaca sebagai nama pembimbing, ekor sitasi jurnal dihapus agar nama jurnal tidak masuk ke kamus TF-IDF, artefak `"JMKSP"` dibuang, sedangkan judul topik sah `"GIS"` tetap terjaga.
 
@@ -339,7 +409,7 @@ Ukuran dataset akhir                      : 1317 baris x 4 kolom
 
 Penggabungan kedua sumber data tersebut menghasilkan 1.317 baris relasi (707 relasi TA dan 610 publikasi) tanpa nilai kosong maupun duplikasi lintas relasi, lalu hasilnya disimpan ke `Dataset_SI_REKTA_Preprocessed.csv`.
 
-## 2.4 Strategi Pembagian Data (Group-Aware Train-Test Split)
+## 2.4 Strategi Pembagian Data Training dan Testing
 
 Untuk menjamin evaluasi bebas kebocoran data (*data leakage*), tahap pembagian data memisahkan subset training dan testing berdasarkan `id_dokumen` (teks judul bersih tanpa nama dosen):
 
@@ -375,7 +445,7 @@ Irisan judul identik train-test               : 0
 Proporsi testing dari kandidat TA             : 20.11%
 ```
 
-> *[Tempat Gambar 2.3: Tangkapan layar hasil pembagian data training dan testing]*
+> *[Tempat Gambar 2.4: Tangkapan layar hasil pembagian data training dan testing]*
 
 **Tabel 2.4 Rekonsiliasi Pembagian Data Training dan Testing**
 
@@ -493,7 +563,7 @@ $$(0,5823 \times 0,0564) + (0,5261 \times 0,1165) + (0,6198 \times 0,0601) = 0,0
 
 Pengaruh urutan kata terhadap skor juga diuji langsung pada `recommender_engine`. Pemindahan posisi kata yang tidak memecah frasa bigram tidak mengubah skor kemiripan. Sebaliknya, pembalikan frasa bigram memengaruhi skor: kueri `"Analisis Sentimen Machine Learning Twitter"` memiliki 5 fitur termasuk bigram `machine learning` dengan skor #1 pada Febby Apri Wenando sebesar `0,1688`, sedangkan kueri `"Twitter Learning Machine Sentimen Analisis"` kehilangan bigram `machine learning` sehingga skornya turun menjadi `0,1496`. Hasil tersebut memperlihatkan bahwa parameter `ngram_range=(1, 2)` memang menangkap konteks frasa dua kata.
 
-## 3.5 Penyimpanan dan Verifikasi Artefak Model (Model Storage)
+## 3.5 Penyimpanan dan Verifikasi Artefak Model
 
 Pada tahap penyimpanan model, seluruh artefak diekspor ke folder penyimpanan model dan diverifikasi ulang menggunakan `assert` untuk menjamin dimensi serta urutan baris dosen tetap identik:
 
@@ -536,7 +606,7 @@ flowchart LR
 
 *Gambar 4.1 Diagram Arsitektur Empat Komponen SI-REKTA.*
 
-## 4.2 Perancangan Basis Data (`sirekta_db`) dan Ekstraksi Kata Kunci
+## 4.2 Perancangan Basis Data dan Ekstraksi Kata Kunci
 
 Skema database `sirekta_db` dirancang dalam bentuk normal ketiga (3NF) dengan 10 tabel relasional yang dibangkitkan otomatis melalui `generate_sql.py` ke `sirekta.sql`. Struktur tabel dan relasi ERD disajikan pada Tabel 4.1 dan Gambar 4.2.
 
@@ -586,7 +656,7 @@ for i, nama in enumerate(model_dosen_list):
 
 Ke-136 kata kunci di basis data diambil otomatis dari 8 bobot TF-IDF tertinggi milik masing-masing dosen untuk ditampilkan sebagai ringkasan bidang keahlian pada antarmuka pengguna. Pada saat proses rekomendasi berjalan, perhitungan Cosine Similarity tetap membandingkan judul mahasiswa terhadap seluruh 8.332 fitur pada artefak model.
 
-## 4.3 Mekanisme Integrasi Model ke Backend (FastAPI)
+## 4.3 Mekanisme Integrasi Model ke Backend
 
 Artefak model dimuat satu kali ke memori saat server FastAPI menyala melalui *lifespan* (`recommender_engine.load()`). Alur permintaan rekomendasi (`POST /api/recommend`) diperlihatkan pada Gambar 4.3 dan cuplikan kode modul mesin rekomendasi di bawahnya.
 
@@ -639,7 +709,7 @@ Mekanisme di atas memproses kueri menggunakan `vectorizer.transform` tanpa melat
 | `GET /api/info` | Mengembalikan metadata model aktif, jumlah fitur, statistik dataset, dan hasil evaluasi. | Artefak Model + MySQL |
 | `GET /api/documents` (beserta `stream` dan `download`) | Daftar, pratinjau *inline* PDF, dan unduhan dokumen pedoman TA. | MySQL dan berkas PDF |
 
-## 4.4 Implementasi Antarmuka Pengguna (Frontend)
+## 4.4 Implementasi Antarmuka Pengguna
 
 Antarmuka web dibangun menggunakan React, TypeScript, Vite, dan Tailwind CSS dengan navigasi History API ringan untuk mengelola seluruh rute halaman dan slug profil dosen.
 
@@ -809,11 +879,3 @@ Studer, S., Bui, T. B., Drescher, C., Hanuschkin, A., Winkler, L., Peters, S., &
   }
 }
 ```
-
-## Lampiran C - Pembagian Kontribusi Anggota Kelompok 5
-
-| Anggota (NIM) | Peran & Kontribusi Utama |
-|---|---|
-| Farrel Ghufran Rahman (`2411521009`) | Pengolahan dataset, pengembangan & evaluasi model (`SIREKTA.ipynb`), serta penyusunan Draft Paper. |
-| Fuadi Dhiyaulhaq (`2411522001`) | Perancangan & integrasi sistem web (Backend FastAPI, MySQL `sirekta_db`, Frontend React), demonstrasi sistem, serta penyusunan Final Report. |
-| Rafa Gian Atthari (`2411522014`) | Analisis kebutuhan, penyusunan materi metodologi & solusi presentasi, serta penyusunan Draft Paper. |
