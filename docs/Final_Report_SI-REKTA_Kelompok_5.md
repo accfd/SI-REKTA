@@ -533,7 +533,9 @@ Hasil pelatihan membentuk 8.332 fitur yang terdiri atas 2.776 unigram dan 5.556 
 
 Rumus pembobotan scikit-learn dan kemiripan kosinus yang berjalan pada SI-REKTA adalah:
 
-$$\text{tf}_{\text{sub}}(t, d) = 1 + \ln(\text{tf}(t, d)), \quad \text{idf}(t) = \ln\!\left(\frac{1 + N}{1 + \text{df}(t)}\right) + 1, \quad \text{Cosine}(q, p_j) = \frac{q \cdot p_j}{\|q\|_2 \, \|p_j\|_2} = \sum_{i=1}^{8332} q_i \, p_{j,i}$$
+$$
+\text{tf}_{\text{sub}}(t, d) = 1 + \ln(\text{tf}(t, d)), \quad \text{idf}(t) = \ln\!\left(\frac{1 + N}{1 + \text{df}(t)}\right) + 1, \quad \text{Cosine}(q, p_j) = \frac{q \cdot p_j}{\|q\|_2 \, \|p_j\|_2} = \sum_{i=1}^{8332} q_i \, p_{j,i}
+$$
 
 Untuk menggambarkan cara kerja model dari awal hingga menghasilkan tiga rekomendasi teratas, dilakukan simulasi perhitungan langsung menggunakan artefak model terlatih ($N = 1.186$ dokumen training dan 8.332 fitur) terhadap satu judul rencana tugas akhir mahasiswa yang memenuhi aturan 6 hingga 30 kata, yaitu *"Pembangunan Aplikasi Mobile GIS Wisata Sejarah Provinsi Sumatera Barat Berbasis Android"* (11 kata).
 
@@ -543,7 +545,9 @@ Pada langkah kedua, ekstraksi N-Gram (1, 2) memecah teks bersih tersebut menjadi
 
 Pada langkah ketiga, keenam fitur aktif diberi bobot TF-IDF lalu dinormalisasi L2 untuk membentuk vektor kueri $q$. Karena tiap fitur muncul 1 kali pada judul masukan, nilai Sublinear TF seluruh fitur adalah $1 + \ln(1) = 1,0000$. Sebagai contoh pada bigram "gis wisata" yang muncul pada 6 dari 1.186 dokumen training ($\text{df} = 6$), nilai IDF dihitung sebagai $\ln((1 + 1.186)/(1 + 6)) + 1 = 6,1333$. Panjang norm L2 dari keenam nilai $\text{TF} \times \text{IDF}$ tersebut adalah:
 
-$$\|q_{\text{mentah}}\|_2 = \sqrt{6,1333^2 + 4,9881^2 + 4,9011^2 + 4,4957^2 + 3,7225^2 + 2,9317^2} = 11,3658$$
+$$
+\|q_{\text{mentah}}\|_2 = \sqrt{6,1333^2 + 4,9881^2 + 4,9011^2 + 4,4957^2 + 3,7225^2 + 2,9317^2} = 11,3658
+$$
 
 Setiap nilai $\text{TF} \times \text{IDF}$ kemudian dibagi dengan 11,3658 agar vektor kueri bernorm 1. Rincian pembobotan keenam fitur aktif kueri disajikan pada Tabel 3.3.
 
@@ -558,11 +562,11 @@ Setiap nilai $\text{TF} \times \text{IDF}$ kemudian dibagi dengan 11,3658 agar v
 | gis | 1 | 1,0000 | 77 | 3,7225 | 3,7225 | 0,3275 |
 | mobile | 1 | 1,0000 | 171 | 2,9317 | 2,9317 | 0,2579 |
 
-Pada langkah keempat, vektor kueri $q$ dibandingkan terhadap seluruh 17 vektor profil dosen pada matriks profil (17 x 8.332). Karena baik vektor kueri maupun vektor profil dosen sama-sama sudah dinormalisasi L2 (panjang = 1), penyebut $\|q\|_2 \|p_j\|_2$ bernilai 1 sehingga skor Cosine Similarity dihitung langsung melalui penjumlahan hasil perkalian titik $q_i \times p_{j,i}$ pada 6 fitur yang aktif. Perbandingan perhitungan aktual untuk tiga dosen dengan skor tertinggi ditampilkan pada Tabel 3.4.
+Pada langkah keempat, vektor kueri q dibandingkan terhadap seluruh 17 vektor profil dosen pada matriks profil (17 x 8.332). Karena baik vektor kueri maupun vektor profil dosen sama-sama sudah dinormalisasi L2 (panjang = 1), penyebut ||q||<sub>2</sub> ||p<sub>j</sub>||<sub>2</sub> bernilai 1 sehingga skor Cosine Similarity dihitung langsung melalui penjumlahan hasil perkalian titik q<sub>i</sub> × p<sub>j,i</sub> pada 6 fitur yang aktif. Perbandingan perhitungan aktual untuk tiga dosen dengan skor tertinggi ditampilkan pada Tabel 3.4.
 
 **Tabel 3.4 Perhitungan Cosine Similarity Vektor Kueri terhadap Profil Tiga Dosen Teratas**
 
-| Fitur Aktif | $q_i$ | Prof. Surya Afnarius ($p_1$) | $q_i \times p_1$ | Husnil Kamil ($p_2$) | $q_i \times p_2$ | Fajril Akbar ($p_3$) | $q_i \times p_3$ |
+| Fitur Aktif | q<sub>i</sub> | Prof. Surya Afnarius (p<sub>1</sub>) | q<sub>i</sub> × p<sub>1</sub> | Husnil Kamil (p<sub>2</sub>) | q<sub>i</sub> × p<sub>2</sub> | Fajril Akbar (p<sub>3</sub>) | q<sub>i</sub> × p<sub>3</sub> |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | gis wisata | 0,5396 | 0,0753 | 0,0406 | 0,0000 | 0,0000 | 0,0248 | 0,0134 |
 | mobile gis | 0,4389 | 0,1745 | 0,0766 | 0,0000 | 0,0000 | 0,0237 | 0,0104 |
@@ -621,7 +625,9 @@ Pemilihan arsitektur *client-server* yang memisahkan antarmuka, layanan API, mod
 
 ## 4.2 Perancangan Basis Data dan Ekstraksi Kata Kunci
 
-Skema database sirekta_db dirancang dalam bentuk normal ketiga (3NF) dengan 10 tabel relasional yang dibangkitkan otomatis melalui generate_sql.py ke sirekta.sql. Struktur tabel dan relasi ERD disajikan pada Tabel 4.1 dan Gambar 4.2.
+### 4.2.1 Perancangan Basis Data Relasional
+
+Skema basis data sirekta_db dirancang dalam bentuk normal ketiga (3NF) dengan 10 tabel relasional yang dibangkitkan otomatis melalui skrip generate_sql.py ke berkas sirekta.sql. Rincian nama tabel, jumlah baris, kunci relasi, dan fungsi tiap tabel disajikan pada Tabel 4.1.
 
 **Tabel 4.1 Struktur 10 Tabel Relasional pada Database sirekta_db**
 
@@ -638,6 +644,10 @@ Skema database sirekta_db dirancang dalam bentuk normal ketiga (3NF) dengan 10 t
 | dokumen_pedoman | 2 | PK id_dokumen | Metadata berkas PDF pedoman tugas akhir. |
 | model_versi | 1 | PK id_versi | Versi model aktif dan metrik evaluasi resmi. |
 
+Kesepuluh tabel pada Tabel 4.1 terbagi ke dalam empat kelompok fungsi utama. Kelompok pertama adalah tabel master kelompok_keahlian dan dosen yang menyimpan identitas dasar 4 Kelompok Keahlian serta 17 dosen tetap DSI. Kelompok kedua adalah tabel profil_dosen dan kata_kunci_dosen yang menyimpan ringkasan statistik dan topik keahlian tiap dosen. Kelompok ketiga mencakup tabel karya akademik beserta tabel penghubungnya, yaitu tugas_akhir, bimbingan_ta, publikasi, dan publikasi_dosen. Kelompok keempat terdiri atas tabel dokumen_pedoman dan model_versi untuk menyimpan metadata berkas pedoman tugas akhir serta versi dan hasil evaluasi model yang sedang aktif.
+
+Keterhubungan antar entitas utama beserta kardinalitas relasinya diperlihatkan melalui Diagram Entity-Relationship (ERD) pada Gambar 4.2.
+
 ```mermaid
 erDiagram
     KELOMPOK_KEAHLIAN ||--o{ DOSEN : memiliki
@@ -651,9 +661,12 @@ erDiagram
 
 *Gambar 4.2 Diagram Entity-Relationship (ERD) Ringkas Database sirekta_db.*
 
-Penerapan bentuk normal ketiga (3NF) pada Gambar 4.2 bertujuan menghilangkan redundansi data dan menjaga integritas relasi antar entitas. Tabel master kelompok_keahlian dan dosen dipisahkan agar perubahan informasi Kelompok Keahlian cukup dilakukan di satu tempat, sedangkan tabel profil_dosen berelasi satu-ke-satu dengan dosen untuk menyimpan ringkasan jumlah bimbingan TA, jumlah publikasi, serta penanda dosen berstatus *publikasi-only*. Relasi *many-to-many* antara dosen dan tugas akhir dipecah melalui tabel penghubung bimbingan_ta sehingga satu judul TA pada tabel tugas_akhir (623 baris) tetap tersimpan satu kali meskipun memiliki dua dosen pembimbing (707 baris relasi bimbingan beserta posisi pembimbing pertama atau kedua). Pola serupa diterapkan pada tabel publikasi dan publikasi_dosen (610 baris), sementara dua tabel pendukung lainnya, yaitu dokumen_pedoman dan model_versi, menyimpan daftar berkas PDF pedoman tugas akhir serta metadata versi dan metrik evaluasi model yang sedang aktif.
+Penerapan bentuk normal ketiga (3NF) pada Gambar 4.2 mencegah redundansi data dan menjaga konsistensi relasi antar entitas. Satu Kelompok Keahlian berelasi satu-ke-banyak terhadap beberapa dosen, sedangkan setiap dosen berelasi satu-ke-satu dengan profil_dosen untuk menyimpan jumlah bimbingan TA, jumlah publikasi, dan penanda dosen berstatus *publikasi-only*. Relasi *many-to-many* antara dosen dan tugas akhir dipecah melalui tabel penghubung bimbingan_ta sehingga satu judul TA pada tabel tugas_akhir (623 baris) tetap tersimpan satu kali meskipun memiliki dua dosen pembimbing (707 baris relasi bimbingan beserta posisi pembimbing pertama atau kedua). Pola pemecahan serupa diterapkan pada tabel publikasi dan publikasi_dosen (610 baris).
 
-Selain menyimpan data akademik, skrip pembangkit basis data juga mengekstrak secara otomatis delapan kata kunci keahlian teratas untuk tiap dosen dari matriks profil TF-IDF agar langsung tersimpan pada tabel kata_kunci_dosen (136 baris):
+### 4.2.2 Ekstraksi Otomatis Kata Kunci Keahlian Dosen
+
+Berbeda dengan tabel tugas akhir dan publikasi yang berasal langsung dari berkas CSV, tabel kata_kunci_dosen dibuat khusus agar mahasiswa dapat melihat gambaran cepat bidang keahlian tiap dosen pada halaman direktori dan halaman profil tanpa harus membaca puluhan judul terlebih dahulu. Apabila daftar kata kunci tersebut diisi secara manual, hasilnya berisiko subjektif dan tidak sejalan dengan profil teks yang dipelajari model. Oleh karena itu, skrip pembangkit basis data mengekstrak secara otomatis delapan fitur berbobot TF-IDF tertinggi untuk masing-masing dari 17 dosen (total 136 baris) langsung dari matriks profil dosen menggunakan cuplikan kode berikut:
+
 <table><tr><td><pre>for i, nama in enumerate(model_dosen_list):
     row = mat[i].toarray().ravel()
     top_indices = np.argsort(row)[::-1]
@@ -667,7 +680,7 @@ Selain menyimpan data akademik, skrip pembangkit basis data juga mengekstrak sec
             break
     keywords_per_dosen[nama] = cur_kw</pre></td></tr></table>
 
-Ke-136 kata kunci di basis data diambil otomatis dari 8 bobot TF-IDF tertinggi milik masing-masing dosen untuk ditampilkan sebagai ringkasan bidang keahlian pada antarmuka pengguna. Pada saat proses rekomendasi berjalan, perhitungan Cosine Similarity tetap membandingkan judul mahasiswa terhadap seluruh 8.332 fitur pada artefak model.
+Pada kode di atas, setiap baris profil dosen pada matriks TF-IDF diurutkan dari bobot tertinggi ke terendah, melewati kata atau frasa yang seluruh tokennya termasuk stopword, lalu mengambil maksimal delapan fitur teratas beserta bobotnya. Ke-136 kata kunci yang tersimpan di basis data tersebut hanya berfungsi sebagai ringkasan bidang keahlian pada antarmuka pengguna; saat proses rekomendasi berlangsung, perhitungan Cosine Similarity tetap membandingkan judul mahasiswa terhadap seluruh 8.332 fitur pada artefak model.
 
 ## 4.3 Mekanisme Integrasi Model ke Backend
 
