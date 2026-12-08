@@ -102,7 +102,6 @@ Model menggunakan TfidfVectorizer dengan penyeragaman huruf kecil, rentang N-gra
      - 4.2.2 Ekstraksi Otomatis Kata Kunci Keahlian Dosen
    - 4.3 Mekanisme Integrasi Model ke Backend
    - 4.4 Implementasi Antarmuka Pengguna
-   - 4.5 Pengujian Fungsional dan Pemeriksaan Build
 5. [BAB V HASIL EVALUASI, ANALISIS PERFORMA, DAN PEMBAHASAN](#bab-v-hasil-evaluasi-analisis-performa-dan-pembahasan)
    - 5.1 Skenario, Kode Evaluasi ranx, dan Metrik
    - 5.2 Hasil Evaluasi Kuantitatif dan Pembahasan
@@ -885,10 +884,6 @@ Terakhir, penjelasan mengenai cara kerja model dan evaluasi sistem disajikan pad
 *Gambar 4.10 Tampilan Halaman Informasi Sistem SI-REKTA.*
 
 Halaman Informasi Sistem dibagi menjadi enam bagian utama, yaitu Permasalahan, Tujuan, Solusi, Metode Machine Learning, Hasil Evaluasi, serta Manfaat dan Batasan. Nilai metrik evaluasi dan metadata model pada bagian Hasil Evaluasi disinkronkan langsung dari endpoint GET /api/info sehingga informasi yang dilihat pengguna selalu sesuai dengan artefak model yang aktif di server.
-
-## 4.5 Pengujian Fungsional dan Pemeriksaan Build
-
-Pemeriksaan build dan integrasi dijalankan pada sisi frontend, backend, dan basis data. Pada frontend, kompilasi TypeScript dan *production build* selesai dengan 0 error untuk 2.158 modul dalam waktu 0,64 hingga 1,10 detik, sedangkan pemeriksaan linter melalui oxlint juga menghasilkan 0 error (0 peringatan pada halaman Informasi dan komponen utama aplikasi). Pada sisi backend, layanan FastAPI memuat 17 profil dosen dan 8.332 fitur TF-IDF saat startup, serta pemeriksaan query pada MySQL sirekta_db mengonfirmasi seluruh 10 tabel telah terisi sesuai jumlah data bersih (17 dosen, 136 kata kunci, 623 TA, 707 bimbingan TA, 610 publikasi, dan 1 versi model).
 
 ---
 
