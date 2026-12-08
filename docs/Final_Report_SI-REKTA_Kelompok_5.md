@@ -232,7 +232,7 @@ Sebelum tahap pra-pemrosesan dan pemodelan dijalankan, dilakukan analisis eksplo
 
 ### 2.2.1 Eksplorasi Dataset Riwayat Bimbingan Tugas Akhir
 
-Pemeriksaan awal pada Judul_TA.csv difokuskan pada kelengkapan kolom, nilai kosong (NaN), penanda strip ("-"), dan baris tugas akhir yang tidak mencantumkan pembimbing:
+Pemeriksaan awal pada Judul_TA.csv difokuskan pada kelengkapan kolom, nilai kosong (NaN), penanda strip ("-"), dan baris tugas akhir yang tidak mencantumkan pembimbing menggunakan cuplikan kode berikut:
 
 <table><tr><td><pre>jumlah_strip = df_ta.apply(lambda col: col.astype(str).str.strip().eq("-").sum())
 &#160;
@@ -255,7 +255,7 @@ ta_tanpa_pembimbing = df_ta[mask_p1_kosong &amp; mask_p2_kosong]</pre></td></tr>
 - pembimbing_2 : 0 NaN (0.00%), 457 tanda '-' (73.12%), 168 isian (18 variasi nama dosen)
 - Baris TA tanpa pembimbing 1 maupun pembimbing 2: 2 baris (no 248 dan no 254)</pre></td></tr></table>
 
-Selanjutnya, dilakukan penelusuran terhadap variasi penulisan nama pembimbing serta distribusi panjang kata pada 625 judul tugas akhir:
+Selanjutnya, dilakukan penelusuran terhadap variasi penulisan nama pembimbing serta distribusi panjang kata pada 625 judul tugas akhir melalui kode berikut:
 
 <table><tr><td><pre>for kolom in ["pembimbing_1", "pembimbing_2"]:
     nama = df_ta[kolom].fillna("").astype(str).str.strip()
@@ -310,7 +310,7 @@ print(f"Jumlah dosen unik pada dataset publikasi: {df_pub['nama_dosen'].nunique(
 - tahun                                          : 37 NaN (6.03%)
 - Jumlah dosen unik pada dataset publikasi       : 17 dosen</pre></td></tr></table>
 
-Selanjutnya, dilakukan pemeriksaan terhadap statistik panjang kata judul publikasi, baris dengan panjang judul ekstrem 1 kata, serta judul yang masih ditempeli ekor sitasi jurnal dan nomor halaman:
+Selanjutnya, dilakukan pemeriksaan terhadap statistik panjang kata judul publikasi, baris dengan panjang judul ekstrem 1 kata, serta judul yang masih ditempeli ekor sitasi jurnal dan nomor halaman menggunakan kode berikut:
 
 <table><tr><td><pre>word_count_pub = df_pub["judul_publikasi"].fillna("").astype(str).str.split().str.len()
 print("Statistik jumlah kata pada judul publikasi:")
@@ -357,7 +357,7 @@ Seluruh tahap pra-pemrosesan dijalankan secara deterministik dalam empat langkah
 
 ### 2.3.1 Data Cleaning
 
-Cuplikan kode inti pembersihan placeholder, baris tanpa pembimbing, dan ekor sitasi jurnal:
+Pembersihan placeholder, penghapusan baris tanpa pembimbing, serta pemotongan ekor sitasi jurnal dijalankan melalui cuplikan kode berikut:
 
 <table><tr><td><pre># 1. Rapikan spasi dan konversi placeholder '-' / string kosong menjadi NaN standar.
 for kolom in ["judul_ta", "pembimbing_1", "pembimbing_2"]:
@@ -389,7 +389,7 @@ Melalui tahap ini, tanda strip "-" tidak lagi terbaca sebagai nama pembimbing, e
 
 ### 2.3.2 Data Standardization
 
-Nama pembimbing pada data tugas akhir dicocokkan menggunakan fungsi standardisasi nama terhadap 17 nama baku dosen pada data publikasi:
+Nama pembimbing pada data tugas akhir dicocokkan terhadap 17 nama baku dosen pada data publikasi menggunakan fungsi standardisasi nama sebagai berikut:
 
 <table><tr><td><pre>daftar_dosen = set(pub_work["nama_dosen"].dropna().astype(str).str.strip().unique())
 baris_ta = []
@@ -412,6 +412,8 @@ Variasi nama pembimbing tidak cocok  : 7</pre></td></tr></table>
 Karena kolom pembimbing pertama dan pembimbing kedua sama-sama dipetakan, 623 judul TA bersih berkembang menjadi 707 relasi dosen-TA yang terhubung ke 17 dosen DSI. Tujuh variasi nama pembimbing dari luar daftar 17 dosen tidak dipaksakan masuk agar profil keahlian tetap sesuai dengan dosen tetap departemen.
 
 ### 2.3.3 Text Preprocessing dan Hybrid Academic Stopwords
+
+Pembersihan teks judul dilakukan dengan menyusun tiga kelompok stopword akademik (kata hubung, kata prosedural skripsi, dan istilah umum institusi) lalu memproses setiap judul melalui fungsi pembersihan teks sebagai berikut:
 
 <table><tr><td><pre>ACADEMIC_STOPWORDS = {
     # 1. Preposisi, Konjungsi &amp; Kata Hubung (ID &amp; EN)
@@ -453,6 +455,8 @@ Penyaringan tiga kelompok stopword akademik di atas menyisakan kata topik yang b
 
 ### 2.3.4 Data Integration
 
+Data tugas akhir dan publikasi ilmiah yang telah dibersihkan kemudian digabungkan menjadi satu tabel terpadu bebas duplikasi menggunakan potongan kode berikut:
+
 <table><tr><td><pre>kolom_utama = ["nama_dosen", "judul_dokumen", "jenis_dokumen", "teks_dokumen"]
 df_sirekta = pd.concat(
     [ta_dokumen[kolom_utama], publikasi_dokumen[kolom_utama]],
@@ -470,7 +474,7 @@ Penggabungan kedua sumber data tersebut menghasilkan 1.317 baris relasi (707 rel
 
 ## 2.4 Strategi Pembagian Data Training dan Testing
 
-Untuk menjamin evaluasi bebas kebocoran data (*data leakage*), tahap pembagian data memisahkan subset training dan testing berdasarkan identitas dokumen (teks judul bersih tanpa nama dosen):
+Untuk menjamin evaluasi bebas kebocoran data (*data leakage*), tahap pembagian data memisahkan subset training dan testing berdasarkan identitas dokumen (teks judul bersih tanpa nama dosen) melalui kode berikut:
 
 <table><tr><td><pre>PROPORSI_TEST = 0.20
 RANDOM_STATE = 42
@@ -567,7 +571,7 @@ Pemilihan TF-IDF dan Cosine Similarity didasarkan pada kecocokan karakteristik d
 
 ## 3.3 Pembobotan TF-IDF, Parameter, dan Pembentukan Profil 17 Dosen
 
-Pada tahap pelatihan model, TfidfVectorizer dari pustaka scikit-learn (Pedregosa et al., 2011) dilatih per baris dokumen training, tidak dari teks gabungan 17 dosen pada daftar profil dosen, agar nilai IDF mencerminkan sebaran kata pada 1.186 judul:
+Pada tahap pelatihan model, TfidfVectorizer dari pustaka scikit-learn (Pedregosa et al., 2011) dilatih per baris dokumen training, tidak dari teks gabungan 17 dosen pada daftar profil dosen, agar nilai IDF mencerminkan sebaran kata pada 1.186 judul dengan cuplikan kode berikut:
 
 <table><tr><td><pre>tfidf_vectorizer = TfidfVectorizer(
     lowercase=True,
@@ -664,7 +668,7 @@ Pada langkah kelima, hasil skor internal tersebut diurutkan dari terbesar ke ter
 
 ## 3.5 Penyimpanan dan Verifikasi Artefak Model
 
-Pada tahap penyimpanan model, seluruh artefak diekspor ke folder penyimpanan model dan diverifikasi ulang secara otomatis untuk menjamin dimensi serta urutan baris dosen tetap identik:
+Pada tahap penyimpanan model, seluruh artefak diekspor ke folder penyimpanan model lalu diverifikasi ulang secara otomatis agar dimensi dan urutan baris dosen tetap identik menggunakan kode berikut:
 
 <table><tr><td><pre>joblib.dump(tfidf_vectorizer, DIREKTORI_MODEL / "vectorizer.joblib", compress=3)
 save_npz(DIREKTORI_MODEL / "matriks_tfidf_profil_dosen.npz", X_profil_dosen)
@@ -770,7 +774,7 @@ Pada kode di atas, setiap baris profil dosen pada matriks TF-IDF diurutkan dari 
 
 ## 4.3 Mekanisme Integrasi Model ke Backend
 
-Artefak model dimuat satu kali ke memori saat server FastAPI menyala melalui siklus hidup aplikasi (*lifespan*). Alur permintaan rekomendasi (POST /api/recommend) diperlihatkan pada Gambar 4.3 dan cuplikan kode modul mesin rekomendasi di bawahnya.
+Artefak model dimuat satu kali ke memori saat server FastAPI menyala melalui siklus hidup aplikasi (*lifespan*). Alur permintaan rekomendasi (POST /api/recommend) dari antarmuka pengguna hingga respons server diperlihatkan pada Gambar 4.3.
 
 ```mermaid
 sequenceDiagram
@@ -794,7 +798,7 @@ sequenceDiagram
 
 *Gambar 4.3 Sequence Diagram Alur Permintaan Rekomendasi SI-REKTA.*
 
-**Cuplikan kode inti inferensi pada modul mesin rekomendasi:**
+Proses inferensi pada modul mesin rekomendasi yang menangani pembersihan teks, transformasi vektor, perhitungan kemiripan kosinus, dan pemeriksaan keyakinan rendah dijalankan melalui cuplikan kode berikut:
 <table><tr><td><pre>teks_bersih = bersihkan_teks(judul)
 vektor_input = self.vectorizer.transform([teks_bersih])
 query_nonzeros = vektor_input.nonzero()[1]
@@ -898,7 +902,7 @@ Evaluasi resmi dijalankan menggunakan 113 judul TA unik dari data testing yang t
 
 Metrik akurasi klasifikasi (*accuracy*) dan Precision@3 tidak digunakan dalam evaluasi ini. Akurasi klasifikasi kurang tepat karena sistem bertugas mengurutkan kandidat dosen, bukan memprediksi satu kelas tunggal. Adapun Precision@3 menghasilkan penalti struktural pada dataset SI-REKTA sebab setiap judul tugas akhir hanya memiliki satu atau dua dosen pembimbing asli. Untuk judul dengan satu pembimbing, meskipun model menempatkan pembimbing yang tepat pada peringkat #1, nilai maksimal Precision@3 secara matematis tetap terbatas pada 33,33% (1 dari 3 rekomendasi) atau 66,67% (2 dari 3 rekomendasi) untuk judul dengan dua pembimbing, sehingga tidak mencerminkan ketepatan rekomendasi yang sebenarnya.
 
-Pengujian ketiga metrik tersebut dijalankan memakai pustaka ranx (Bassani, 2022) dengan *Query Relevance Judgments* (Qrels, bernilai 1 untuk setiap dosen pembimbing asli pada judul uji) dan Run (skor Cosine Similarity seluruh 17 dosen):
+Pengujian ketiga metrik tersebut dijalankan memakai pustaka ranx (Bassani, 2022) dengan *Query Relevance Judgments* (Qrels, bernilai 1 untuk setiap dosen pembimbing asli pada judul uji) dan Run (skor Cosine Similarity seluruh 17 dosen) melalui potongan kode berikut:
 
 <table><tr><td><pre>from ranx import Qrels, Run, evaluate
 from sklearn.metrics.pairwise import cosine_similarity
