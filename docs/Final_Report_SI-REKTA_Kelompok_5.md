@@ -45,9 +45,9 @@ Kelompok 5
 
 Mahasiswa tingkat akhir Departemen Sistem Informasi (DSI) Universitas Andalas menghadapi kendala dalam menemukan calon dosen pembimbing tugas akhir yang sesuai dengan rencana topik penelitian. Informasi keahlian 17 dosen tetap DSI sebenarnya sudah tersedia pada arsip riwayat bimbingan tugas akhir dan daftar publikasi ilmiah, tetapi belum terpetakan sebagai acuan pencocokan topik sehingga mahasiswa harus menelusuri dan membandingkan ratusan judul secara manual.
 
-SI-REKTA dikembangkan sebagai sistem rekomendasi berbasis konten (*content-based filtering*) yang mengintegrasikan dua sumber data akademik (`Judul_TA.csv` dan `Publikasi_Dosen.csv`). Melalui tahapan Data Cleaning, Data Standardization, Text Preprocessing dengan kamus Hybrid Domain-Specific Academic Stopwords tanpa stemming, dan Data Integration, diperoleh 1.317 baris relasi dosen dan dokumen yang terdiri atas 707 relasi bimbingan TA (dari 623 judul TA bersih) dan 610 publikasi ilmiah untuk 17 dosen pada 4 Kelompok Keahlian. Pembagian data dilakukan secara berkelompok (*group-aware*) berbasis judul unik (`PROPORSI_TEST = 0.20`, `RANDOM_STATE = 42`), menghasilkan 1.186 baris data training dan 131 baris data testing (113 judul TA unik) dengan 0 irisan judul identik.
+SI-REKTA dikembangkan sebagai sistem rekomendasi berbasis konten (*content-based filtering*) yang mengintegrasikan dua sumber data akademik (Judul_TA.csv dan Publikasi_Dosen.csv). Melalui tahapan Data Cleaning, Data Standardization, Text Preprocessing dengan kamus Hybrid Domain-Specific Academic Stopwords tanpa stemming, dan Data Integration, diperoleh 1.317 baris relasi dosen dan dokumen yang terdiri atas 707 relasi bimbingan TA (dari 623 judul TA bersih) dan 610 publikasi ilmiah untuk 17 dosen pada 4 Kelompok Keahlian. Pembagian data dilakukan secara berkelompok (*group-aware*) berbasis judul unik dengan proporsi data uji 20% dan nilai pengacakan tetap (*random state*) sebesar 42, menghasilkan 1.186 baris data training dan 131 baris data testing (113 judul TA unik) dengan 0 irisan judul identik.
 
-Model menggunakan `TfidfVectorizer` dengan `lowercase=True`, `ngram_range=(1, 2)`, `min_df=1`, `sublinear_tf=True`, `norm="l2"`, serta nilai bawaan scikit-learn (`smooth_idf=True`, `max_df=1.0`, `use_idf=True`), yang menghasilkan 8.332 fitur (2.776 unigram dan 5.556 bigram). Vektor dokumen training milik setiap dosen dirata-ratakan (*mean pooling*) lalu dinormalisasi L2 untuk membentuk matriks profil berukuran `17 x 8.332`. Pengujian pada 113 judul TA testing menggunakan pustaka `ranx` menghasilkan Hit Rate@3 sebesar 79,65%, Recall@3 sebesar 75,22%, dan MRR@3 sebesar 0,6136 (61,36%). Model tersebut kemudian diintegrasikan ke dalam aplikasi web menggunakan React, TypeScript, Vite, Tailwind CSS, FastAPI, SQLAlchemy, dan MySQL (`sirekta_db`).
+Model menggunakan TfidfVectorizer dengan penyeragaman huruf kecil, rentang N-gram (1, 2), frekuensi dokumen minimum 1, pembobotan TF sublinear, normalisasi L2, serta pengaturan bawaan scikit-learn (penghalusan IDF tanpa pembatasan frekuensi atas), yang menghasilkan 8.332 fitur (2.776 unigram dan 5.556 bigram). Vektor dokumen training milik setiap dosen dirata-ratakan (*mean pooling*) lalu dinormalisasi L2 untuk membentuk matriks profil berukuran 17 x 8.332. Pengujian pada 113 judul TA testing menggunakan pustaka ranx menghasilkan Hit Rate@3 sebesar 79,65%, Recall@3 sebesar 75,22%, dan MRR@3 sebesar 0,6136 (61,36%). Model tersebut kemudian diintegrasikan ke dalam aplikasi web menggunakan React, TypeScript, Vite, Tailwind CSS, FastAPI, SQLAlchemy, dan MySQL (sirekta_db).
 
 ---
 
@@ -57,12 +57,12 @@ Model menggunakan `TfidfVectorizer` dengan `lowercase=True`, `ngram_range=(1, 2)
 |---|---|
 | **Content-Based Filtering** | Pendekatan rekomendasi yang mencocokkan isi teks masukan pengguna dengan profil teks kandidat tanpa memerlukan data rating pengguna lain. |
 | **TF-IDF** | *Term Frequency-Inverse Document Frequency*, metode pembobotan teks yang memberi bobot tinggi pada istilah yang muncul dalam dokumen sekaligus jarang muncul pada dokumen lain. |
-| **N-Gram `(1, 2)`** | Ekstraksi fitur teks yang menggabungkan kata tunggal (*unigram*) dan pasangan dua kata berurutan (*bigram*), seperti `"machine learning"` atau `"mobile gis"`. |
+| **N-Gram (1, 2)** | Ekstraksi fitur teks yang menggabungkan kata tunggal (*unigram*) dan pasangan dua kata berurutan (*bigram*), seperti "machine learning" atau "mobile gis". |
 | **Sublinear TF** | Transformasi logaritmik $1 + \ln(\text{tf})$ pada frekuensi kemunculan kata agar pengulangan kata dalam satu judul tidak langsung mendominasi bobot. |
 | **Normalisasi L2** | Penyetaraan panjang Euclidean setiap vektor menjadi bernilai 1 agar perbandingan tidak dipengaruhi panjang judul atau banyaknya dokumen dosen. |
 | **Mean Pooling** | Teknik merata-ratakan seluruh vektor dokumen training milik satu dosen per kolom fitur untuk membentuk satu vektor profil keahlian dosen. |
 | **Cosine Similarity** | Algoritma pengukuran kemiripan berdasarkan kosinus sudut antara dua vektor dengan rentang nilai 0 sampai 1 pada bobot non-negatif. |
-| **Group-Aware Split** | Pembagian data training dan testing berdasarkan identitas kelompok judul unik (`id_dokumen`) agar satu judul TA dengan dua pembimbing tidak terpecah ke dua subset berbeda. |
+| **Group-Aware Split** | Pembagian data training dan testing berdasarkan identitas kelompok judul unik (id_dokumen) agar satu judul TA dengan dua pembimbing tidak terpecah ke dua subset berbeda. |
 | **Data Leakage** | Kebocoran informasi dari data testing ke proses pelatihan (misalnya judul yang sama muncul di training dan testing) yang membuat evaluasi tidak objektif. |
 | **Out-of-Vocabulary (OOV)** | Istilah pada judul masukan mahasiswa yang tidak pernah muncul di data training sehingga tidak masuk ke dalam 8.332 fitur kamus model. |
 | **Zero Score Exposure** | Aturan rancangan SI-REKTA (SRS) yang menyembunyikan skor Cosine Similarity mentah dari tampilan pengguna dan hanya menampilkan peringkat #1 sampai #3 beserta kata kunci cocok. |
@@ -94,7 +94,7 @@ Model menggunakan `TfidfVectorizer` dengan `lowercase=True`, `ngram_range=(1, 2)
    - 4.4 Implementasi Antarmuka Pengguna
    - 4.5 Pengujian Fungsional dan Pemeriksaan Build
 5. [BAB V HASIL EVALUASI, ANALISIS PERFORMA, DAN PEMBAHASAN](#bab-v-hasil-evaluasi-analisis-performa-dan-pembahasan)
-   - 5.1 Skenario, Kode Evaluasi `ranx`, dan Metrik
+   - 5.1 Skenario, Kode Evaluasi ranx, dan Metrik
    - 5.2 Hasil Evaluasi Kuantitatif dan Pembahasan
    - 5.3 Studi Kasus Pengujian Kueri Nyata
    - 5.4 Analisis Kasus Gagal dan Keterbatasan Model
@@ -122,7 +122,7 @@ Meskipun data akademik tersebut tersedia, informasi keahlian dosen belum terpeta
 
 | Aspek | Kondisi Saat Ini (*As-Is*) | Kondisi dengan SI-REKTA (*To-Be*) |
 |---|---|---|
-| Sumber informasi dosen | Riwayat bimbingan TA dan publikasi ilmiah tersebar pada daftar terpisah. | Terintegrasi dalam satu basis data (`sirekta_db`) dan profil per dosen. |
+| Sumber informasi dosen | Riwayat bimbingan TA dan publikasi ilmiah tersebar pada daftar terpisah. | Terintegrasi dalam satu basis data (sirekta_db) dan profil per dosen. |
 | Cara mencari pembimbing | Membaca dan membandingkan ratusan judul dari 17 dosen secara manual. | Memasukkan rencana judul TA (6-30 kata) dan langsung memperoleh rekomendasi Top-3. |
 | Dasar pertimbangan | Perkiraan subjektif mahasiswa atau sekadar informasi dari teman. | Kemiripan teks berbasis TF-IDF dan Cosine Similarity disertai kata kunci topik yang cocok. |
 | Penelusuran rekam jejak | Harus membuka banyak halaman terpisah untuk mengecek riwayat karya dosen. | Cukup membuka halaman profil dosen untuk mencari judul TA dan publikasinya. |
@@ -149,14 +149,14 @@ Kebutuhan fungsional dan non-fungsional yang diturunkan dari tujuan tersebut dis
 
 | Kategori | Kebutuhan | Implementasi Aktual di SI-REKTA |
 |---|---|---|
-| Fungsional | Validasi dan input rencana judul TA | Formulir pada halaman pencarian dengan penghitung kata waktu nyata dan validasi 6-30 kata di frontend maupun backend (`validasi_judul`). |
-| Fungsional | Pemeringkatan Top-3 dan penjelasan kata kunci | `RecommenderEngine` menghitung Cosine Similarity terhadap 17 profil dan mengekstrak maksimal 5 `kata_kunci_cocok`. |
+| Fungsional | Validasi dan input rencana judul TA | Formulir pada halaman pencarian dengan penghitung kata waktu nyata dan validasi 6-30 kata di frontend maupun backend (validasi_judul). |
+| Fungsional | Pemeringkatan Top-3 dan penjelasan kata kunci | RecommenderEngine menghitung Cosine Similarity terhadap 17 profil dan mengekstrak maksimal 5 kata_kunci_cocok. |
 | Fungsional | Direktori dan profil detail dosen | Halaman direktori dosen (pencarian, filter 4 KK, pengurutan) dan halaman profil dosen (riwayat TA, posisi pembimbing pertama maupun kedua, dan publikasi lengkap). |
-| Fungsional | Akses pedoman TA dan riwayat pencarian | Halaman dokumen pedoman (pratinjau dan unduh PDF) serta halaman riwayat yang tersimpan pada `localStorage` browser. |
+| Fungsional | Akses pedoman TA dan riwayat pencarian | Halaman dokumen pedoman (pratinjau dan unduh PDF) serta halaman riwayat yang tersimpan pada localStorage browser. |
 | Fungsional | Transparansi metodologi dan evaluasi | Halaman informasi sistem yang memuat penjelasan metodologi dan menyinkronkan metadata dari layanan API. |
 | Non-Fungsional | *Zero Score Exposure* (SRS) | Skor Cosine Similarity mentah hanya dipakai di internal backend untuk pengurutan dan tidak ditampilkan ke pengguna. |
 | Non-Fungsional | Privasi data | Tidak menampilkan NIP, nomor telepon, atau email pribadi dosen, serta tidak memerlukan akun login mahasiswa. |
-| Non-Fungsional | Responsivitas antarmuka | Tata letak adaptif mulai layar seluler (`375px`) hingga desktop tanpa overflow horizontal. |
+| Non-Fungsional | Responsivitas antarmuka | Tata letak adaptif mulai layar seluler (375px) hingga desktop tanpa overflow horizontal. |
 
 ## 1.4 Ruang Lingkup dan Batasan Proyek
 
@@ -170,20 +170,20 @@ Kebutuhan fungsional dan non-fungsional yang diturunkan dari tujuan tersebut dis
 
 ## 2.1 Sumber dan Deskripsi Dataset
 
-SI-REKTA menggunakan *dual-source dataset* dari dua berkas CSV. Berkas pertama adalah `Judul_TA.csv` (pemisah titik koma `;`) yang memuat 625 baris awal data riwayat bimbingan tugas akhir lulusan DSI. Berkas kedua adalah `Publikasi_Dosen.csv` (pemisah koma `,`) yang berisi 614 baris awal data publikasi ilmiah milik 17 dosen DSI. Rincian kolom utama dan penggunaannya disajikan pada Tabel 2.1.
+SI-REKTA menggunakan *dual-source dataset* dari dua berkas CSV. Berkas pertama adalah Judul_TA.csv (pemisah titik koma ;) yang memuat 625 baris awal data riwayat bimbingan tugas akhir lulusan DSI. Berkas kedua adalah Publikasi_Dosen.csv (pemisah koma ,) yang berisi 614 baris awal data publikasi ilmiah milik 17 dosen DSI. Rincian kolom utama dan penggunaannya disajikan pada Tabel 2.1.
 
 **Tabel 2.1 Struktur Kolom Dataset Sumber**
 
 | Dataset | Kolom Utama | Kegunaan dalam Sistem |
 |---|---|---|
-| `Judul_TA.csv` | `judul_ta`, `pembimbing_1`, `pembimbing_2`, `tahun`, `nama_mahasiswa`, `nim` | `judul_ta` dipakai untuk pelatihan dan pengujian model; `pembimbing_1` dan `pembimbing_2` dipetakan ke 17 dosen; metadata mahasiswa serta tahun ditampilkan pada profil dosen. |
-| `Publikasi_Dosen.csv` | `nama_dosen`, `kelompok_keahlian`, `judul_publikasi`, `tahun` | `judul_publikasi` memperkaya profil keahlian dosen pada data training; `kelompok_keahlian` memetakan 4 KK (`RD-BI`, `SD`, `SE`, `TK-ITI`). |
+| Judul_TA.csv | judul_ta, pembimbing_1, pembimbing_2, tahun, nama_mahasiswa, nim | judul_ta dipakai untuk pelatihan dan pengujian model; pembimbing_1 dan pembimbing_2 dipetakan ke 17 dosen; metadata mahasiswa serta tahun ditampilkan pada profil dosen. |
+| Publikasi_Dosen.csv | nama_dosen, kelompok_keahlian, judul_publikasi, tahun | judul_publikasi memperkaya profil keahlian dosen pada data training; kelompok_keahlian memetakan 4 KK (RD-BI, SD, SE, TK-ITI). |
 
 ## 2.2 Analisis Eksplorasi dan Karakteristik Data
 
-Sebelum tahap pra-pemrosesan dan pemodelan dijalankan, dilakukan analisis eksplorasi data terhadap `Judul_TA.csv` dan `Publikasi_Dosen.csv` untuk memeriksa kelengkapan kolom, variasi penulisan nama dosen, distribusi panjang judul, serta sebaran dokumen per dosen. Temuan pada tahap inilah yang menjadi dasar langsung bagi aturan pembersihan data, standardisasi nama, dan validasi masukan judul pada sistem.
+Sebelum tahap pra-pemrosesan dan pemodelan dijalankan, dilakukan analisis eksplorasi data terhadap Judul_TA.csv dan Publikasi_Dosen.csv untuk memeriksa kelengkapan kolom, variasi penulisan nama dosen, distribusi panjang judul, serta sebaran dokumen per dosen. Temuan pada tahap inilah yang menjadi dasar langsung bagi aturan pembersihan data, standardisasi nama, dan validasi masukan judul pada sistem.
 
-Pemeriksaan pertama difokuskan pada nilai kosong (`NaN`), penanda strip (`"-"`), dan baris tugas akhir tanpa pembimbing, disertai pemeriksaan kelengkapan kolom pada data publikasi:
+Pemeriksaan pertama difokuskan pada nilai kosong (NaN), penanda strip ("-"), dan baris tugas akhir tanpa pembimbing, disertai pemeriksaan kelengkapan kolom pada data publikasi:
 
 ```python
 jumlah_strip = df_ta.apply(lambda col: col.astype(str).str.strip().eq("-").sum())
@@ -214,9 +214,9 @@ Publikasi_Dosen.csv (614 baris, 5 kolom, 0 duplikasi baris utuh)
 - tahun                                          : 37 NaN (6.03%)
 ```
 
-Temuan di atas melandasi langsung tahap Data Cleaning pada Subbab 2.3.1. Karena terdapat 458 tanda strip `"-"` pada kolom pembimbing (1 pada `pembimbing_1` dan 457 pada `pembimbing_2`), tanda tersebut harus dinormalisasi menjadi `NaN` agar tidak terbaca sebagai nama dosen, sedangkan 2 baris TA yang sama sekali tidak memiliki pembimbing dikeluarkan dari dataset. Pemeriksaan lanjutan pada `Publikasi_Dosen.csv` juga menemukan 2 judul yang masih ditempeli ekor sitasi jurnal beserta nomor halaman, 1 baris artefak pecahan akronim jurnal tanpa tahun (`"JMKSP"`), 1 duplikat tersembunyi setelah ekor sitasi dihapus, dan 2 judul umum (`"Perancangan Sistem"` serta `"Implementasi Sistem"`), sementara judul satu kata yang sah dan bertahun jelas (`"GIS"`) tetap dijaga.
+Temuan di atas melandasi langsung tahap Data Cleaning pada Subbab 2.3.1. Karena terdapat 458 tanda strip "-" pada kolom pembimbing (1 pada kolom pembimbing pertama dan 457 pada kolom pembimbing kedua), tanda tersebut harus dinormalisasi menjadi nilai kosong standar (NaN) agar tidak terbaca sebagai nama dosen, sedangkan 2 baris TA yang sama sekali tidak memiliki pembimbing dikeluarkan dari dataset. Pemeriksaan lanjutan pada Publikasi_Dosen.csv juga menemukan 2 judul yang masih ditempeli ekor sitasi jurnal beserta nomor halaman, 1 baris artefak pecahan akronim jurnal tanpa tahun ("JMKSP"), 1 duplikat tersembunyi setelah ekor sitasi dihapus, dan 2 judul umum ("Perancangan Sistem" serta "Implementasi Sistem"), sementara judul satu kata yang sah dan bertahun jelas ("GIS") tetap dijaga.
 
-Pemeriksaan kedua menelusuri variasi ejaan nama pembimbing pada `Judul_TA.csv` serta statistik panjang kata judul TA:
+Pemeriksaan kedua menelusuri variasi ejaan nama pembimbing pada Judul_TA.csv serta statistik panjang kata judul TA:
 
 ```python
 for kolom in ["pembimbing_1", "pembimbing_2"]:
@@ -251,13 +251,13 @@ max      30.000000
 
 > *[Tempat Gambar 2.1: Tangkapan layar hasil analisis eksplorasi data meliputi ringkasan kelengkapan kolom, variasi nama pembimbing, dan statistik panjang kata judul TA]*
 
-Hasil eksplorasi nama pembimbing memperlihatkan 24 variasi ejaan pada `pembimbing_1` dan 18 variasi pada `pembimbing_2`, termasuk perbedaan penulisan gelar (`Ph.D` dan `PhD`, `MT` dan `M.T.`, `M.Kom` dan `M.Kom.`), salah ketik spasi (`Jefril Ramadoni,M.Kom`), serta 7 variasi nama pembimbing dari luar 17 dosen tetap DSI. Temuan inilah yang mendasari penyusunan kamus alias pada tahap Data Standardization di Subbab 2.3.2 agar seluruh riwayat bimbingan terpetakan ke 17 nama baku dosen.
+Hasil eksplorasi nama pembimbing memperlihatkan 24 variasi ejaan pada kolom pembimbing pertama dan 18 variasi pada kolom pembimbing kedua, termasuk perbedaan penulisan gelar ("Ph.D" dan "PhD", "MT" dan "M.T.", "M.Kom" dan "M.Kom."), salah ketik spasi ("Jefril Ramadoni,M.Kom"), serta 7 variasi nama pembimbing dari luar 17 dosen tetap DSI. Temuan inilah yang mendasari penyusunan kamus alias pada tahap Data Standardization di Subbab 2.3.2 agar seluruh riwayat bimbingan terpetakan ke 17 nama baku dosen.
 
-Sementara itu, distribusi panjang judul pada 625 tugas akhir menunjukkan panjang minimum 6 kata, kuartil bawah 14 kata, median 16 kata, rata-rata 16,60 kata (simpangan baku 3,98 kata), kuartil atas 19 kata, dan panjang maksimum 30 kata. Rentang empiris 6 hingga 30 kata tersebut dijadikan dasar aturan validasi masukan judul 6-30 kata pada formulir antarmuka web dan fungsi `validasi_judul` di backend, agar kueri mahasiswa cukup informatif namun tetap sebanding dengan pola panjang judul tugas akhir di DSI.
+Sementara itu, distribusi panjang judul pada 625 tugas akhir menunjukkan panjang minimum 6 kata, kuartil bawah 14 kata, median 16 kata, rata-rata 16,60 kata (simpangan baku 3,98 kata), kuartil atas 19 kata, dan panjang maksimum 30 kata. Rentang empiris 6 hingga 30 kata tersebut dijadikan dasar aturan validasi masukan judul 6-30 kata pada formulir antarmuka web dan fungsi validasi judul di sisi backend, agar kueri mahasiswa cukup informatif namun tetap sebanding dengan pola panjang judul tugas akhir di DSI.
 
 Dari sisi struktur relasi, satu judul TA dapat memiliki 1 atau 2 dosen pembimbing sehingga membentuk relasi *many-to-many* yang menghasilkan lebih dari satu baris relasi dosen dan dokumen. Distribusi jumlah dokumen training antar dosen juga timpang, mulai dari 8 dokumen (Nisa Dwi Angresti, M.Kom.) hingga 188 dokumen (Ricky Akbar, M.Kom.) dengan rasio 23,5 : 1. Tiga di antara 17 dosen tersebut berstatus *publikasi-only* karena belum memiliki riwayat bimbingan TA pada dataset. Rincian distribusi seluruh 17 dosen disajikan pada Tabel 2.2 dan Gambar 2.2.
 
-**Tabel 2.2 Distribusi Dokumen Training per 17 Dosen DSI (`daftar_profil_dosen.json`)**
+**Tabel 2.2 Distribusi Dokumen Training per 17 Dosen DSI (daftar_profil_dosen.json)**
 
 | No | Nama Dosen | KK | TA (Training) | Publikasi | Total Training | Status |
 |---:|---|---|---:|---:|---:|---|
@@ -323,11 +323,11 @@ Verifikasi judul topik 1 kata 'GIS' tetap terjaga  : True
 
 > *[Tempat Gambar 2.3: Tangkapan layar hasil eksekusi tahap pembersihan data]*
 
-Melalui tahap ini, tanda strip `"-"` tidak lagi terbaca sebagai nama pembimbing, ekor sitasi jurnal dihapus agar nama jurnal tidak masuk ke kamus TF-IDF, artefak `"JMKSP"` dibuang, sedangkan judul topik sah `"GIS"` tetap terjaga.
+Melalui tahap ini, tanda strip "-" tidak lagi terbaca sebagai nama pembimbing, ekor sitasi jurnal dihapus agar nama jurnal tidak masuk ke kamus TF-IDF, artefak "JMKSP" dibuang, sedangkan judul topik sah "GIS" tetap terjaga.
 
 ### 2.3.2 Data Standardization
 
-Nama pembimbing pada `ta_work` dicocokkan menggunakan fungsi `standardisasi_nama` terhadap 17 nama baku dosen pada `pub_work`:
+Nama pembimbing pada data tugas akhir dicocokkan menggunakan fungsi standardisasi nama terhadap 17 nama baku dosen pada data publikasi:
 
 ```python
 daftar_dosen = set(pub_work["nama_dosen"].dropna().astype(str).str.strip().unique())
@@ -351,7 +351,7 @@ Dokumen publikasi yang dipertahankan : 612
 Variasi nama pembimbing tidak cocok  : 7
 ```
 
-Karena kolom `pembimbing_1` dan `pembimbing_2` sama-sama dipetakan, 623 judul TA bersih berkembang menjadi 707 relasi dosen-TA yang terhubung ke 17 dosen DSI. Tujuh variasi nama pembimbing dari luar daftar 17 dosen tidak dipaksakan masuk agar profil keahlian tetap sesuai dengan dosen tetap departemen.
+Karena kolom pembimbing pertama dan pembimbing kedua sama-sama dipetakan, 623 judul TA bersih berkembang menjadi 707 relasi dosen-TA yang terhubung ke 17 dosen DSI. Tujuh variasi nama pembimbing dari luar daftar 17 dosen tidak dipaksakan masuk agar profil keahlian tetap sesuai dengan dosen tetap departemen.
 
 ### 2.3.3 Text Preprocessing dan Hybrid Academic Stopwords
 
@@ -387,10 +387,10 @@ def bersihkan_teks(teks):
 
 **Tabel 2.3 Contoh Hasil Sebelum dan Sesudah Text Preprocessing**
 
-| Jenis | Judul Asli (`judul_dokumen`) | Teks Bersih (`teks_dokumen`) |
+| Jenis | Judul Asli (judul_dokumen) | Teks Bersih (teks_dokumen) |
 |---|---|---|
-| Publikasi | *Pengembangan Fasilitas Bimbingan Akademik Online pada Portal Akademik Universitas Andalas* | `fasilitas bimbingan akademik online portal akademik` |
-| Tugas Akhir | *Pembangunan Aplikasi Mobile GIS Wisata Sejarah Provinsi Sumatera Barat Berbasis Android* | `mobile gis wisata sejarah android` |
+| Publikasi | *Pengembangan Fasilitas Bimbingan Akademik Online pada Portal Akademik Universitas Andalas* | fasilitas bimbingan akademik online portal akademik |
+| Tugas Akhir | *Pembangunan Aplikasi Mobile GIS Wisata Sejarah Provinsi Sumatera Barat Berbasis Android* | mobile gis wisata sejarah android |
 | Publikasi | *Perancangan Sistem* dan *Implementasi Sistem* | *(kosong, dikeluarkan dari korpus sehingga tersisa 610 publikasi)* |
 
 Penyaringan tiga kelompok stopword akademik di atas menyisakan kata topik yang benar-benar membedakan bidang keahlian dosen. Stemming sengaja tidak digunakan karena korpus mencampur istilah bahasa Indonesia dan bahasa Inggris (*clustering*, *framework*, *database*, *intelligence*), sehingga pemotongan imbuhan berisiko memotong istilah teknis tersebut secara keliru (*over-stemming*).
@@ -414,11 +414,11 @@ Jumlah duplikasi yang dihapus             : 0
 Ukuran dataset akhir                      : 1317 baris x 4 kolom
 ```
 
-Penggabungan kedua sumber data tersebut menghasilkan 1.317 baris relasi (707 relasi TA dan 610 publikasi) tanpa nilai kosong maupun duplikasi lintas relasi, lalu hasilnya disimpan ke `Dataset_SI_REKTA_Preprocessed.csv`.
+Penggabungan kedua sumber data tersebut menghasilkan 1.317 baris relasi (707 relasi TA dan 610 publikasi) tanpa nilai kosong maupun duplikasi lintas relasi, lalu hasilnya disimpan ke Dataset_SI_REKTA_Preprocessed.csv.
 
 ## 2.4 Strategi Pembagian Data Training dan Testing
 
-Untuk menjamin evaluasi bebas kebocoran data (*data leakage*), tahap pembagian data memisahkan subset training dan testing berdasarkan `id_dokumen` (teks judul bersih tanpa nama dosen):
+Untuk menjamin evaluasi bebas kebocoran data (*data leakage*), tahap pembagian data memisahkan subset training dan testing berdasarkan identitas dokumen (teks judul bersih tanpa nama dosen):
 
 ```python
 PROPORSI_TEST = 0.20
@@ -458,11 +458,11 @@ Proporsi testing dari kandidat TA             : 20.11%
 
 | Subset | Judul TA Unik | Baris Relasi TA | Publikasi | Total Baris Matriks TF-IDF |
 |---|---:|---:|---:|---|
-| Training (`df_train`) | 480 | 576 | 610 | `1.186 x 8.332` |
-| Testing (`df_test`) | 113 | 131 | 0 | `131 x 8.332` |
+| Training (df_train) | 480 | 576 | 610 | 1.186 x 8.332 |
+| Testing (df_test) | 113 | 131 | 0 | 131 x 8.332 |
 | **Total Terintegrasi** | **593** | **707** | **610** | **1.317 baris (0 irisan judul)** |
 
-Aturan *group-aware* menjaga agar judul TA dengan dua pembimbing tidak terpecah antara training dan testing, sekaligus mencegah 31 judul TA yang sama dengan publikasi masuk ke data uji. Seluruh pemeriksaan `assert` lolos dengan 0 irisan judul identik.
+Aturan *group-aware* menjaga agar judul TA dengan dua pembimbing tidak terpecah antara training dan testing, sekaligus mencegah 31 judul TA yang sama dengan publikasi masuk ke data uji. Seluruh pemeriksaan validasi otomatis lolos dengan 0 irisan judul identik.
 
 ---
 
@@ -470,7 +470,7 @@ Aturan *group-aware* menjaga agar judul TA dengan dua pembimbing tidak terpecah 
 
 ## 3.1 Kerangka Kerja Pengembangan
 
-Pengembangan model mengikuti alur kerja yang mengacu pada CRISP-ML(Q) (Studer et al., 2021). Tahapannya dimulai dari perumusan masalah, analisis kebutuhan, EDA, pra-pemrosesan data, dan pembagian data anti-leakage, kemudian dilanjutkan dengan seleksi algoritma, pembangunan model TF-IDF dan profil dosen, evaluasi dengan `ranx`, penyimpanan artefak, serta integrasi ke aplikasi web.
+Pengembangan model mengikuti alur kerja yang mengacu pada CRISP-ML(Q) (Studer et al., 2021). Tahapannya dimulai dari perumusan masalah, analisis kebutuhan, EDA, pra-pemrosesan data, dan pembagian data anti-leakage, kemudian dilanjutkan dengan seleksi algoritma, pembangunan model TF-IDF dan profil dosen, evaluasi dengan ranx, penyimpanan artefak, serta integrasi ke aplikasi web.
 
 ## 3.2 Pemilihan Algoritma dan Perbandingan Alternatif
 
@@ -480,7 +480,7 @@ SI-REKTA merupakan sistem temu balik informasi (*Information Retrieval*) berbasi
 
 | Pendekatan | Kesesuaian untuk Korpus SI-REKTA (1.186 Dokumen) | Keterjelasan (*Interpretability*) | Beban Komputasi & Deployment |
 |---|---|---|---|
-| **TF-IDF N-Gram `(1,2)` + Cosine Similarity (Dipilih)** | Sesuai untuk judul pendek beristilah teknis spesifik tanpa memerlukan training berlabel besar. | Tinggi: fitur kata dan frasa cocok (`kata_kunci_cocok`) dapat diekstrak langsung. | Sangat ringan (~328 KB artefak), inferensi milidetik di CPU. |
+| **TF-IDF N-Gram (1,2) + Cosine Similarity (Dipilih)** | Sesuai untuk judul pendek beristilah teknis spesifik tanpa memerlukan training berlabel besar. | Tinggi: fitur kata dan frasa cocok (kata_kunci_cocok) dapat diekstrak langsung. | Sangat ringan (~328 KB artefak), inferensi milidetik di CPU. |
 | BM25 | Baik untuk pencarian dokumen panjang, tetapi profil dosen SI-REKTA berbentuk vektor rata-rata ternormalisasi L2. | Tinggi (berbasis leksikal). | Ringan di CPU. |
 | Word2Vec atau FastText | Membutuhkan korpus pelatihan besar agar representasi vektor istilah teknis lokal stabil. | Rendah (vektor padat sulit ditelusuri per kata kunci). | Sedang (membutuhkan model vektor berkapasitas ratusan MB). |
 | Multilingual Sentence-BERT | Kuat menangkap sinonim semantik, tetapi berukuran besar dan berisiko berat untuk deployment server gratis tanpa GPU. | Rendah (representasi *black-box*). | Berat (model ratusan MB hingga GB, lambat tanpa GPU). |
@@ -489,7 +489,7 @@ Pemilihan TF-IDF dan Cosine Similarity didasarkan pada kecocokan karakteristik d
 
 ## 3.3 Pembobotan TF-IDF, Parameter, dan Pembentukan Profil 17 Dosen
 
-Pada tahap pelatihan model, `TfidfVectorizer` dari pustaka scikit-learn (Pedregosa et al., 2011) dilatih per baris dokumen training (`df_train["teks_dokumen"]`), tidak dari teks gabungan 17 dosen pada `daftar_profil_dosen.csv`, agar nilai IDF mencerminkan sebaran kata pada 1.186 judul:
+Pada tahap pelatihan model, TfidfVectorizer dari pustaka scikit-learn (Pedregosa et al., 2011) dilatih per baris dokumen training, tidak dari teks gabungan 17 dosen pada daftar profil dosen, agar nilai IDF mencerminkan sebaran kata pada 1.186 judul:
 
 ```python
 tfidf_vectorizer = TfidfVectorizer(
@@ -528,18 +528,18 @@ Seluruh fitur TF-IDF dipelajari dari data training.
 
 Hasil pelatihan membentuk 8.332 fitur yang terdiri atas 2.776 unigram dan 5.556 bigram. Pembentukan profil melalui *mean pooling* yang diikuti normalisasi L2 menyetarakan panjang vektor seluruh 17 dosen menjadi bernilai 1, sehingga dosen dengan 8-10 dokumen tetap memiliki peluang peringkat yang setara dengan dosen yang memiliki 150-188 dokumen.
 
-**Tabel 3.2 Hyperparameter `TfidfVectorizer` pada Model SI-REKTA**
+**Tabel 3.2 Hyperparameter TfidfVectorizer pada Model SI-REKTA**
 
 | Parameter | Nilai | Sumber | Penjelasan |
 |---|---|---|---|
-| `lowercase` | `True` | Diatur eksplisit | Menyeragamkan teks ke huruf kecil sebelum tokenisasi. |
-| `ngram_range` | `(1, 2)` | Diatur eksplisit | Mengekstrak kata tunggal (unigram) dan frasa dua kata (bigram). |
-| `min_df` | `1` | Diatur eksplisit | Mempertahankan istilah minimal 1 kemunculan agar topik khas dosen berdokumen sedikit tidak hilang. |
-| `sublinear_tf` | `True` | Diatur eksplisit | Meredam pengulangan kata dalam satu judul memakai $1 + \ln(\text{tf})$. |
-| `norm` | `"l2"` | Diatur eksplisit | Menyamakan panjang vektor dokumen ke skala 1 (sekaligus menggantikan pembagian total kata pada TF buku teks). |
-| `smooth_idf` | `True` | Bawaan scikit-learn | Menggunakan $\ln((1+N)/(1+\text{df})) + 1$ untuk mencegah pembagian nol dan menghaluskan bobot kata langka. |
-| `max_df` | `1.0` | Bawaan scikit-learn | Tidak memangkas batas atas frekuensi karena stopword akademik sudah disaring di Text Preprocessing. |
-| `use_idf` | `True` | Bawaan scikit-learn | Mengaktifkan pembobotan keunikan kata lintas 1.186 dokumen training. |
+| lowercase | True | Diatur eksplisit | Menyeragamkan teks ke huruf kecil sebelum tokenisasi. |
+| ngram_range | (1, 2) | Diatur eksplisit | Mengekstrak kata tunggal (unigram) dan frasa dua kata (bigram). |
+| min_df | 1 | Diatur eksplisit | Mempertahankan istilah minimal 1 kemunculan agar topik khas dosen berdokumen sedikit tidak hilang. |
+| sublinear_tf | True | Diatur eksplisit | Meredam pengulangan kata dalam satu judul memakai $1 + \ln(\text{tf})$. |
+| norm | "l2" | Diatur eksplisit | Menyamakan panjang vektor dokumen ke skala 1 (sekaligus menggantikan pembagian total kata pada TF buku teks). |
+| smooth_idf | True | Bawaan scikit-learn | Menggunakan $\ln((1+N)/(1+\text{df})) + 1$ untuk mencegah pembagian nol dan menghaluskan bobot kata langka. |
+| max_df | 1.0 | Bawaan scikit-learn | Tidak memangkas batas atas frekuensi karena stopword akademik sudah disaring di Text Preprocessing. |
+| use_idf | True | Bawaan scikit-learn | Mengaktifkan pembobotan keunikan kata lintas 1.186 dokumen training. |
 
 ## 3.4 Simulasi Perhitungan Nyata dan Uji Sensitivitas Urutan Kata
 
@@ -547,32 +547,32 @@ Rumus pembobotan scikit-learn yang berjalan pada SI-REKTA adalah:
 
 $$\text{tf}_{\text{sub}}(t, d) = 1 + \ln(\text{tf}(t, d)), \quad \text{idf}(t) = \ln\!\left(\frac{1 + N}{1 + \text{df}(t)}\right) + 1, \quad \text{Cosine}(q, p_j) = \frac{q \cdot p_j}{\|q\|_2 \, \|p_j\|_2} = \sum_{i=1}^{8332} q_i \, p_{j,i}$$
 
-Sebagai verifikasi perhitungan, diambil satu judul publikasi asli milik Husnil Kamil, M.T., yaitu *"Pengembangan Fasilitas Bimbingan Akademik Online pada Portal Akademik Universitas Andalas"*. Setelah Text Preprocessing, judul tersebut menjadi `"fasilitas bimbingan akademik online portal akademik"` (6 kata, dengan `akademik` muncul 2 kali). Hasil perhitungan aktual dari `vectorizer.joblib` ($N = 1.186$) dan `matriks_tfidf_profil_dosen.npz` disajikan pada Tabel 3.3.
+Sebagai verifikasi perhitungan, diambil satu judul publikasi asli milik Husnil Kamil, M.T., yaitu *"Pengembangan Fasilitas Bimbingan Akademik Online pada Portal Akademik Universitas Andalas"*. Setelah Text Preprocessing, judul tersebut menjadi "fasilitas bimbingan akademik online portal akademik" (6 kata, dengan kata "akademik" muncul 2 kali). Hasil perhitungan aktual dari artefak vectorizer.joblib ($N = 1.186$) dan matriks profil dosen disajikan pada Tabel 3.3.
 
 **Tabel 3.3 Simulasi Perhitungan Nyata TF-IDF pada Judul Publikasi Husnil Kamil, M.T.**
 
 | Fitur (N-Gram 1,2) | TF Mentah | Sublinear TF | df (dari 1.186) | IDF | TF x IDF | Vektor Dokumen (÷ 21,4469) | Profil Final Husnil Kamil |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| `akademik` | 2 | 1,6931 | 10 | 5,6813 | 9,6193 | 0,4485 | 0,1165 |
-| `fasilitas bimbingan` | 1 | 1,0000 | 2 | 6,9806 | 6,9806 | 0,3255 | 0,0419 |
-| `bimbingan akademik` | 1 | 1,0000 | 2 | 6,9806 | 6,9806 | 0,3255 | 0,0419 |
-| `akademik online` | 1 | 1,0000 | 2 | 6,9806 | 6,9806 | 0,3255 | 0,0419 |
-| `online portal` | 1 | 1,0000 | 3 | 6,6929 | 6,6929 | 0,3121 | 0,0601 |
-| `portal akademik` | 1 | 1,0000 | 3 | 6,6929 | 6,6929 | 0,3121 | 0,0601 |
-| `bimbingan` | 1 | 1,0000 | 5 | 6,2874 | 6,2874 | 0,2932 | 0,0506 |
-| `portal` | 1 | 1,0000 | 5 | 6,2874 | 6,2874 | 0,2932 | 0,0564 |
-| `fasilitas` | 1 | 1,0000 | 15 | 5,3066 | 5,3066 | 0,2474 | 0,0785 |
-| `online` | 1 | 1,0000 | 22 | 4,9437 | 4,9437 | 0,2305 | 0,0444 |
+| akademik | 2 | 1,6931 | 10 | 5,6813 | 9,6193 | 0,4485 | 0,1165 |
+| fasilitas bimbingan | 1 | 1,0000 | 2 | 6,9806 | 6,9806 | 0,3255 | 0,0419 |
+| bimbingan akademik | 1 | 1,0000 | 2 | 6,9806 | 6,9806 | 0,3255 | 0,0419 |
+| akademik online | 1 | 1,0000 | 2 | 6,9806 | 6,9806 | 0,3255 | 0,0419 |
+| online portal | 1 | 1,0000 | 3 | 6,6929 | 6,6929 | 0,3121 | 0,0601 |
+| portal akademik | 1 | 1,0000 | 3 | 6,6929 | 6,6929 | 0,3121 | 0,0601 |
+| bimbingan | 1 | 1,0000 | 5 | 6,2874 | 6,2874 | 0,2932 | 0,0506 |
+| portal | 1 | 1,0000 | 5 | 6,2874 | 6,2874 | 0,2932 | 0,0564 |
+| fasilitas | 1 | 1,0000 | 15 | 5,3066 | 5,3066 | 0,2474 | 0,0785 |
+| online | 1 | 1,0000 | 22 | 4,9437 | 4,9437 | 0,2305 | 0,0444 |
 
-Untuk melihat cara kerja Cosine Similarity, misalnya mahasiswa memasukkan kueri dengan teks bersih `"portal akademik"` (fitur: `portal`, `akademik`, `portal akademik`). Vektor kueri yang telah dinormalisasi L2 memiliki bobot `portal = 0,5823`, `akademik = 0,5261`, dan `portal akademik = 0,6198` (hasil pembagian terhadap norm L2 sebesar `10,7983`). Karena kedua vektor sudah bernorm L2 = 1, skor Cosine Similarity terhadap profil Husnil Kamil, M.T. dihitung langsung melalui perkalian titik:
+Untuk melihat cara kerja Cosine Similarity, misalnya mahasiswa memasukkan kueri dengan teks bersih "portal akademik" (fitur: "portal", "akademik", dan "portal akademik"). Vektor kueri yang telah dinormalisasi L2 memiliki bobot "portal" sebesar 0,5823, "akademik" sebesar 0,5261, dan "portal akademik" sebesar 0,6198 (hasil pembagian terhadap norm L2 sebesar 10,7983). Karena kedua vektor sudah bernorm L2 = 1, skor Cosine Similarity terhadap profil Husnil Kamil, M.T. dihitung langsung melalui perkalian titik:
 
 $$(0,5823 \times 0,0564) + (0,5261 \times 0,1165) + (0,6198 \times 0,0601) = 0,0328 + 0,0613 + 0,0373 = 0,1314$$
 
-Pengaruh urutan kata terhadap skor juga diuji langsung pada `recommender_engine`. Pemindahan posisi kata yang tidak memecah frasa bigram tidak mengubah skor kemiripan. Sebaliknya, pembalikan frasa bigram memengaruhi skor: kueri `"Analisis Sentimen Machine Learning Twitter"` memiliki 5 fitur termasuk bigram `machine learning` dengan skor #1 pada Febby Apri Wenando sebesar `0,1688`, sedangkan kueri `"Twitter Learning Machine Sentimen Analisis"` kehilangan bigram `machine learning` sehingga skornya turun menjadi `0,1496`. Hasil tersebut memperlihatkan bahwa parameter `ngram_range=(1, 2)` memang menangkap konteks frasa dua kata.
+Pengaruh urutan kata terhadap skor juga diuji langsung pada mesin rekomendasi. Pemindahan posisi kata yang tidak memecah frasa bigram tidak mengubah skor kemiripan. Sebaliknya, pembalikan frasa bigram memengaruhi skor: kueri *"Analisis Sentimen Machine Learning Twitter"* memiliki 5 fitur termasuk bigram "machine learning" dengan skor #1 pada Febby Apri Wenando sebesar 0,1688, sedangkan kueri *"Twitter Learning Machine Sentimen Analisis"* kehilangan bigram "machine learning" sehingga skornya turun menjadi 0,1496. Hasil tersebut memperlihatkan bahwa konfigurasi N-gram (1, 2) memang menangkap konteks frasa dua kata.
 
 ## 3.5 Penyimpanan dan Verifikasi Artefak Model
 
-Pada tahap penyimpanan model, seluruh artefak diekspor ke folder penyimpanan model dan diverifikasi ulang menggunakan `assert` untuk menjamin dimensi serta urutan baris dosen tetap identik:
+Pada tahap penyimpanan model, seluruh artefak diekspor ke folder penyimpanan model dan diverifikasi ulang secara otomatis untuk menjamin dimensi serta urutan baris dosen tetap identik:
 
 ```python
 joblib.dump(tfidf_vectorizer, DIREKTORI_MODEL / "vectorizer.joblib", compress=3)
@@ -589,11 +589,11 @@ assert len(vectorizer_tersimpan.get_feature_names_out()) == X_profil_dosen.shape
 
 | Nama Berkas | Ukuran Aktual | Isi dan Fungsi |
 |---|---:|---|
-| `vectorizer.joblib` | 79.441 byte (~77,6 KB) | Objek `TfidfVectorizer` terlatih (`vocabulary_` 8.332 fitur + vektor `idf_`). |
-| `matriks_tfidf_profil_dosen.npz` | 78.206 byte (~76,4 KB) | Matriks sparse profil keahlian 17 dosen (`17 x 8.332`). |
-| `daftar_profil_dosen.csv` | 87.393 byte (~85,3 KB) | Daftar urutan 17 dosen (baris 0-16) dan teks profil audit. |
-| `daftar_profil_dosen.json` | 88.843 byte (~86,8 KB) | Versi JSON daftar profil yang dibaca oleh `generate_sql.py`. |
-| `metadata_model.json` | 2.012 byte (~2,0 KB) | Konfigurasi parameter, statistik split, dan metrik evaluasi resmi. |
+| vectorizer.joblib | 79.441 byte (~77,6 KB) | Objek TfidfVectorizer terlatih (vocabulary_ 8.332 fitur + vektor idf_). |
+| matriks_tfidf_profil_dosen.npz | 78.206 byte (~76,4 KB) | Matriks sparse profil keahlian 17 dosen (17 x 8.332). |
+| daftar_profil_dosen.csv | 87.393 byte (~85,3 KB) | Daftar urutan 17 dosen (baris 0-16) dan teks profil audit. |
+| daftar_profil_dosen.json | 88.843 byte (~86,8 KB) | Versi JSON daftar profil yang dibaca oleh generate_sql.py. |
+| metadata_model.json | 2.012 byte (~2,0 KB) | Konfigurasi parameter, statistik split, dan metrik evaluasi resmi. |
 
 ---
 
@@ -615,22 +615,22 @@ flowchart LR
 
 ## 4.2 Perancangan Basis Data dan Ekstraksi Kata Kunci
 
-Skema database `sirekta_db` dirancang dalam bentuk normal ketiga (3NF) dengan 10 tabel relasional yang dibangkitkan otomatis melalui `generate_sql.py` ke `sirekta.sql`. Struktur tabel dan relasi ERD disajikan pada Tabel 4.1 dan Gambar 4.2.
+Skema database sirekta_db dirancang dalam bentuk normal ketiga (3NF) dengan 10 tabel relasional yang dibangkitkan otomatis melalui generate_sql.py ke sirekta.sql. Struktur tabel dan relasi ERD disajikan pada Tabel 4.1 dan Gambar 4.2.
 
-**Tabel 4.1 Struktur 10 Tabel Relasional pada Database `sirekta_db`**
+**Tabel 4.1 Struktur 10 Tabel Relasional pada Database sirekta_db**
 
 | Tabel | Baris | Kunci Utama (PK) & Relasi (FK) | Fungsi |
 |---|---:|---|---|
-| `kelompok_keahlian` | 4 | PK `id_kk` | Master 4 KK DSI (TKITI, SD, RDBI, SE). |
-| `dosen` | 17 | PK `id_dosen`, FK `id_kk` | Master 17 dosen tetap DSI dalam model. |
-| `profil_dosen` | 17 | PK `id_profil`, FK `id_dosen` (UNIQUE) | Jumlah TA, publikasi, dan penanda `is_publikasi_only`. |
-| `kata_kunci_dosen` | 136 | PK `id_kata_kunci`, FK `id_dosen` | Top-8 kata kunci TF-IDF per dosen (`17 x 8`). |
-| `tugas_akhir` | 623 | PK `id_ta` | Judul TA bersih, tahun, nama mahasiswa, NIM. |
-| `bimbingan_ta` | 707 | PK `id_bimbingan`, FK `id_ta`, `id_dosen` | Relasi *many-to-many* TA dan posisi pembimbing (pertama atau kedua). |
-| `publikasi` | 610 | PK `id_publikasi` | Judul publikasi bersih dan tahun terbit. |
-| `publikasi_dosen` | 610 | PK `id_publikasi_dosen`, FK `id_publikasi`, `id_dosen` | Relasi publikasi terhadap dosen. |
-| `dokumen_pedoman` | 2 | PK `id_dokumen` | Metadata berkas PDF pedoman tugas akhir. |
-| `model_versi` | 1 | PK `id_versi` | Versi model aktif dan metrik evaluasi resmi. |
+| kelompok_keahlian | 4 | PK id_kk | Master 4 KK DSI (TKITI, SD, RDBI, SE). |
+| dosen | 17 | PK id_dosen, FK id_kk | Master 17 dosen tetap DSI dalam model. |
+| profil_dosen | 17 | PK id_profil, FK id_dosen (UNIQUE) | Jumlah TA, publikasi, dan penanda is_publikasi_only. |
+| kata_kunci_dosen | 136 | PK id_kata_kunci, FK id_dosen | Top-8 kata kunci TF-IDF per dosen (17 x 8). |
+| tugas_akhir | 623 | PK id_ta | Judul TA bersih, tahun, nama mahasiswa, NIM. |
+| bimbingan_ta | 707 | PK id_bimbingan, FK id_ta, id_dosen | Relasi *many-to-many* TA dan posisi pembimbing (pertama atau kedua). |
+| publikasi | 610 | PK id_publikasi | Judul publikasi bersih dan tahun terbit. |
+| publikasi_dosen | 610 | PK id_publikasi_dosen, FK id_publikasi, id_dosen | Relasi publikasi terhadap dosen. |
+| dokumen_pedoman | 2 | PK id_dokumen | Metadata berkas PDF pedoman tugas akhir. |
+| model_versi | 1 | PK id_versi | Versi model aktif dan metrik evaluasi resmi. |
 
 ```mermaid
 erDiagram
@@ -643,7 +643,7 @@ erDiagram
     PUBLIKASI ||--o{ PUBLIKASI_DOSEN : ditulis_oleh
 ```
 
-*Gambar 4.2 Diagram Entity-Relationship (ERD) Ringkas Database `sirekta_db`.*
+*Gambar 4.2 Diagram Entity-Relationship (ERD) Ringkas Database sirekta_db.*
 
 **Cuplikan kode ekstraksi otomatis Top-8 kata kunci per dosen:**
 ```python
@@ -665,7 +665,7 @@ Ke-136 kata kunci di basis data diambil otomatis dari 8 bobot TF-IDF tertinggi m
 
 ## 4.3 Mekanisme Integrasi Model ke Backend
 
-Artefak model dimuat satu kali ke memori saat server FastAPI menyala melalui *lifespan* (`recommender_engine.load()`). Alur permintaan rekomendasi (`POST /api/recommend`) diperlihatkan pada Gambar 4.3 dan cuplikan kode modul mesin rekomendasi di bawahnya.
+Artefak model dimuat satu kali ke memori saat server FastAPI menyala melalui siklus hidup aplikasi (*lifespan*). Alur permintaan rekomendasi (POST /api/recommend) diperlihatkan pada Gambar 4.3 dan cuplikan kode modul mesin rekomendasi di bawahnya.
 
 ```mermaid
 sequenceDiagram
@@ -687,7 +687,7 @@ sequenceDiagram
     FE-->>M: Tampil kartu Top-3 & kata kunci cocok
 ```
 
-*Gambar 4.3 Sequence Diagram Alur Permintaan Rekomendasi (`POST /api/recommend`).*
+*Gambar 4.3 Sequence Diagram Alur Permintaan Rekomendasi (POST /api/recommend).*
 
 **Cuplikan kode inti inferensi pada modul mesin rekomendasi:**
 ```python
@@ -704,17 +704,17 @@ top_score = skor[sorted_indices[0]] if len(sorted_indices) > 0 else 0
 is_low_confidence = bool(top_score < 0.05 or len(query_nonzeros) == 0)
 ```
 
-Mekanisme di atas memproses kueri menggunakan `vectorizer.transform` tanpa melatih ulang model, lalu mengaktifkan penanda `is_low_confidence` apabila skor tertinggi berada di bawah `0,05` atau tidak ada fitur yang cocok. Aturan *Zero Score Exposure* juga diterapkan pada lapisan API dengan mengecualikan `raw_score` dari skema respons publik `LecturerCardResponse`.
+Mekanisme di atas memproses kueri menggunakan transformasi vektor tanpa melatih ulang model, lalu mengaktifkan penanda keyakinan rendah (*low confidence*) apabila skor tertinggi berada di bawah 0,05 atau tidak ada fitur yang cocok. Aturan *Zero Score Exposure* juga diterapkan pada lapisan API dengan tidak menyertakan skor kemiripan mentah dalam skema respons publik.
 
 **Tabel 4.2 Daftar Endpoint REST API Backend SI-REKTA**
 
 | Metode & Endpoint | Fungsi | Sumber Data |
 |---|---|---|
-| `POST /api/recommend` | Validasi judul (6-30 kata), inferensi Top-3, kata kunci cocok, dan pengayaan metadata dosen. | Artefak Model + MySQL |
-| `GET /api/dosen` | Mengembalikan daftar 17 dosen, KK, jumlah TA dan publikasi, serta 8 kata kunci keahlian. | MySQL |
-| `GET /api/dosen/{id}/documents` | Mengembalikan seluruh daftar riwayat bimbingan TA dan publikasi untuk halaman profil dosen. | MySQL |
-| `GET /api/info` | Mengembalikan metadata model aktif, jumlah fitur, statistik dataset, dan hasil evaluasi. | Artefak Model + MySQL |
-| `GET /api/documents` (beserta `stream` dan `download`) | Daftar, pratinjau *inline* PDF, dan unduhan dokumen pedoman TA. | MySQL dan berkas PDF |
+| POST /api/recommend | Validasi judul (6-30 kata), inferensi Top-3, kata kunci cocok, dan pengayaan metadata dosen. | Artefak Model + MySQL |
+| GET /api/dosen | Mengembalikan daftar 17 dosen, KK, jumlah TA dan publikasi, serta 8 kata kunci keahlian. | MySQL |
+| GET /api/dosen/{id}/documents | Mengembalikan seluruh daftar riwayat bimbingan TA dan publikasi untuk halaman profil dosen. | MySQL |
+| GET /api/info | Mengembalikan metadata model aktif, jumlah fitur, statistik dataset, dan hasil evaluasi. | Artefak Model + MySQL |
+| GET /api/documents (beserta stream dan download) | Daftar, pratinjau *inline* PDF, dan unduhan dokumen pedoman TA. | MySQL dan berkas PDF |
 
 ## 4.4 Implementasi Antarmuka Pengguna
 
@@ -724,13 +724,13 @@ Antarmuka web dibangun menggunakan React, TypeScript, Vite, dan Tailwind CSS den
 
 | Rute URL | Komponen Halaman | Fitur Utama |
 |---|---|---|
-| `/` | `BerandaPage.tsx` | Hero pengantar, ringkasan statistik (17 dosen, 707 TA, 610 publikasi), pratinjau evaluasi Top-3, alur kerja, dan 3 contoh judul cepat. |
-| `/cari` | `CariDosenPage.tsx` | Input judul dengan validasi 6-30 kata, kartu Top-3 beserta `kata_kunci_cocok`, peringatan *low confidence*, tabel perbandingan, dan navigasi ke profil dosen sambil menjaga state hasil pencarian. |
-| `/dosen` | `DaftarDosenPage.tsx` | Direktori 17 dosen dengan pencarian nama dan kata kunci, filter 4 KK, pengurutan (Nama, TA, Publikasi), serta klik kartu langsung ke halaman profil dosen. |
-| `/dosen/:slug` | `ProfilDosenPage.tsx` | Halaman khusus profil dosen (contoh: `/dosen/prof-surya-afnarius`), sorotan kata kunci cocok, tab dan pencarian internal seluruh riwayat TA serta publikasi, dan tombol salin tautan. |
-| `/pedoman` | `DokumenPedomanPage.tsx` | Pratinjau PDF langsung di browser dan unduhan pedoman tugas akhir. |
-| `/history` | `HistoryPage.tsx` | Riwayat pencarian lokal (`localStorage`), fitur cari ulang judul, hapus satuan maupun semua riwayat, dan tautan ke profil dosen. |
-| `/informasi` | `InformasiPage.tsx` | Transparansi 6 bagian utama (Permasalahan, Tujuan, Solusi, Metode ML, Hasil Evaluasi dari `GET /api/info`, serta Manfaat dan Batasan). |
+| / | BerandaPage.tsx | Hero pengantar, ringkasan statistik (17 dosen, 707 TA, 610 publikasi), pratinjau evaluasi Top-3, alur kerja, dan 3 contoh judul cepat. |
+| /cari | CariDosenPage.tsx | Input judul dengan validasi 6-30 kata, kartu Top-3 beserta kata_kunci_cocok, peringatan *low confidence*, tabel perbandingan, dan navigasi ke profil dosen sambil menjaga state hasil pencarian. |
+| /dosen | DaftarDosenPage.tsx | Direktori 17 dosen dengan pencarian nama dan kata kunci, filter 4 KK, pengurutan (Nama, TA, Publikasi), serta klik kartu langsung ke halaman profil dosen. |
+| /dosen/:slug | ProfilDosenPage.tsx | Halaman khusus profil dosen (contoh: /dosen/prof-surya-afnarius), sorotan kata kunci cocok, tab dan pencarian internal seluruh riwayat TA serta publikasi, dan tombol salin tautan. |
+| /pedoman | DokumenPedomanPage.tsx | Pratinjau PDF langsung di browser dan unduhan pedoman tugas akhir. |
+| /history | HistoryPage.tsx | Riwayat pencarian lokal (localStorage), fitur cari ulang judul, hapus satuan maupun semua riwayat, dan tautan ke profil dosen. |
+| /informasi | InformasiPage.tsx | Transparansi 6 bagian utama (Permasalahan, Tujuan, Solusi, Metode ML, Hasil Evaluasi dari GET /api/info, serta Manfaat dan Batasan). |
 
 Tampilan halaman Beranda SI-REKTA diperlihatkan pada Gambar 4.4.
 
@@ -744,7 +744,7 @@ Halaman utama untuk memasukkan rencana judul dan melihat hasil rekomendasi Top-3
 > *[Tempat Gambar 4.5: Tangkapan layar Halaman Pencarian dan Hasil Rekomendasi Top-3 SI-REKTA]*  
 > *Gambar 4.5 Tampilan Halaman Pencarian dan Hasil Rekomendasi Top-3 SI-REKTA.*
 
-Pengguna memasukkan rencana judul tugas akhir pada formulir yang dilengkapi penghitung kata waktu nyata dan validasi batas 6 hingga 30 kata. Setelah kueri diproses, halaman menampilkan tiga kartu dosen teratas beserta daftar kata kunci yang cocok (`kata_kunci_cocok`) dan tabel perbandingan tanpa memunculkan skor mentah sesuai aturan *Zero Score Exposure*. Apabila kueri berada di luar domain Sistem Informasi atau memiliki tingkat kecocokan sangat rendah, sistem menampilkan pesan peringatan *low confidence*.
+Pengguna memasukkan rencana judul tugas akhir pada formulir yang dilengkapi penghitung kata waktu nyata dan validasi batas 6 hingga 30 kata. Setelah kueri diproses, halaman menampilkan tiga kartu dosen teratas beserta daftar kata kunci yang cocok dan tabel perbandingan tanpa memunculkan skor mentah sesuai aturan *Zero Score Exposure*. Apabila kueri berada di luar domain Sistem Informasi atau memiliki tingkat kecocokan sangat rendah, sistem menampilkan pesan peringatan *low confidence*.
 
 Untuk menelusuri daftar seluruh dosen tetap DSI secara mandiri, pengguna dapat membuka halaman Direktori Dosen sebagaimana terlihat pada Gambar 4.6.
 
@@ -772,26 +772,26 @@ Pencatatan kueri yang pernah dicoba pengguna ditampilkan pada halaman Riwayat Pe
 > *[Tempat Gambar 4.9: Tangkapan layar Halaman Riwayat Pencarian SI-REKTA]*  
 > *Gambar 4.9 Tampilan Halaman Riwayat Pencarian SI-REKTA.*
 
-Seluruh riwayat pencarian disimpan secara lokal pada `localStorage` browser tanpa memerlukan akun login. Melalui halaman ini, mahasiswa dapat menjalankan ulang pencarian terhadap judul sebelumnya, menghapus riwayat secara satuan maupun sekaligus, serta membuka kembali halaman profil dosen dari hasil rekomendasi terdahulu.
+Seluruh riwayat pencarian disimpan secara lokal pada penyimpanan browser (localStorage) tanpa memerlukan akun login. Melalui halaman ini, mahasiswa dapat menjalankan ulang pencarian terhadap judul sebelumnya, menghapus riwayat secara satuan maupun sekaligus, serta membuka kembali halaman profil dosen dari hasil rekomendasi terdahulu.
 
 Terakhir, penjelasan mengenai cara kerja model dan evaluasi sistem disajikan pada halaman Informasi Sistem seperti ditunjukkan pada Gambar 4.10.
 
 > *[Tempat Gambar 4.10: Tangkapan layar Halaman Informasi Sistem SI-REKTA]*  
 > *Gambar 4.10 Tampilan Halaman Informasi Sistem SI-REKTA.*
 
-Halaman Informasi Sistem dibagi menjadi enam bagian utama, yaitu Permasalahan, Tujuan, Solusi, Metode Machine Learning, Hasil Evaluasi, serta Manfaat dan Batasan. Nilai metrik evaluasi dan metadata model pada bagian Hasil Evaluasi disinkronkan langsung dari endpoint `GET /api/info` sehingga informasi yang dilihat pengguna selalu sesuai dengan artefak model yang aktif di server.
+Halaman Informasi Sistem dibagi menjadi enam bagian utama, yaitu Permasalahan, Tujuan, Solusi, Metode Machine Learning, Hasil Evaluasi, serta Manfaat dan Batasan. Nilai metrik evaluasi dan metadata model pada bagian Hasil Evaluasi disinkronkan langsung dari endpoint GET /api/info sehingga informasi yang dilihat pengguna selalu sesuai dengan artefak model yang aktif di server.
 
 ## 4.5 Pengujian Fungsional dan Pemeriksaan Build
 
-Pemeriksaan build dan integrasi dijalankan pada sisi frontend, backend, dan basis data. Pada frontend, kompilasi TypeScript dan *production build* (`npm run build` menggunakan `tsc -b` dan `vite build`) selesai dengan `0 errors` untuk 2.158 modul dalam waktu 0,64 hingga 1,10 detik, sedangkan pemeriksaan linter melalui `npx oxlint` juga menghasilkan `0 errors` (`0 warnings` pada `InformasiPage.tsx` dan `App.tsx`). Pada sisi backend, layanan FastAPI (`uvicorn app.main:app`) memuat 17 profil dosen dan 8.332 fitur TF-IDF saat startup, serta pemeriksaan query pada MySQL `sirekta_db` mengonfirmasi seluruh 10 tabel telah terisi sesuai jumlah data bersih (`17` dosen, `136` kata kunci, `623` TA, `707` bimbingan TA, `610` publikasi, dan `1` versi model).
+Pemeriksaan build dan integrasi dijalankan pada sisi frontend, backend, dan basis data. Pada frontend, kompilasi TypeScript dan *production build* selesai dengan 0 error untuk 2.158 modul dalam waktu 0,64 hingga 1,10 detik, sedangkan pemeriksaan linter melalui oxlint juga menghasilkan 0 error (0 peringatan pada halaman Informasi dan komponen utama aplikasi). Pada sisi backend, layanan FastAPI memuat 17 profil dosen dan 8.332 fitur TF-IDF saat startup, serta pemeriksaan query pada MySQL sirekta_db mengonfirmasi seluruh 10 tabel telah terisi sesuai jumlah data bersih (17 dosen, 136 kata kunci, 623 TA, 707 bimbingan TA, 610 publikasi, dan 1 versi model).
 
 ---
 
 # BAB V HASIL EVALUASI, ANALISIS PERFORMA, DAN PEMBAHASAN
 
-## 5.1 Skenario, Kode Evaluasi `ranx`, dan Metrik
+## 5.1 Skenario, Kode Evaluasi ranx, dan Metrik
 
-Evaluasi resmi dijalankan menggunakan 113 judul TA unik dari `df_test` yang tidak pernah dipakai saat pelatihan. Pengujian memakai pustaka `ranx` (Bassani, 2022) dengan *Query Relevance Judgments* (`Qrels`, bernilai 1 untuk setiap dosen pembimbing asli pada judul uji) dan `Run` (skor Cosine Similarity seluruh 17 dosen):
+Evaluasi resmi dijalankan menggunakan 113 judul TA unik dari data testing yang tidak pernah dipakai saat pelatihan. Pengujian memakai pustaka ranx (Bassani, 2022) dengan *Query Relevance Judgments* (Qrels, bernilai 1 untuk setiap dosen pembimbing asli pada judul uji) dan Run (skor Cosine Similarity seluruh 17 dosen):
 
 ```python
 from ranx import Qrels, Run, evaluate
@@ -811,41 +811,41 @@ hasil_evaluasi = evaluate(qrels, Run(run_dict), metrics=["hit_rate@3", "recall@3
 
 Hasil pengujian pada 113 judul TA independen disajikan pada Tabel 5.1 dan Gambar 5.2.
 
-**Tabel 5.1 Ringkasan Hasil Evaluasi Resmi Model pada 113 Judul TA Testing (`ranx`)**
+**Tabel 5.1 Ringkasan Hasil Evaluasi Resmi Model pada 113 Judul TA Testing (ranx)**
 
 | Metrik Evaluasi | Nilai Resmi | Persentase | Arti Praktis |
 |---|---:|---:|---|
-| **Hit Rate@3** | `0,7965` | **79,65%** | Sekitar 90 dari 113 judul uji berhasil menempatkan minimal 1 dosen pembimbing asli di Top-3. |
-| **Recall@3** | `0,7522` | **75,22%** | Rata-rata 75,22% dari seluruh dosen pembimbing relevan berhasil tertangkap di Top-3. |
-| **MRR@3** | `0,6136` | **61,36%** | Dosen relevan pertama yang ditemukan umumnya menempati peringkat #1 atau #2. |
+| **Hit Rate@3** | 0,7965 | **79,65%** | Sekitar 90 dari 113 judul uji berhasil menempatkan minimal 1 dosen pembimbing asli di Top-3. |
+| **Recall@3** | 0,7522 | **75,22%** | Rata-rata 75,22% dari seluruh dosen pembimbing relevan berhasil tertangkap di Top-3. |
+| **MRR@3** | 0,6136 | **61,36%** | Dosen relevan pertama yang ditemukan umumnya menempati peringkat #1 atau #2. |
 
 ![Hasil Evaluasi Model SI-REKTA pada 113 Judul TA Independen](report_assets/evaluasi_model_top3.png)  
-*Gambar 5.2 Grafik Perbandingan Metrik Evaluasi Model SI-REKTA (`Hit Rate@3`, `Recall@3`, `MRR@3`).*
+*Gambar 5.2 Grafik Perbandingan Metrik Evaluasi Model SI-REKTA (Hit Rate@3, Recall@3, MRR@3).*
 
-Nilai Hit Rate@3 sebesar `79,65%` menunjukkan hampir empat dari lima judul tugas akhir uji berhasil menemukan minimal satu pembimbing historisnya di tiga rekomendasi teratas. Jika dibandingkan dengan pemilihan acak 3 dari 17 dosen (sekitar `17,6%` untuk satu pembimbing), hasil tersebut jauh lebih terarah untuk tahap penjajakan awal calon pembimbing.
+Nilai Hit Rate@3 sebesar 79,65% menunjukkan hampir empat dari lima judul tugas akhir uji berhasil menemukan minimal satu pembimbing historisnya di tiga rekomendasi teratas. Jika dibandingkan dengan pemilihan acak 3 dari 17 dosen (sekitar 17,6% untuk satu pembimbing), hasil tersebut jauh lebih terarah untuk tahap penjajakan awal calon pembimbing.
 
-Selisih sebesar 4,43 poin persentase antara Hit Rate@3 (`79,65%`) dan Recall@3 (`75,22%`) terjadi karena 113 judul uji mencakup 131 relasi pembimbingan, mengingat sebagian judul memiliki dua pembimbing. Apabila hanya satu dari dua pembimbing asli yang masuk Top-3, kueri tersebut memperoleh skor `1,00` pada Hit Rate@3 tetapi `0,50` pada Recall@3. Jarak yang cukup dekat antara kedua metrik menandakan model mampu menangkap sebagian besar pembimbing relevan pada judul yang memiliki lebih dari satu pembimbing.
+Selisih sebesar 4,43 poin persentase antara Hit Rate@3 (79,65%) dan Recall@3 (75,22%) terjadi karena 113 judul uji mencakup 131 relasi pembimbingan, mengingat sebagian judul memiliki dua pembimbing. Apabila hanya satu dari dua pembimbing asli yang masuk Top-3, kueri tersebut memperoleh skor 1,00 pada Hit Rate@3 tetapi 0,50 pada Recall@3. Jarak yang cukup dekat antara kedua metrik menandakan model mampu menangkap sebagian besar pembimbing relevan pada judul yang memiliki lebih dari satu pembimbing.
 
-Kualitas urutan peringkat juga dapat dilihat melalui rasio *Conditional MRR*, yaitu MRR@3 (`0,6136`) dibagi Hit Rate@3 (`0,7965`), yang menghasilkan nilai `0,77`. Karena peringkat #1 bernilai `1,00` dan peringkat #2 bernilai `0,50`, rata-rata `0,77` pada kueri yang tepat menunjukkan bahwa dosen relevan umumnya langsung muncul di posisi #1 atau #2.
+Kualitas urutan peringkat juga dapat dilihat melalui rasio *Conditional MRR*, yaitu MRR@3 (0,6136) dibagi Hit Rate@3 (0,7965), yang menghasilkan nilai 0,77. Karena peringkat #1 bernilai 1,00 dan peringkat #2 bernilai 0,50, rata-rata 0,77 pada kueri yang tepat menunjukkan bahwa dosen relevan umumnya langsung muncul di posisi #1 atau #2.
 
 ## 5.3 Studi Kasus Pengujian Kueri Nyata
 
-Untuk menguji perilaku model secara kualitatif, dijalankan empat kueri nyata langsung pada `recommender_engine` (3 kueri lintas bidang Sistem Informasi + 1 kueri di luar domain Sistem Informasi). Hasilnya dirangkum pada Tabel 5.2.
+Untuk menguji perilaku model secara kualitatif, dijalankan empat kueri nyata langsung pada mesin rekomendasi (3 kueri lintas bidang Sistem Informasi dan 1 kueri di luar domain Sistem Informasi). Hasilnya dirangkum pada Tabel 5.2.
 
 **Tabel 5.2 Hasil Uji Kualitatif pada Empat Kueri Nyata**
 
 | No | Judul Masukan | *Low Confidence* | Rekomendasi Top-3 dan Kata Kunci Cocok |
 |---|---|---|---|
-| 1 | *Pembangunan Aplikasi Mobile GIS Wisata Sejarah Provinsi Sumatera Barat Berbasis Android* | `False` | **#1** Prof. Surya Afnarius, Ph.D. (`gis`, `mobile`, `wisata`, `mobile gis`, `gis wisata`)<br>**#2** Husnil Kamil, M.T. (`mobile`, `android`, `wisata`)<br>**#3** Fajril Akbar, M.Sc. (`gis`, `mobile`, `wisata`, `gis wisata`, `mobile gis`) |
-| 2 | *Analisis Sentimen Opini Publik Mengenai Kebijakan Kampus Menggunakan Algoritma Machine Learning* | `False` | **#1** Febby Apri Wenando, M.Eng., Ph.D. (`learning`, `machine learning`, `machine`, `algoritma`, `sentimen`)<br>**#2** Ullya Mega Wahyuni, M.Kom. (`learning`, `machine learning`, `machine`)<br>**#3** Hasdi Putra, M.T. (`learning`, `machine learning`, `machine`, `algoritma`, `kebijakan`) |
-| 3 | *Perancangan Enterprise Architecture Sistem Informasi Pelayanan Rumah Sakit Menggunakan TOGAF ADM* | `False` | **#1** Adi Arga Arifnur, M.Kom. (`rumah sakit`, `sakit`, `rumah`, `enterprise architecture`, `togaf`)<br>**#2** Ricky Akbar, M.Kom. (`enterprise`, `pelayanan`, `rumah sakit`, `sakit`, `rumah`)<br>**#3** Dwi Welly Sukma Nirad, M.T. (`rumah`, `rumah sakit`, `sakit`) |
-| 4 | *Pengaruh Pemberian Pupuk Organik Cair Terhadap Pertumbuhan Tanaman Cabai Merah di Lahan Kering* | **`True`** | Peringatan keyakinan rendah aktif (skor teratas internal `0,0452 < 0,05`). Kata cocok hanya berasal dari istilah umum kegiatan pengabdian masyarakat (`organik`, `tanaman`, `pupuk organik`). |
+| 1 | *Pembangunan Aplikasi Mobile GIS Wisata Sejarah Provinsi Sumatera Barat Berbasis Android* | False | **#1** Prof. Surya Afnarius, Ph.D. (gis, mobile, wisata, mobile gis, gis wisata)<br>**#2** Husnil Kamil, M.T. (mobile, android, wisata)<br>**#3** Fajril Akbar, M.Sc. (gis, mobile, wisata, gis wisata, mobile gis) |
+| 2 | *Analisis Sentimen Opini Publik Mengenai Kebijakan Kampus Menggunakan Algoritma Machine Learning* | False | **#1** Febby Apri Wenando, M.Eng., Ph.D. (learning, machine learning, machine, algoritma, sentimen)<br>**#2** Ullya Mega Wahyuni, M.Kom. (learning, machine learning, machine)<br>**#3** Hasdi Putra, M.T. (learning, machine learning, machine, algoritma, kebijakan) |
+| 3 | *Perancangan Enterprise Architecture Sistem Informasi Pelayanan Rumah Sakit Menggunakan TOGAF ADM* | False | **#1** Adi Arga Arifnur, M.Kom. (rumah sakit, sakit, rumah, enterprise architecture, togaf)<br>**#2** Ricky Akbar, M.Kom. (enterprise, pelayanan, rumah sakit, sakit, rumah)<br>**#3** Dwi Welly Sukma Nirad, M.T. (rumah, rumah sakit, sakit) |
+| 4 | *Pengaruh Pemberian Pupuk Organik Cair Terhadap Pertumbuhan Tanaman Cabai Merah di Lahan Kering* | **True** | Peringatan keyakinan rendah aktif (skor teratas internal 0,0452 < 0,05). Kata cocok hanya berasal dari istilah umum kegiatan pengabdian masyarakat (organik, tanaman, pupuk organik). |
 
-Hasil keempat pengujian pada Tabel 5.2 memperlihatkan tiga perilaku utama model. Pertama, fitur bigram seperti `mobile gis`, `gis wisata`, `machine learning`, dan `enterprise architecture` menempatkan dosen yang sesuai bidangnya langsung pada peringkat #1. Kedua, pada Kasus 2, Febby Apri Wenando, M.Eng., Ph.D. (0 TA training dan 48 publikasi) menempati peringkat #1, yang menunjukkan bahwa penggabungan data publikasi dan normalisasi L2 membantu mengatasi kondisi *cold-start* bagi dosen berstatus *publikasi-only*. Ketiga, pada Kasus 4, ambang `top_score < 0,05` mengaktifkan peringatan *low confidence* untuk judul di luar domain Sistem Informasi sehingga pengguna tidak keliru mengikuti kecocokan kata kebetulan.
+Hasil keempat pengujian pada Tabel 5.2 memperlihatkan tiga perilaku utama model. Pertama, fitur bigram seperti "mobile gis", "gis wisata", "machine learning", dan "enterprise architecture" menempatkan dosen yang sesuai bidangnya langsung pada peringkat #1. Kedua, pada Kasus 2, Febby Apri Wenando, M.Eng., Ph.D. (0 TA training dan 48 publikasi) menempati peringkat #1, yang menunjukkan bahwa penggabungan data publikasi dan normalisasi L2 membantu mengatasi kondisi *cold-start* bagi dosen berstatus *publikasi-only*. Ketiga, pada Kasus 4, ambang batas skor tertinggi di bawah 0,05 mengaktifkan peringatan *low confidence* untuk judul di luar domain Sistem Informasi sehingga pengguna tidak keliru mengikuti kecocokan kata kebetulan.
 
 ## 5.4 Analisis Kasus Gagal dan Keterbatasan Model
 
-Sekitar 20,35% atau sekitar 23 dari 113 judul uji belum menempatkan pembimbing aslinya pada Top-3. Penyebab utamanya berasal dari sifat pencocokan leksikal pada TF-IDF yang tidak mengenali sinonim berbeda ejaan maupun istilah baru di luar 8.332 fitur training (*Out-of-Vocabulary*). Selain itu, judul yang terlalu umum atau lintas bidang, seperti aplikasi manajemen berbasis web, beririsan dengan banyak dosen sehingga pembimbing asli mudah bergeser ke peringkat #4 atau #5. Pola serupa terlihat pada Kasus 3 Tabel 5.2, di mana istilah objek penelitian (`rumah sakit`) mengangkat dosen dari bidang Business Intelligence dan Sistem Pendukung Keputusan ke peringkat #3 meskipun metode yang dipakai adalah `togaf`.
+Sekitar 20,35% atau sekitar 23 dari 113 judul uji belum menempatkan pembimbing aslinya pada Top-3. Penyebab utamanya berasal dari sifat pencocokan leksikal pada TF-IDF yang tidak mengenali sinonim berbeda ejaan maupun istilah baru di luar 8.332 fitur training (*Out-of-Vocabulary*). Selain itu, judul yang terlalu umum atau lintas bidang, seperti aplikasi manajemen berbasis web, beririsan dengan banyak dosen sehingga pembimbing asli mudah bergeser ke peringkat #4 atau #5. Pola serupa terlihat pada Kasus 3 Tabel 5.2, di mana istilah objek penelitian ("rumah sakit") mengangkat dosen dari bidang Business Intelligence dan Sistem Pendukung Keputusan ke peringkat #3 meskipun metode yang dipakai adalah TOGAF.
 
 Di luar faktor teks, penunjukan dosen pembimbing di lingkungan akademik juga dipengaruhi pertimbangan kuota dan pemerataan beban kerja, sehingga pembimbing pada riwayat lama bisa berbeda dari topik riset utamanya. Ketimpangan jumlah dokumen juga masih menyisakan perbedaan cakupan kosakata, sebab dosen dengan 8-10 dokumen memiliki minimal 124 fitur aktif sedangkan dosen berdokumen banyak mencapai 2.171 fitur aktif. Karena sistem hanya mengolah kemiripan teks judul, SI-REKTA tidak memantau kuota bimbingan, kesediaan dosen, maupun keputusan resmi komisi tugas akhir.
 
@@ -855,11 +855,11 @@ Di luar faktor teks, penunjukan dosen pembimbing di lingkungan akademik juga dip
 
 | No | Kendala Teknis | Penyebab | Solusi yang Diterapkan |
 |---|---|---|---|
-| 1 | Ekor sitasi jurnal dan artefak `"JMKSP"` mencemari judul publikasi | Salinan daftar publikasi dari berbagai indeks mengandung nama jurnal, volume, dan halaman. | Pembersihan regex ekor sitasi pada tahap Data Cleaning dan skrip pembangkit database, serta pembuangan artefak 1 kata tanpa tahun sambil menjaga judul sah `"GIS"`. |
-| 2 | Ketidakcocokan nama dosen lintas `Judul_TA.csv` dan `Publikasi_Dosen.csv` | Penulisan gelar dan spasi berbeda antar sumber data. | Kamus alias eksplisit ke 17 nama baku dosen pada tahap Data Standardization, menghasilkan 707 relasi TA bersih. |
-| 3 | Risiko kebocoran data (*data leakage*) saat split | 1 judul TA bisa memiliki 2 pembimbing dan 31 judul TA identik dengan publikasi dosen. | *Group-aware split* berbasis `id_dokumen` dan pengecualian 31 judul identik dari testing (terverifikasi 0 irisan judul). |
-| 4 | Ketimpangan dokumen `23,5 : 1` dan 3 dosen *publikasi-only* | Sebagian dosen memiliki 150-188 dokumen, sedangkan 3 dosen belum punya riwayat TA. | *Mean pooling* per dosen diikuti normalisasi L2 pada `X_profil_dosen` dan pemanfaatan korpus publikasi di training. |
-| 5 | Risiko salah tafsir skor mentah oleh mahasiswa | Skor Cosine Similarity `0,15-0,40` pada teks pendek tampak "kecil" jika ditampilkan sebagai persentase. | Penerapan aturan SRS *Zero Score Exposure*: hanya menampilkan peringkat #1-#3 dan `kata_kunci_cocok`. |
+| 1 | Ekor sitasi jurnal dan artefak "JMKSP" mencemari judul publikasi | Salinan daftar publikasi dari berbagai indeks mengandung nama jurnal, volume, dan halaman. | Pembersihan regex ekor sitasi pada tahap Data Cleaning dan skrip pembangkit database, serta pembuangan artefak 1 kata tanpa tahun sambil menjaga judul sah "GIS". |
+| 2 | Ketidakcocokan nama dosen lintas Judul_TA.csv dan Publikasi_Dosen.csv | Penulisan gelar dan spasi berbeda antar sumber data. | Kamus alias eksplisit ke 17 nama baku dosen pada tahap Data Standardization, menghasilkan 707 relasi TA bersih. |
+| 3 | Risiko kebocoran data (*data leakage*) saat split | 1 judul TA bisa memiliki 2 pembimbing dan 31 judul TA identik dengan publikasi dosen. | *Group-aware split* berbasis id_dokumen dan pengecualian 31 judul identik dari testing (terverifikasi 0 irisan judul). |
+| 4 | Ketimpangan dokumen 23,5 : 1 dan 3 dosen *publikasi-only* | Sebagian dosen memiliki 150-188 dokumen, sedangkan 3 dosen belum punya riwayat TA. | *Mean pooling* per dosen diikuti normalisasi L2 pada X_profil_dosen dan pemanfaatan korpus publikasi di training. |
+| 5 | Risiko salah tafsir skor mentah oleh mahasiswa | Skor Cosine Similarity 0,15-0,40 pada teks pendek tampak "kecil" jika ditampilkan sebagai persentase. | Penerapan aturan SRS *Zero Score Exposure*: hanya menampilkan peringkat #1-#3 dan kata_kunci_cocok. |
 
 ## 5.6 Manfaat Solusi terhadap Permasalahan
 
@@ -871,10 +871,10 @@ Keberadaan SI-REKTA membantu menjawab tiga kendala awal mahasiswa tingkat akhir 
 
 ## 6.1 Kesimpulan
 
-1. Integrasi dua sumber data akademik (`Judul_TA.csv` dan `Publikasi_Dosen.csv`) melalui Data Cleaning, Data Standardization, Text Preprocessing dengan Hybrid Domain-Specific Academic Stopwords tanpa stemming, dan Data Integration menghasilkan 1.317 baris relasi bersih (707 relasi bimbingan TA dari 623 judul bersih dan 610 publikasi ilmiah) untuk 17 dosen tetap DSI.
-2. Model TF-IDF N-Gram `(1, 2)` (`sublinear_tf=True`, `smooth_idf=True`, `norm="l2"`) yang dilatih pada 1.186 dokumen training membentuk 8.332 fitur (2.776 unigram dan 5.556 bigram) dan matriks profil `17 x 8.332` melalui *mean pooling* dan normalisasi L2.
-3. Evaluasi independen menggunakan pustaka `ranx` pada 113 judul TA uji bebas kebocoran data menghasilkan Hit Rate@3 sebesar 79,65%, Recall@3 sebesar 75,22%, dan MRR@3 sebesar 0,6136 (61,36%).
-4. Model telah diintegrasikan ke dalam aplikasi web SI-REKTA (React, TypeScript, Tailwind CSS, FastAPI, SQLAlchemy, dan MySQL `sirekta_db`) dengan 7 halaman aktif, halaman profil detail dosen berbasis slug URL, mekanisme *low confidence*, serta penerapan *Zero Score Exposure*.
+1. Integrasi dua sumber data akademik (Judul_TA.csv dan Publikasi_Dosen.csv) melalui Data Cleaning, Data Standardization, Text Preprocessing dengan Hybrid Domain-Specific Academic Stopwords tanpa stemming, dan Data Integration menghasilkan 1.317 baris relasi bersih (707 relasi bimbingan TA dari 623 judul bersih dan 610 publikasi ilmiah) untuk 17 dosen tetap DSI.
+2. Model TF-IDF N-Gram (1, 2) dengan pembobotan TF sublinear, penghalusan IDF, dan normalisasi L2 yang dilatih pada 1.186 dokumen training membentuk 8.332 fitur (2.776 unigram dan 5.556 bigram) serta matriks profil 17 x 8.332 melalui *mean pooling* dan normalisasi L2.
+3. Evaluasi independen menggunakan pustaka ranx pada 113 judul TA uji bebas kebocoran data menghasilkan Hit Rate@3 sebesar 79,65%, Recall@3 sebesar 75,22%, dan MRR@3 sebesar 0,6136 (61,36%).
+4. Model telah diintegrasikan ke dalam aplikasi web SI-REKTA (React, TypeScript, Tailwind CSS, FastAPI, SQLAlchemy, dan MySQL sirekta_db) dengan 7 halaman aktif, halaman profil detail dosen berbasis slug URL, mekanisme *low confidence*, serta penerapan *Zero Score Exposure*.
 
 ## 6.2 Saran Pengembangan Selanjutnya
 
