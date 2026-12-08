@@ -140,7 +140,7 @@ Model menggunakan TfidfVectorizer dengan penyeragaman huruf kecil, rentang N-gra
 
 - Gambar 2.1 Distribusi Jumlah Publikasi Ilmiah per Dosen pada Data Awal
 - Gambar 2.2 Distribusi Dokumen Training Riwayat TA dan Publikasi Ilmiah per 17 Dosen DSI
-- Gambar 3.1 Alur Kerja Pengembangan Model SI-REKTA Mengacu pada CRISP-ML
+- Gambar 3.1 Alur Dua Belas Tahapan Pengembangan Proyek SI-REKTA
 - Gambar 4.1 Diagram Arsitektur Empat Komponen SI-REKTA
 - Gambar 4.2 Diagram Entity-Relationship Database sirekta_db
 - Gambar 4.3 Sequence Diagram Alur Permintaan Rekomendasi SI-REKTA
@@ -551,17 +551,30 @@ Untuk memperjelas perbandingan proporsi antara dokumen riwayat TA dan publikasi 
 
 ## 3.1 Kerangka Kerja Pengembangan
 
-Pengembangan model mengikuti alur kerja yang mengacu pada CRISP-ML(Q) (Studer et al., 2021). Tahapannya dimulai dari perumusan masalah, analisis kebutuhan, analisis eksplorasi data, pra-pemrosesan data, dan pembagian data bebas kebocoran data, kemudian dilanjutkan dengan seleksi algoritma, pembangunan model TF-IDF dan profil dosen, evaluasi dengan ranx, penyimpanan artefak, serta integrasi ke aplikasi web sebagaimana digambarkan pada Gambar 3.1.
+Pengembangan SI-REKTA dilaksanakan mengikuti 12 tahapan proyek Machine Learning yang selaras dengan siklus pengembangan CRISP-ML(Q) (Studer et al., 2021), mulai dari tahap *Problem Identification* hingga *User Interface Implementation*. Rangkaian kedua belas tahapan tersebut dikelompokkan ke dalam empat fase utama sebagaimana diperlihatkan pada Gambar 3.1.
 
 ```mermaid
 flowchart TD
-    A["1. Pemahaman Masalah dan Data\nIdentifikasi Masalah, Kebutuhan SRS,\ndan EDA 625 TA serta 614 Publikasi"] --> B["2. Persiapan Data\nData Cleaning, Standardization 17 Dosen,\nText Preprocessing, Integration 1.317 Baris,\ndan Group-Aware Split"]
-    B --> C["3. Pemodelan\nSeleksi Algoritma, TF-IDF N-Gram 1-2,\nMean Pooling dan Normalisasi L2 (17 x 8.332)"]
-    C --> D["4. Evaluasi Model\nPengujian Independen ranx pada 113 Judul Uji:\nHit Rate@3, Recall@3, dan MRR@3"]
-    D --> E["5. Implementasi dan Integrasi\nPenyimpanan 5 Artefak Model, MySQL 3NF,\nBackend FastAPI, dan Frontend React"]
+    subgraph F1["Fase 1: Identifikasi dan Analisis"]
+        T1["1. Problem Identification"] --> T2["2. System Requirements Analysis"] --> T3["3. Data Analysis"]
+    end
+    subgraph F2["Fase 2: Persiapan Data"]
+        T4["4. Data Preprocessing"] --> T5["5. Data Processing Procedures"]
+    end
+    subgraph F3["Fase 3: Pemodelan dan Evaluasi"]
+        T6["6. Machine Learning Algorithm Selection"] --> T7["7. Model Development"] --> T8["8. Model Evaluation"] --> T9["9. Model Storage"]
+    end
+    subgraph F4["Fase 4: Perancangan dan Implementasi Sistem"]
+        T10["10. Information System Design"] --> T11["11. Model Integration into the System"] --> T12["12. User Interface Implementation"]
+    end
+    T3 --> T4
+    T5 --> T6
+    T9 --> T10
 ```
 
-*Gambar 3.1 Alur Kerja Pengembangan Model SI-REKTA Mengacu pada CRISP-ML.*
+*Gambar 3.1 Alur Dua Belas Tahapan Pengembangan Proyek SI-REKTA.*
+
+Setiap tahapan pada Gambar 3.1 dipetakan secara langsung ke dalam bab-bab laporan ini. Tahap 1 dan 2 (*Problem Identification* dan *System Requirements Analysis*) dibahas pada Bab I untuk merumuskan permasalahan, tujuan, kebutuhan fungsional dan non-fungsional, serta batasan sistem. Tahap 3 hingga 5 (*Data Analysis*, *Data Preprocessing*, dan *Data Processing Procedures*) dibahas pada Bab II melalui eksplorasi dua sumber dataset, empat langkah pra-pemrosesan, serta prosedur pembagian data *group-aware* bebas kebocoran. Tahap 6, 7, dan 9 (*Machine Learning Algorithm Selection*, *Model Development*, dan *Model Storage*) dibahas pada Bab III, sedangkan Tahap 10 hingga 12 (*Information System Design*, *Model Integration into the System*, dan *User Interface Implementation*) didokumentasikan pada Bab IV. Adapun Tahap 8 (*Model Evaluation*) dibahas secara rinci pada Bab V melalui pengujian independen, studi kasus kueri nyata, dan analisis keterbatasan model.
 
 Agar seluruh eksperimen dan sistem dapat direplikasi dengan hasil yang identik, seluruh proses dijalankan menggunakan bahasa Python dengan pustaka utama pandas, NumPy, SciPy, scikit-learn, joblib, dan ranx untuk pemodelan, serta FastAPI, SQLAlchemy, MySQL, React, TypeScript, dan Vite untuk aplikasi web. Urutan reproduksi sistem secara penuh dimulai dari menjalankan notebook pelatihan dengan nilai pengacakan tetap 42 untuk menghasilkan artefak model, dilanjutkan dengan menjalankan skrip pembangkit basis data untuk mengisi 10 tabel pada MySQL, lalu menjalankan layanan backend FastAPI dan antarmuka frontend React.
 
