@@ -242,13 +242,14 @@ min       6.000000
 75%      19.000000
 max      30.000000</pre></td></tr></table>
 
-> *[Tempat Gambar 2.1: Tangkapan layar hasil analisis eksplorasi data meliputi ringkasan kelengkapan kolom, variasi nama pembimbing, dan statistik panjang kata judul TA]*
-
 Hasil eksplorasi nama pembimbing memperlihatkan 24 variasi ejaan pada kolom pembimbing pertama dan 18 variasi pada kolom pembimbing kedua, termasuk perbedaan penulisan gelar ("Ph.D" dan "PhD", "MT" dan "M.T.", "M.Kom" dan "M.Kom."), salah ketik spasi ("Jefril Ramadoni,M.Kom"), serta 7 variasi nama pembimbing dari luar 17 dosen tetap DSI. Temuan inilah yang mendasari penyusunan kamus alias pada tahap Data Standardization di Subbab 2.3.2 agar seluruh riwayat bimbingan terpetakan ke 17 nama baku dosen.
 
 Sementara itu, distribusi panjang judul pada 625 tugas akhir menunjukkan panjang minimum 6 kata, kuartil bawah 14 kata, median 16 kata, rata-rata 16,60 kata (simpangan baku 3,98 kata), kuartil atas 19 kata, dan panjang maksimum 30 kata. Rentang empiris 6 hingga 30 kata tersebut dijadikan dasar aturan validasi masukan judul 6-30 kata pada formulir antarmuka web dan fungsi validasi judul di sisi backend, agar kueri mahasiswa cukup informatif namun tetap sebanding dengan pola panjang judul tugas akhir di DSI.
 
-Dari sisi struktur relasi, satu judul TA pada data mentah dapat memiliki 1 atau 2 dosen pembimbing sehingga membentuk relasi *many-to-many* yang pada tahap standardisasi akan berkembang menjadi lebih dari satu baris relasi dosen dan dokumen. Sementara itu, pada data publikasi tercatat 17 nama dosen tetap DSI dengan sebaran jumlah publikasi yang tidak merata, sehingga perlu penanganan normalisasi panjang vektor pada tahap pemodelan.
+Dari sisi struktur relasi, satu judul TA pada data mentah dapat memiliki 1 atau 2 dosen pembimbing sehingga membentuk relasi *many-to-many* yang pada tahap standardisasi akan berkembang menjadi lebih dari satu baris relasi dosen dan dokumen. Sementara itu, pada data publikasi tercatat 17 nama dosen tetap DSI dengan sebaran jumlah publikasi yang tidak merata sebagaimana ditunjukkan pada Gambar 2.1, sehingga perlu penanganan normalisasi panjang vektor pada tahap pemodelan.
+
+![Distribusi Jumlah Publikasi Ilmiah per Dosen pada Tahap EDA](report_assets/eda_publikasi_per_dosen.png)  
+*Gambar 2.1 Distribusi Jumlah Publikasi Ilmiah per Dosen pada Data Awal (Tahap EDA).*
 
 ## 2.3 Tahapan Pra-pemrosesan Data
 
@@ -283,8 +284,6 @@ Baris artefak nama jurnal ('JMKSP') dikeluarkan    : 1
 Duplikat publikasi tersembunyi yang dihapus        : 1
 Baris publikasi bersih tersisa                     : 612
 Verifikasi judul topik 1 kata 'GIS' tetap terjaga  : True</pre></td></tr></table>
-
-> *[Tempat Gambar 2.2: Tangkapan layar hasil eksekusi tahap pembersihan data]*
 
 Melalui tahap ini, tanda strip "-" tidak lagi terbaca sebagai nama pembimbing, ekor sitasi jurnal dihapus agar nama jurnal tidak masuk ke kamus TF-IDF, artefak "JMKSP" dibuang, sedangkan judul topik sah "GIS" tetap terjaga.
 
@@ -401,8 +400,6 @@ Jumlah seluruh dokumen training               : 1186
 Irisan judul identik train-test               : 0
 Proporsi testing dari kandidat TA             : 20.11%</pre></td></tr></table>
 
-> *[Tempat Gambar 2.3: Tangkapan layar hasil pembagian data training dan testing]*
-
 **Tabel 2.3 Rekonsiliasi Pembagian Data Training dan Testing**
 
 | Subset | Judul TA Unik | Baris Relasi TA | Publikasi | Total Baris Matriks TF-IDF |
@@ -413,7 +410,7 @@ Proporsi testing dari kandidat TA             : 20.11%</pre></td></tr></table>
 
 Aturan *group-aware* menjaga agar judul TA dengan dua pembimbing tidak terpecah antara training dan testing, sekaligus mencegah 31 judul TA yang sama dengan publikasi masuk ke data uji. Seluruh pemeriksaan validasi otomatis lolos dengan 0 irisan judul identik.
 
-Setelah seluruh data dibersihkan, nama dosen disamakan ke 17 nama baku, dan dipisahkan menjadi 1.186 dokumen training, sebaran jumlah dokumen latih antar dosen memperlihatkan ketimpangan yang nyata. Jumlah dokumen training berkisar dari 8 dokumen (Nisa Dwi Angresti, M.Kom.) hingga 188 dokumen (Ricky Akbar, M.Kom.) dengan rasio 23,5 : 1, serta terdapat 3 dosen berstatus *publikasi-only* karena belum memiliki riwayat bimbingan TA pada dataset. Rincian distribusi dokumen training seluruh 17 dosen disajikan pada Tabel 2.4 dan Gambar 2.4.
+Setelah seluruh data dibersihkan, nama dosen disamakan ke 17 nama baku, dan dipisahkan menjadi 1.186 dokumen training, sebaran jumlah dokumen latih antar dosen memperlihatkan ketimpangan yang nyata. Jumlah dokumen training berkisar dari 8 dokumen (Nisa Dwi Angresti, M.Kom.) hingga 188 dokumen (Ricky Akbar, M.Kom.) dengan rasio 23,5 : 1, serta terdapat 3 dosen berstatus *publikasi-only* karena belum memiliki riwayat bimbingan TA pada dataset. Rincian distribusi dokumen training seluruh 17 dosen disajikan pada Tabel 2.4 dan Gambar 2.2.
 
 **Tabel 2.4 Distribusi Dokumen Training per 17 Dosen DSI**
 
@@ -439,7 +436,7 @@ Setelah seluruh data dibersihkan, nama dosen disamakan ke 17 nama baku, dan dipi
 | | **Total** | **4 KK** | **576** | **610** | **1.186** | **17 Dosen** |
 
 ![Distribusi Dokumen Training per 17 Dosen DSI](report_assets/distribusi_dokumen_dosen.png)  
-*Gambar 2.4 Distribusi Dokumen Training (Riwayat TA dan Publikasi Ilmiah) per 17 Dosen DSI.*
+*Gambar 2.2 Distribusi Dokumen Training (Riwayat TA dan Publikasi Ilmiah) per 17 Dosen DSI.*
 
 ---
 
@@ -496,8 +493,6 @@ Ukuran matriks dokumen testing  : (131, 8332)
 Ukuran matriks profil dosen     : (17, 8332)
 Jumlah fitur/kosakata TF-IDF    : 8332
 Seluruh fitur TF-IDF dipelajari dari data training.</pre></td></tr></table>
-
-> *[Tempat Gambar 3.1: Tangkapan layar dimensi matriks TF-IDF dan profil 17 dosen]*
 
 Hasil pelatihan membentuk 8.332 fitur yang terdiri atas 2.776 unigram dan 5.556 bigram. Pembentukan profil melalui *mean pooling* yang diikuti normalisasi L2 menyetarakan panjang vektor seluruh 17 dosen menjadi bernilai 1, sehingga dosen dengan 8-10 dokumen tetap memiliki peluang peringkat yang setara dengan dosen yang memiliki 150-188 dokumen.
 
@@ -813,12 +808,9 @@ Hasil evaluasi menggunakan ranx:
 1    Recall@3  0.7522
 2       MRR@3  0.6136</pre></td></tr></table>
 
-> *[Tempat Gambar 5.1: Tangkapan layar hasil eksekusi evaluasi pustaka ranx pada 113 judul uji]*  
-> *Gambar 5.1 Hasil Eksekusi Evaluasi Model Menggunakan Pustaka ranx pada 113 Judul Uji.*
-
 ## 5.2 Hasil Evaluasi Kuantitatif dan Pembahasan
 
-Hasil pengujian pada 113 judul TA independen disajikan pada Tabel 5.1 dan Gambar 5.2.
+Hasil pengujian pada 113 judul TA independen disajikan pada Tabel 5.1 dan Gambar 5.1.
 
 **Tabel 5.1 Ringkasan Hasil Evaluasi Resmi Model pada 113 Judul TA Testing (ranx)**
 
@@ -829,7 +821,7 @@ Hasil pengujian pada 113 judul TA independen disajikan pada Tabel 5.1 dan Gambar
 | **MRR@3** | 0,6136 | **61,36%** | Dosen relevan pertama yang ditemukan umumnya menempati peringkat #1 atau #2. |
 
 ![Hasil Evaluasi Model SI-REKTA pada 113 Judul TA Independen](report_assets/evaluasi_model_top3.png)  
-*Gambar 5.2 Grafik Perbandingan Metrik Evaluasi Model SI-REKTA (Hit Rate@3, Recall@3, MRR@3).*
+*Gambar 5.1 Grafik Perbandingan Metrik Evaluasi Model SI-REKTA (Hit Rate@3, Recall@3, MRR@3).*
 
 Nilai Hit Rate@3 sebesar 79,65% menunjukkan hampir empat dari lima judul tugas akhir uji berhasil menemukan minimal satu pembimbing historisnya di tiga rekomendasi teratas. Jika dibandingkan dengan pemilihan acak 3 dari 17 dosen (sekitar 17,6% untuk satu pembimbing), hasil tersebut jauh lebih terarah untuk tahap penjajakan awal calon pembimbing.
 
