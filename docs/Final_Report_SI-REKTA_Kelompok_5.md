@@ -938,6 +938,8 @@ Selisih sebesar 4,43 poin persentase antara Hit Rate@3 (79,65%) dan Recall@3 (75
 
 Kualitas urutan peringkat juga dapat dilihat melalui rasio *Conditional MRR*, yaitu MRR@3 (0,6136) dibagi Hit Rate@3 (0,7965), yang menghasilkan nilai 0,77. Karena peringkat #1 bernilai 1,00 dan peringkat #2 bernilai 0,50, rata-rata 0,77 pada kueri yang tepat menunjukkan bahwa dosen relevan umumnya langsung muncul di posisi #1 atau #2.
 
+Untuk memposisikan performa model terhadap penelitian terdahulu, hasil tersebut dibandingkan secara indikatif dengan sintesis *Systematic Literature Review* (SLR) proyek SI-REKTA mengenai metrik ranking pada sistem rekomendasi akademik (Zangerle & Bauer, 2022; Castells & Moffat, 2022). Berdasarkan rentang interpretatif SLR, kategori "Baik" berada pada rentang 0,60 hingga 0,80 untuk Hit Rate@3 dan Recall@3, serta 0,50 hingga 0,70 untuk MRR@3. Dengan demikian, ketiga capaian SI-REKTA berada pada kategori "Baik", bahkan Hit Rate@3 sebesar 0,7965 berada tepat di batas atas rentang tersebut. Nilai MRR@3 sebesar 0,6136 juga kompetitif terhadap baseline TF-IDF pada studi pencarian pakar dan penugasan reviewer akademik, seperti baseline TF-IDF sebesar 0,347 pada Cifariello et al. (2019) maupun baseline TF-IDF Cosine sebesar 0,6958 pada Bagheri et al. (2025). Perbandingan ini tetap dibaca secara hati-hati sebagai acuan indikatif karena setiap penelitian memiliki jumlah kandidat, ukuran dataset, dan batas cutoff K yang berbeda.
+
 Jika dikaitkan dengan permasalahan dan tujuan pada Bab I, capaian evaluasi ini menjawab langsung kendala pencarian manual mahasiswa terhadap 17 dosen DSI. Dengan sekitar 90 dari 113 judul uji langsung memperoleh pembimbing yang sesuai pada tiga rekomendasi teratas dan sebagian besar berada pada peringkat #1 atau #2, mahasiswa tidak lagi perlu membaca ratusan judul bimbingan dan publikasi satu per satu untuk menyaring kandidat awal pembimbing tugas akhir.
 
 ## 5.3 Studi Kasus Pengujian Rekomendasi
@@ -1000,7 +1002,13 @@ Keberadaan SI-REKTA menjawab tiga kendala awal mahasiswa tingkat akhir di DSI. P
 
 # DAFTAR PUSTAKA
 
+Bagheri, F., Buscaldi, D., & Recupero, D. R. (2025). Leveraging knowledge graphs and LLMs for content-based reviewer assignment. *Journal of Intelligent Information Systems*, 64, 349-377. https://doi.org/10.1007/s10844-025-01004-9
+
 Bassani, E. (2022). ranx: A blazing-fast Python library for ranking evaluation and comparison. In *Advances in Information Retrieval: 44th European Conference on IR Research (ECIR 2022)*, Part II (pp. 259-264). Springer. https://doi.org/10.1007/978-3-030-99739-7_30
+
+Castells, P., & Moffat, A. (2022). Offline recommender system evaluation: Challenges and new directions. *AI Magazine*, 43, 225-238. https://doi.org/10.1002/aaai.12051
+
+Cifariello, P., Ferragina, P., & Ponza, M. (2019). WISER: A semantic approach for expert finding in academia based on entity linking. *Information Systems*, 82, 1-16. https://doi.org/10.1016/j.is.2018.12.003
 
 Manning, C. D., Raghavan, P., & Schütze, H. (2008). *Introduction to Information Retrieval*. Cambridge University Press.
 
@@ -1010,6 +1018,8 @@ Salton, G., & Buckley, C. (1988). Term-weighting approaches in automatic text re
 
 Studer, S., Bui, T. B., Drescher, C., Hanuschkin, A., Winkler, L., Peters, S., & Müller, K.-R. (2021). Towards CRISP-ML(Q): A machine learning process model with quality assurance methodology. *Machine Learning and Knowledge Extraction*, 3(2), 392-413. https://doi.org/10.3390/make3020020
 
+Zangerle, E., & Bauer, C. (2022). Evaluating recommender systems: Survey and framework. *ACM Computing Surveys*, 55. https://doi.org/10.1145/3556536
+
 ---
 
 # LAMPIRAN
@@ -1017,6 +1027,7 @@ Studer, S., Bui, T. B., Drescher, C., Hanuschkin, A., Winkler, L., Peters, S., &
 ## Lampiran A - Tautan Repositori dan Struktur Berkas Proyek
 
 - **Repositori GitHub:** https://github.com/accfd/SI-REKTA
+- **Dokumen Systematic Literature Review (SLR):** `docs/SLR_Benchmark_Evaluasi_SI-REKTA.md` (https://github.com/accfd/SI-REKTA/blob/main/docs/SLR_Benchmark_Evaluasi_SI-REKTA.md)
 - **Notebook Pelatihan & Evaluasi:** `docs/SIREKTA.ipynb`
 - **Artefak Model:** `model/vectorizer.joblib`, `model/matriks_tfidf_profil_dosen.npz`, `model/daftar_profil_dosen.csv`, `model/daftar_profil_dosen.json`, `model/metadata_model.json`
 - **Database:** `generate_sql.py` dan `sirekta.sql`
