@@ -81,7 +81,13 @@ Model menggunakan TfidfVectorizer dengan penyeragaman huruf kecil, rentang N-gra
 2. [BAB II DATASET, KARAKTERISTIK DATA, DAN PRA-PEMROSESAN](#bab-ii-dataset-karakteristik-data-dan-pra-pemrosesan)
    - 2.1 Sumber dan Deskripsi Dataset
    - 2.2 Analisis Eksplorasi dan Karakteristik Data
+     - 2.2.1 Eksplorasi Dataset Riwayat Bimbingan Tugas Akhir
+     - 2.2.2 Eksplorasi Dataset Publikasi Ilmiah Dosen
    - 2.3 Tahapan Pra-pemrosesan Data
+     - 2.3.1 Data Cleaning
+     - 2.3.2 Data Standardization
+     - 2.3.3 Text Preprocessing dan Hybrid Academic Stopwords
+     - 2.3.4 Data Integration
    - 2.4 Strategi Pembagian Data Training dan Testing
 3. [BAB III METODOLOGI DAN PENGEMBANGAN MODEL MACHINE LEARNING](#bab-iii-metodologi-dan-pengembangan-model-machine-learning)
    - 3.1 Kerangka Kerja Pengembangan
@@ -92,6 +98,8 @@ Model menggunakan TfidfVectorizer dengan penyeragaman huruf kecil, rentang N-gra
 4. [BAB IV ARSITEKTUR SISTEM INFORMASI DAN INTEGRASI MODEL](#bab-iv-arsitektur-sistem-informasi-dan-integrasi-model)
    - 4.1 Arsitektur Sistem Informasi SI-REKTA
    - 4.2 Perancangan Basis Data dan Ekstraksi Kata Kunci
+     - 4.2.1 Perancangan Basis Data Relasional
+     - 4.2.2 Ekstraksi Otomatis Kata Kunci Keahlian Dosen
    - 4.3 Mekanisme Integrasi Model ke Backend
    - 4.4 Implementasi Antarmuka Pengguna
    - 4.5 Pengujian Fungsional dan Pemeriksaan Build
@@ -110,7 +118,7 @@ Model menggunakan TfidfVectorizer dengan penyeragaman huruf kecil, rentang N-gra
 
 ## DAFTAR TABEL
 
-- Tabel 1.1 Perbandingan Kondisi Sebelum (*As-Is*) dan Sesudah (*To-Be*) SI-REKTA
+- Tabel 1.1 Perbandingan Kondisi Sebelum dan Sesudah Penerapan SI-REKTA
 - Tabel 1.2 Pemetaan Kebutuhan Fungsional dan Non-Fungsional SI-REKTA
 - Tabel 2.1 Struktur Kolom Dataset Sumber
 - Tabel 2.2 Contoh Hasil Sebelum dan Sesudah Text Preprocessing
@@ -124,17 +132,17 @@ Model menggunakan TfidfVectorizer dengan penyeragaman huruf kecil, rentang N-gra
 - Tabel 4.1 Struktur 10 Tabel Relasional pada Database sirekta_db
 - Tabel 4.2 Daftar Endpoint REST API Backend SI-REKTA
 - Tabel 4.3 Daftar 7 Rute Aktif Antarmuka Web SI-REKTA
-- Tabel 5.1 Ringkasan Hasil Evaluasi Resmi Model pada 113 Judul TA Testing (ranx)
+- Tabel 5.1 Ringkasan Hasil Evaluasi Resmi Model pada 113 Judul TA Testing
 - Tabel 5.2 Hasil Uji Kualitatif pada Empat Kueri Nyata
 - Tabel 5.3 Ringkasan Kendala Teknis Utama dan Solusi yang Diterapkan
 
 ## DAFTAR GAMBAR
 
-- Gambar 2.1 Distribusi Jumlah Publikasi Ilmiah per Dosen pada Data Awal (Tahap EDA)
-- Gambar 2.2 Distribusi Dokumen Training (Riwayat TA dan Publikasi Ilmiah) per 17 Dosen DSI
+- Gambar 2.1 Distribusi Jumlah Publikasi Ilmiah per Dosen pada Data Awal
+- Gambar 2.2 Distribusi Dokumen Training Riwayat TA dan Publikasi Ilmiah per 17 Dosen DSI
 - Gambar 4.1 Diagram Arsitektur Empat Komponen SI-REKTA
-- Gambar 4.2 Diagram Entity-Relationship (ERD) Ringkas Database sirekta_db
-- Gambar 4.3 Sequence Diagram Alur Permintaan Rekomendasi (POST /api/recommend)
+- Gambar 4.2 Diagram Entity-Relationship Database sirekta_db
+- Gambar 4.3 Sequence Diagram Alur Permintaan Rekomendasi SI-REKTA
 - Gambar 4.4 Tampilan Halaman Beranda SI-REKTA
 - Gambar 4.5 Tampilan Halaman Pencarian dan Hasil Rekomendasi Top-3 SI-REKTA
 - Gambar 4.6 Tampilan Halaman Direktori Dosen SI-REKTA
@@ -142,7 +150,7 @@ Model menggunakan TfidfVectorizer dengan penyeragaman huruf kecil, rentang N-gra
 - Gambar 4.8 Tampilan Halaman Dokumen Pedoman Tugas Akhir SI-REKTA
 - Gambar 4.9 Tampilan Halaman Riwayat Pencarian SI-REKTA
 - Gambar 4.10 Tampilan Halaman Informasi Sistem SI-REKTA
-- Gambar 5.1 Grafik Perbandingan Metrik Evaluasi Model SI-REKTA (Hit Rate@3, Recall@3, MRR@3)
+- Gambar 5.1 Grafik Perbandingan Metrik Evaluasi Model SI-REKTA
 
 ---
 
@@ -156,7 +164,7 @@ Di Departemen Sistem Informasi (DSI) Fakultas Teknologi Informasi Universitas An
 
 Meskipun data akademik tersebut tersedia, informasi keahlian dosen belum terpetakan dalam satu alat pencocokan berbasis topik. Mahasiswa yang hendak mengajukan judul TA masih harus membuka riwayat bimbingan dan daftar publikasi 17 dosen satu per satu, membaca ratusan judul, lalu memperkirakan sendiri dosen mana yang paling sesuai. Perbandingan kondisi saat ini (*As-Is*) dan kondisi yang diharapkan melalui SI-REKTA (*To-Be*) diringkas pada Tabel 1.1.
 
-**Tabel 1.1 Perbandingan Kondisi Sebelum (*As-Is*) dan Sesudah (*To-Be*) SI-REKTA**
+**Tabel 1.1 Perbandingan Kondisi Sebelum dan Sesudah Penerapan SI-REKTA**
 
 | Aspek | Kondisi Saat Ini (*As-Is*) | Kondisi dengan SI-REKTA (*To-Be*) |
 |---|---|---|
@@ -341,7 +349,7 @@ Hasil pemeriksaan di atas melandasi langsung aturan pembersihan pada tahap Data 
 Dari sisi sebaran per dosen, jumlah publikasi ilmiah milik 17 dosen tetap DSI tidak merata sebagaimana ditunjukkan pada Gambar 2.1. Perbedaan jumlah dokumen yang cukup lebar antar dosen ini menjadi salah satu pertimbangan utama penerapan normalisasi panjang vektor L2 pada tahap pemodelan di Bab III agar dosen dengan jumlah publikasi lebih sedikit tetap memiliki peluang peringkat yang seimbang.
 
 ![Distribusi Jumlah Publikasi Ilmiah per Dosen pada Tahap EDA](report_assets/eda_publikasi_per_dosen.png)  
-*Gambar 2.1 Distribusi Jumlah Publikasi Ilmiah per Dosen pada Data Awal (Tahap EDA).*
+*Gambar 2.1 Distribusi Jumlah Publikasi Ilmiah per Dosen pada Data Awal.*
 
 ## 2.3 Tahapan Pra-pemrosesan Data
 
@@ -530,7 +538,7 @@ Setelah seluruh data dibersihkan, nama dosen disamakan ke 17 nama baku, dan dipi
 Untuk memperjelas perbandingan proporsi antara dokumen riwayat TA dan publikasi ilmiah pada masing-masing dosen, sebaran data pada Tabel 2.4 divisualisasikan pada Gambar 2.2.
 
 ![Distribusi Dokumen Training per 17 Dosen DSI](report_assets/distribusi_dokumen_dosen.png)  
-*Gambar 2.2 Distribusi Dokumen Training (Riwayat TA dan Publikasi Ilmiah) per 17 Dosen DSI.*
+*Gambar 2.2 Distribusi Dokumen Training Riwayat TA dan Publikasi Ilmiah per 17 Dosen DSI.*
 
 ---
 
@@ -735,7 +743,7 @@ erDiagram
     PUBLIKASI ||--o{ PUBLIKASI_DOSEN : ditulis_oleh
 ```
 
-*Gambar 4.2 Diagram Entity-Relationship (ERD) Ringkas Database sirekta_db.*
+*Gambar 4.2 Diagram Entity-Relationship Database sirekta_db.*
 
 Penerapan bentuk normal ketiga (3NF) pada Gambar 4.2 mencegah redundansi data dan menjaga konsistensi relasi antar entitas. Satu Kelompok Keahlian berelasi satu-ke-banyak terhadap beberapa dosen, sedangkan setiap dosen berelasi satu-ke-satu dengan profil_dosen untuk menyimpan jumlah bimbingan TA, jumlah publikasi, dan penanda dosen berstatus *publikasi-only*. Relasi *many-to-many* antara dosen dan tugas akhir dipecah melalui tabel penghubung bimbingan_ta sehingga satu judul TA pada tabel tugas_akhir (623 baris) tetap tersimpan satu kali meskipun memiliki dua dosen pembimbing (707 baris relasi bimbingan beserta posisi pembimbing pertama atau kedua). Pola pemecahan serupa diterapkan pada tabel publikasi dan publikasi_dosen (610 baris).
 
@@ -784,7 +792,7 @@ sequenceDiagram
     FE-->>M: Tampil kartu Top-3 & kata kunci cocok
 ```
 
-*Gambar 4.3 Sequence Diagram Alur Permintaan Rekomendasi (POST /api/recommend).*
+*Gambar 4.3 Sequence Diagram Alur Permintaan Rekomendasi SI-REKTA.*
 
 **Cuplikan kode inti inferensi pada modul mesin rekomendasi:**
 <table><tr><td><pre>teks_bersih = bersihkan_teks(judul)
@@ -933,7 +941,7 @@ Hasil evaluasi menggunakan ranx:
 
 Ringkasan nilai ketiga metrik hasil pengujian pada 113 judul TA independen disajikan pada Tabel 5.1.
 
-**Tabel 5.1 Ringkasan Hasil Evaluasi Resmi Model pada 113 Judul TA Testing (ranx)**
+**Tabel 5.1 Ringkasan Hasil Evaluasi Resmi Model pada 113 Judul TA Testing**
 
 | Metrik Evaluasi | Nilai Resmi | Persentase | Arti Praktis |
 |---|---:|---:|---|
@@ -944,7 +952,7 @@ Ringkasan nilai ketiga metrik hasil pengujian pada 113 judul TA independen disaj
 Perbandingan capaian ketiga metrik pada Tabel 5.1 divisualisasikan pada Gambar 5.1.
 
 ![Hasil Evaluasi Model SI-REKTA pada 113 Judul TA Independen](report_assets/evaluasi_model_top3.png)  
-*Gambar 5.1 Grafik Perbandingan Metrik Evaluasi Model SI-REKTA (Hit Rate@3, Recall@3, MRR@3).*
+*Gambar 5.1 Grafik Perbandingan Metrik Evaluasi Model SI-REKTA.*
 
 Nilai Hit Rate@3 sebesar 79,65% menunjukkan hampir empat dari lima judul tugas akhir uji berhasil menemukan minimal satu pembimbing historisnya di tiga rekomendasi teratas. Jika dibandingkan dengan pemilihan acak 3 dari 17 dosen (sekitar 17,6% untuk satu pembimbing), hasil tersebut jauh lebih terarah untuk tahap penjajakan awal calon pembimbing.
 
