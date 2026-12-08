@@ -163,6 +163,7 @@ Kebutuhan fungsional dan non-fungsional yang diturunkan dari tujuan tersebut dis
 1. Model mencakup 17 dosen tetap Departemen Sistem Informasi Universitas Andalas yang tercatat pada dataset publikasi dan riwayat bimbingan.
 2. SI-REKTA bersifat alat bantu rekomendasi awal berbasis kemiripan teks dan tidak menetapkan dosen pembimbing secara resmi.
 3. Sistem tidak memeriksa kuota bimbingan ataupun menjamin kesediaan dosen untuk menerima mahasiswa; keputusan akhir tetap mengikuti mekanisme resmi Departemen Sistem Informasi.
+4. Sistem berasumsi masukan pengguna berupa rencana judul atau topik tugas akhir yang relevan dengan bidang Sistem Informasi serta ditulis dengan ejaan yang benar tanpa salah ketik (*typo*). Meskipun sistem menerapkan validasi panjang 6 hingga 30 kata dan penanda keyakinan rendah, sistem belum dilengkapi koreksi ejaan otomatis sehingga ketepatan rekomendasi tetap bergantung pada kualitas teks masukan.
 
 ---
 
@@ -170,7 +171,7 @@ Kebutuhan fungsional dan non-fungsional yang diturunkan dari tujuan tersebut dis
 
 ## 2.1 Sumber dan Deskripsi Dataset
 
-SI-REKTA menggunakan *dual-source dataset* dari dua berkas CSV. Berkas pertama adalah Judul_TA.csv (pemisah titik koma ;) yang memuat 625 baris awal data riwayat bimbingan tugas akhir lulusan DSI. Berkas kedua adalah Publikasi_Dosen.csv (pemisah koma ,) yang berisi 614 baris awal data publikasi ilmiah milik 17 dosen DSI. Rincian kolom utama dan penggunaannya disajikan pada Tabel 2.1.
+SI-REKTA menggunakan dua sumber dataset yang masing-masing berbentuk berkas CSV. Berkas pertama adalah Judul_TA.csv (pemisah titik koma ";") yang memuat 625 baris awal data riwayat bimbingan tugas akhir lulusan DSI. Berkas kedua adalah Publikasi_Dosen.csv (pemisah koma ",") yang berisi 614 baris awal data publikasi ilmiah milik 17 dosen DSI. Rincian kolom utama dan penggunaannya disajikan pada Tabel 2.1.
 
 **Tabel 2.1 Struktur Kolom Dataset Sumber**
 
@@ -853,7 +854,7 @@ Hasil keempat pengujian pada Tabel 5.2 memperlihatkan tiga perilaku utama model.
 
 ## 5.4 Analisis Kasus Gagal dan Keterbatasan Model
 
-Sekitar 20,35% atau sekitar 23 dari 113 judul uji belum menempatkan pembimbing aslinya pada Top-3. Penyebab utamanya berasal dari sifat pencocokan leksikal pada TF-IDF yang tidak mengenali sinonim berbeda ejaan maupun istilah baru di luar 8.332 fitur training (*Out-of-Vocabulary*). Selain itu, judul yang terlalu umum atau lintas bidang, seperti aplikasi manajemen berbasis web, beririsan dengan banyak dosen sehingga pembimbing asli mudah bergeser ke peringkat #4 atau #5. Pola serupa terlihat pada Kasus 3 Tabel 5.2, di mana istilah objek penelitian ("rumah sakit") mengangkat dosen dari bidang Business Intelligence dan Sistem Pendukung Keputusan ke peringkat #3 meskipun metode yang dipakai adalah TOGAF.
+Sekitar 20,35% atau sekitar 23 dari 113 judul uji belum menempatkan pembimbing aslinya pada Top-3. Penyebab utamanya berasal dari sifat pencocokan leksikal pada TF-IDF yang tidak mengenali sinonim berbeda ejaan maupun istilah baru di luar 8.332 fitur training (*Out-of-Vocabulary*). Karena belum tersedia mekanisme koreksi ejaan otomatis, kesalahan ketik (*typo*) pada kata kunci utama di masukan pengguna juga berpotensi membuat istilah tersebut tidak dikenali model. Selain itu, judul yang terlalu umum atau lintas bidang, seperti aplikasi manajemen berbasis web, beririsan dengan banyak dosen sehingga pembimbing asli mudah bergeser ke peringkat #4 atau #5. Pola serupa terlihat pada Kasus 3 Tabel 5.2, di mana istilah objek penelitian ("rumah sakit") mengangkat dosen dari bidang Business Intelligence dan Sistem Pendukung Keputusan ke peringkat #3 meskipun metode yang dipakai adalah TOGAF.
 
 Di luar faktor teks, penunjukan dosen pembimbing di lingkungan akademik juga dipengaruhi pertimbangan kuota dan pemerataan beban kerja, sehingga pembimbing pada riwayat lama bisa berbeda dari topik riset utamanya. Ketimpangan jumlah dokumen juga masih menyisakan perbedaan cakupan kosakata, sebab dosen dengan 8-10 dokumen memiliki minimal 124 fitur aktif sedangkan dosen berdokumen banyak mencapai 2.171 fitur aktif. Karena sistem hanya mengolah kemiripan teks judul, SI-REKTA tidak memantau kuota bimbingan, kesediaan dosen, maupun keputusan resmi komisi tugas akhir.
 
