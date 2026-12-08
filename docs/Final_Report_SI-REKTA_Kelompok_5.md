@@ -27,8 +27,8 @@ Menyelesaikan laporan akhir proyek mata kuliah Machine Learning (DSI61133) berju
 
 1. Allah SWT yang terus memberi kesehatan dan kelancaran sejak tahap perencanaan awal, Progress Report 1 dan 2, hingga laporan akhir ini selesai.
 2. Kedua orang tua dan keluarga di rumah atas doa dan dukungan yang tidak pernah putus selama pengerjaan proyek ini.
-3. Bapak Febby Apri Wenando, S.Kom., M.Eng., Ph.D., selaku dosen pengampu mata kuliah Machine Learning yang telah membimbing kami serta memberi banyak masukan metodologis terkait pemodelan, evaluasi temu balik informasi, dan perancangan sistem.
-4. Ibu Aina Hubby Aziira, S.Kom., M.Eng., selaku dosen pengampu mata kuliah Machine Learning yang telah mengarahkan kami dalam penyusunan eksperimen, evaluasi model, serta penyempurnaan laporan proyek.
+3. Bapak Febby Apri Wenando, S.Kom., M.Eng., Ph.D., selaku dosen pengampu sebelum UTS yang telah membimbing kami sejak tahap pencarian topik, perumusan masalah, hingga menyetujui topik proyek ini.
+4. Ibu Aina Hubby Aziira, S.Kom., M.Eng., selaku dosen pengampu setelah UTS yang telah mengarahkan kami dalam penyusunan eksperimen, evaluasi model, serta penyempurnaan laporan proyek.
 5. Departemen Sistem Informasi Fakultas Teknologi Informasi Universitas Andalas atas ketersediaan arsip riwayat bimbingan tugas akhir dan data publikasi ilmiah dosen yang menjadi dasar pengembangan sistem ini.
 6. Farrel Ghufran Rahman, terima kasih sudah tekun mengawal evaluasi model, menyiapkan artefak penyimpanan, serta ikut membangun antarmuka web agar sistem nyaman digunakan.
 7. Rafa Gian Atthari, terima kasih sudah konsisten membantu sejak perancangan pra-pemrosesan teks, pengembangan inti model Machine Learning, hingga merapikan rancangan sistem sampai tuntas.
@@ -474,7 +474,7 @@ Pengembangan model mengikuti alur kerja yang mengacu pada CRISP-ML(Q) (Studer et
 
 ## 3.2 Pemilihan Algoritma dan Perbandingan Alternatif
 
-SI-REKTA merupakan sistem temu balik informasi (*Information Retrieval*) berbasis konten teks. Sebelum memilih TF-IDF dan Cosine Similarity, beberapa pendekatan representasi teks lain dibandingkan berdasarkan ukuran korpus, kemudahan penjelasan hasil, dan kebutuhan komputasi (Tabel 3.1).
+SI-REKTA merupakan sistem pencarian dan pemeringkatan (*Information Retrieval*) berbasis konten teks. Sebelum memilih TF-IDF dan Cosine Similarity, beberapa pendekatan representasi teks lain dibandingkan berdasarkan ukuran korpus, kemudahan penjelasan hasil, dan kebutuhan komputasi (Tabel 3.1).
 
 **Tabel 3.1 Perbandingan Pertimbangan Desain Pendekatan Pemodelan**
 
