@@ -789,7 +789,11 @@ Pemeriksaan build dan integrasi dijalankan pada sisi frontend, backend, dan basi
 
 ## 5.1 Skenario, Kode Evaluasi ranx, dan Metrik
 
-Evaluasi resmi dijalankan menggunakan 113 judul TA unik dari data testing yang tidak pernah dipakai saat pelatihan. Pengujian memakai pustaka ranx (Bassani, 2022) dengan *Query Relevance Judgments* (Qrels, bernilai 1 untuk setiap dosen pembimbing asli pada judul uji) dan Run (skor Cosine Similarity seluruh 17 dosen):
+Evaluasi resmi dijalankan menggunakan 113 judul TA unik dari data testing yang tidak pernah dipakai saat pelatihan. Karena SI-REKTA merupakan sistem pemeringkatan yang menghasilkan tiga kandidat dosen teratas, evaluasi kinerja menggunakan metrik pemeringkatan pada batas Top-3 (@3), yaitu Hit Rate@3, Recall@3, dan Mean Reciprocal Rank@3 (MRR@3). Hit Rate@3 dipilih untuk mengukur seberapa sering minimal satu dosen pembimbing asli berhasil masuk ke dalam tiga rekomendasi teratas sebagai indikator keberhasilan penjajakan awal mahasiswa. Recall@3 dipilih untuk mengukur proporsi keseluruhan pembimbing relevan yang tertangkap di Top-3, mengingat sebagian judul tugas akhir memiliki dua dosen pembimbing. Sementara itu, MRR@3 digunakan untuk menilai kualitas urutan peringkat, yaitu seberapa tinggi posisi pembimbing relevan pertama yang muncul (bernilai 1,00 pada peringkat #1, 0,50 pada peringkat #2, dan 0,33 pada peringkat #3).
+
+Metrik akurasi klasifikasi (*accuracy*) dan Precision@3 tidak digunakan dalam evaluasi ini. Akurasi klasifikasi kurang tepat karena sistem bertugas mengurutkan kandidat dosen, bukan memprediksi satu kelas tunggal. Adapun Precision@3 menghasilkan penalti struktural pada dataset SI-REKTA sebab setiap judul tugas akhir hanya memiliki satu atau dua dosen pembimbing asli. Untuk judul dengan satu pembimbing, meskipun model menempatkan pembimbing yang tepat pada peringkat #1, nilai maksimal Precision@3 secara matematis tetap terbatas pada 33,33% (1 dari 3 rekomendasi) atau 66,67% (2 dari 3 rekomendasi) untuk judul dengan dua pembimbing, sehingga tidak mencerminkan ketepatan rekomendasi yang sebenarnya.
+
+Pengujian ketiga metrik tersebut dijalankan memakai pustaka ranx (Bassani, 2022) dengan *Query Relevance Judgments* (Qrels, bernilai 1 untuk setiap dosen pembimbing asli pada judul uji) dan Run (skor Cosine Similarity seluruh 17 dosen):
 
 <table><tr><td><pre>from ranx import Qrels, Run, evaluate
 from sklearn.metrics.pairwise import cosine_similarity
