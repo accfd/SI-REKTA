@@ -107,8 +107,6 @@ Model menggunakan TfidfVectorizer dengan penyeragaman huruf kecil, rentang N-gra
    - 5.2 Hasil Evaluasi Kuantitatif dan Pembahasan
    - 5.3 Studi Kasus Pengujian Rekomendasi
    - 5.4 Analisis Kasus Gagal dan Keterbatasan Model
-   - 5.5 Kendala Teknis dan Solusi selama Pengembangan
-   - 5.6 Manfaat Solusi terhadap Permasalahan
 6. [BAB VI PENUTUP](#bab-vi-penutup)
    - 6.1 Kesimpulan
    - 6.2 Saran Pengembangan Selanjutnya
@@ -133,7 +131,6 @@ Model menggunakan TfidfVectorizer dengan penyeragaman huruf kecil, rentang N-gra
 - Tabel 4.3 Daftar 7 Rute Aktif Antarmuka Web SI-REKTA
 - Tabel 5.1 Ringkasan Hasil Evaluasi Resmi Model pada 113 Judul TA Testing
 - Tabel 5.2 Hasil Pengujian Kualitatif pada Empat Contoh Judul
-- Tabel 5.3 Ringkasan Kendala Teknis Utama dan Solusi yang Diterapkan
 
 ## DAFTAR GAMBAR
 
@@ -962,24 +959,6 @@ Hasil keempat pengujian pada Tabel 5.2 memperlihatkan tiga perilaku utama model.
 Sekitar 20,35% atau sekitar 23 dari 113 judul uji belum menempatkan pembimbing aslinya pada Top-3. Penyebab utamanya berasal dari sifat pencocokan leksikal pada TF-IDF yang tidak mengenali sinonim berbeda ejaan maupun istilah baru di luar 8.332 fitur training (*Out-of-Vocabulary*). Karena belum tersedia mekanisme koreksi ejaan otomatis, kesalahan ketik (*typo*) pada kata kunci utama di masukan pengguna juga berpotensi membuat istilah tersebut tidak dikenali model. Selain itu, judul yang terlalu umum atau lintas bidang beririsan dengan banyak dosen sehingga pembimbing asli mudah bergeser ke peringkat #4 atau #5. Sebagai contoh nyata pada data uji, judul *"Pembangunan Sistem Informasi Absensi Karyawan Berbasis Geolokasi dan Device Binding Serta Manajemen Cuti Multi-Level Approval"* milik Afriyanti Dwi Kartika, S.Pd., M.T. tergeser keluar dari Top-3 oleh dosen dengan dokumen pengembangan aplikasi web yang lebih padat (Husnil Kamil, Ricky Akbar, dan Haris Suryamen). Contoh lainnya, judul *"Penerapan Business Intelligence Berbasis Dashboard Dengan Fitur Clustering Untuk Analisis dan Visualisasi Data Tingkat Publikasi Dosen di Politeknik Negeri Padang (PNP)"* milik Dwi Welly Sukma Nirad, M.T. tergeser oleh dosen yang memiliki lebih banyak rekam jejak topik Business Intelligence dan dashboard (Rahmatika Pratama Santi, Hasdi Putra, dan Ricky Akbar). Pola serupa terlihat pada Kasus 3 Tabel 5.2, di mana istilah objek penelitian ("rumah sakit") mengangkat dosen dari bidang Business Intelligence dan Sistem Pendukung Keputusan ke peringkat #3 meskipun metode yang dipakai adalah TOGAF.
 
 Di luar faktor teks, penunjukan dosen pembimbing di lingkungan akademik juga dipengaruhi pertimbangan kuota dan pemerataan beban kerja, sehingga pembimbing pada riwayat lama bisa berbeda dari topik riset utamanya. Ketimpangan jumlah dokumen juga masih menyisakan perbedaan cakupan kosakata, sebab dosen dengan 8-10 dokumen memiliki minimal 124 fitur aktif sedangkan dosen berdokumen banyak mencapai 2.171 fitur aktif. Karena sistem hanya mengolah kemiripan teks judul, SI-REKTA tidak memantau kuota bimbingan, kesediaan dosen, maupun keputusan resmi komisi tugas akhir.
-
-## 5.5 Kendala Teknis dan Solusi selama Pengembangan
-
-Selama proses pengolahan data, pemodelan, hingga integrasi sistem informasi, ditemukan lima kendala teknis utama yang ditangani melalui langkah perbaikan terukur sebagaimana dirangkum pada Tabel 5.3.
-
-**Tabel 5.3 Ringkasan Kendala Teknis Utama dan Solusi yang Diterapkan**
-
-| No | Kendala Teknis | Penyebab | Solusi yang Diterapkan |
-|---|---|---|---|
-| 1 | Ekor sitasi jurnal dan artefak "JMKSP" mencemari judul publikasi | Salinan daftar publikasi dari berbagai indeks mengandung nama jurnal, volume, dan halaman. | Pembersihan regex ekor sitasi pada tahap Data Cleaning dan skrip pembangkit database, serta pembuangan artefak 1 kata tanpa tahun sambil menjaga judul sah "GIS". |
-| 2 | Ketidakcocokan nama dosen lintas Judul_TA.csv dan Publikasi_Dosen.csv | Penulisan gelar dan spasi berbeda antar sumber data. | Kamus alias ke 17 nama baku dosen pada tahap Data Standardization, menghasilkan 707 relasi TA bersih. |
-| 3 | Risiko kebocoran data (*data leakage*) saat split | 1 judul TA bisa memiliki 2 pembimbing dan 31 judul TA identik dengan publikasi dosen. | *Group-aware split* berbasis identitas dokumen dan pengecualian 31 judul identik dari testing (terverifikasi 0 irisan judul). |
-| 4 | Ketimpangan dokumen 23,5 : 1 dan 3 dosen *publikasi-only* | Sebagian dosen memiliki 150-188 dokumen, sedangkan 3 dosen belum punya riwayat TA. | *Mean pooling* per dosen diikuti normalisasi L2 pada matriks profil dosen dan pemanfaatan korpus publikasi di training. |
-| 5 | Risiko salah tafsir skor mentah oleh mahasiswa | Skor Cosine Similarity 0,15-0,40 pada teks pendek tampak "kecil" jika ditampilkan sebagai persentase. | Penerapan aturan SRS *Zero Score Exposure*: hanya menampilkan peringkat #1-#3 dan kata kunci yang cocok. |
-
-## 5.6 Manfaat Solusi terhadap Permasalahan
-
-Keberadaan SI-REKTA menjawab tiga kendala awal mahasiswa tingkat akhir di DSI. Pertama, riwayat bimbingan TA dan publikasi ilmiah 17 dosen kini terhimpun dalam satu sistem sehingga tidak perlu lagi ditelusuri dari halaman terpisah. Kedua, mahasiswa cukup memasukkan rencana judul tugas akhir pada halaman pencarian untuk memperoleh tiga rekomendasi calon dosen pembimbing teratas. Ketiga, setiap dosen pada hasil rekomendasi maupun halaman direktori dapat diklik untuk membuka profil detailnya sehingga mahasiswa dapat memeriksa daftar riwayat bimbingan TA dan publikasi dosen secara langsung, dibantu fitur pendukung seperti kata kunci keahlian, dokumen pedoman TA, dan riwayat pencarian.
 
 ---
 
