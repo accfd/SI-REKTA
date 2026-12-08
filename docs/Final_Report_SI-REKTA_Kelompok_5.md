@@ -103,9 +103,9 @@ Model menggunakan TfidfVectorizer dengan penyeragaman huruf kecil, rentang N-gra
    - 4.3 Mekanisme Integrasi Model ke Backend
    - 4.4 Implementasi Antarmuka Pengguna
 5. [BAB V HASIL EVALUASI, ANALISIS PERFORMA, DAN PEMBAHASAN](#bab-v-hasil-evaluasi-analisis-performa-dan-pembahasan)
-   - 5.1 Skenario, Kode Evaluasi ranx, dan Metrik
+   - 5.1 Metode dan Metrik Evaluasi Model
    - 5.2 Hasil Evaluasi Kuantitatif dan Pembahasan
-   - 5.3 Studi Kasus Pengujian Kueri Nyata
+   - 5.3 Studi Kasus Pengujian Rekomendasi
    - 5.4 Analisis Kasus Gagal dan Keterbatasan Model
    - 5.5 Kendala Teknis dan Solusi selama Pengembangan
    - 5.6 Manfaat Solusi terhadap Permasalahan
@@ -132,7 +132,7 @@ Model menggunakan TfidfVectorizer dengan penyeragaman huruf kecil, rentang N-gra
 - Tabel 4.2 Daftar Endpoint REST API Backend SI-REKTA
 - Tabel 4.3 Daftar 7 Rute Aktif Antarmuka Web SI-REKTA
 - Tabel 5.1 Ringkasan Hasil Evaluasi Resmi Model pada 113 Judul TA Testing
-- Tabel 5.2 Hasil Uji Kualitatif pada Empat Kueri Nyata
+- Tabel 5.2 Hasil Pengujian Kualitatif pada Empat Contoh Judul
 - Tabel 5.3 Ringkasan Kendala Teknis Utama dan Solusi yang Diterapkan
 
 ## DAFTAR GAMBAR
@@ -870,7 +870,7 @@ Halaman Informasi Sistem dibagi menjadi enam bagian utama, yaitu Permasalahan, T
 
 # BAB V HASIL EVALUASI, ANALISIS PERFORMA, DAN PEMBAHASAN
 
-## 5.1 Skenario, Kode Evaluasi ranx, dan Metrik
+## 5.1 Metode dan Metrik Evaluasi Model
 
 Evaluasi resmi dijalankan menggunakan 113 judul TA unik dari data testing yang tidak pernah dipakai saat pelatihan. Karena SI-REKTA merupakan sistem pemeringkatan yang menghasilkan tiga kandidat dosen teratas, evaluasi kinerja menggunakan metrik pemeringkatan pada batas Top-3 (@3), yaitu Hit Rate@3, Recall@3, dan Mean Reciprocal Rank@3 (MRR@3). Hit Rate@3 dipilih untuk mengukur seberapa sering minimal satu dosen pembimbing asli berhasil masuk ke dalam tiga rekomendasi teratas sebagai indikator keberhasilan penjajakan awal mahasiswa. Recall@3 dipilih untuk mengukur proporsi keseluruhan pembimbing relevan yang tertangkap di Top-3, mengingat sebagian judul tugas akhir memiliki dua dosen pembimbing. Sementara itu, MRR@3 digunakan untuk menilai kualitas urutan peringkat, yaitu seberapa tinggi posisi pembimbing relevan pertama yang muncul (bernilai 1,00 pada peringkat #1, 0,50 pada peringkat #2, dan 0,33 pada peringkat #3).
 
@@ -938,11 +938,13 @@ Selisih sebesar 4,43 poin persentase antara Hit Rate@3 (79,65%) dan Recall@3 (75
 
 Kualitas urutan peringkat juga dapat dilihat melalui rasio *Conditional MRR*, yaitu MRR@3 (0,6136) dibagi Hit Rate@3 (0,7965), yang menghasilkan nilai 0,77. Karena peringkat #1 bernilai 1,00 dan peringkat #2 bernilai 0,50, rata-rata 0,77 pada kueri yang tepat menunjukkan bahwa dosen relevan umumnya langsung muncul di posisi #1 atau #2.
 
-## 5.3 Studi Kasus Pengujian Kueri Nyata
+Jika dikaitkan dengan permasalahan dan tujuan pada Bab I, capaian evaluasi ini menjawab langsung kendala pencarian manual mahasiswa terhadap 17 dosen DSI. Dengan sekitar 90 dari 113 judul uji langsung memperoleh pembimbing yang sesuai pada tiga rekomendasi teratas dan sebagian besar berada pada peringkat #1 atau #2, mahasiswa tidak lagi perlu membaca ratusan judul bimbingan dan publikasi satu per satu untuk menyaring kandidat awal pembimbing tugas akhir.
 
-Untuk menguji perilaku model secara kualitatif, dijalankan empat kueri nyata langsung pada mesin rekomendasi (3 kueri lintas bidang Sistem Informasi dan 1 kueri di luar domain Sistem Informasi). Hasilnya dirangkum pada Tabel 5.2.
+## 5.3 Studi Kasus Pengujian Rekomendasi
 
-**Tabel 5.2 Hasil Uji Kualitatif pada Empat Kueri Nyata**
+Untuk menguji perilaku model secara kualitatif, dijalankan empat contoh judul langsung pada mesin rekomendasi (3 judul lintas bidang Sistem Informasi dan 1 judul di luar domain Sistem Informasi). Hasilnya dirangkum pada Tabel 5.2.
+
+**Tabel 5.2 Hasil Pengujian Kualitatif pada Empat Contoh Judul**
 
 | No | Judul Masukan | *Low Confidence* | Rekomendasi Top-3 dan Kata Kunci Cocok |
 |---|---|---|---|
@@ -955,21 +957,23 @@ Hasil keempat pengujian pada Tabel 5.2 memperlihatkan tiga perilaku utama model.
 
 ## 5.4 Analisis Kasus Gagal dan Keterbatasan Model
 
-Sekitar 20,35% atau sekitar 23 dari 113 judul uji belum menempatkan pembimbing aslinya pada Top-3. Penyebab utamanya berasal dari sifat pencocokan leksikal pada TF-IDF yang tidak mengenali sinonim berbeda ejaan maupun istilah baru di luar 8.332 fitur training (*Out-of-Vocabulary*). Karena belum tersedia mekanisme koreksi ejaan otomatis, kesalahan ketik (*typo*) pada kata kunci utama di masukan pengguna juga berpotensi membuat istilah tersebut tidak dikenali model. Selain itu, judul yang terlalu umum atau lintas bidang beririsan dengan banyak dosen sehingga pembimbing asli mudah bergeser ke peringkat #4 atau #5. Sebagai contoh nyata pada data uji, judul *"Pembangunan Sistem Informasi Absensi Karyawan Berbasis Geolokasi dan Device Binding Serta Manajemen Cuti Multi-Level Approval"* milik Afriyanti Dwi Kartika, S.Pd., M.T. tergeser keluar dari Top-3 oleh dosen dengan dokumen pengembangan aplikasi web yang lebih padat (Husnil Kamil, Ricky Akbar, dan Haris Suryamen). Contoh lainnya, judul *"Penerapan Business Intelligence Berbasis Dashboard Dengan Fitur Clustering..."* milik Dwi Welly Sukma Nirad, M.T. tergeser oleh dosen yang memiliki lebih banyak rekam jejak topik Business Intelligence dan dashboard (Rahmatika Pratama Santi, Hasdi Putra, dan Ricky Akbar). Pola serupa terlihat pada Kasus 3 Tabel 5.2, di mana istilah objek penelitian ("rumah sakit") mengangkat dosen dari bidang Business Intelligence dan Sistem Pendukung Keputusan ke peringkat #3 meskipun metode yang dipakai adalah TOGAF.
+Sekitar 20,35% atau sekitar 23 dari 113 judul uji belum menempatkan pembimbing aslinya pada Top-3. Penyebab utamanya berasal dari sifat pencocokan leksikal pada TF-IDF yang tidak mengenali sinonim berbeda ejaan maupun istilah baru di luar 8.332 fitur training (*Out-of-Vocabulary*). Karena belum tersedia mekanisme koreksi ejaan otomatis, kesalahan ketik (*typo*) pada kata kunci utama di masukan pengguna juga berpotensi membuat istilah tersebut tidak dikenali model. Selain itu, judul yang terlalu umum atau lintas bidang beririsan dengan banyak dosen sehingga pembimbing asli mudah bergeser ke peringkat #4 atau #5. Sebagai contoh nyata pada data uji, judul *"Pembangunan Sistem Informasi Absensi Karyawan Berbasis Geolokasi dan Device Binding Serta Manajemen Cuti Multi-Level Approval"* milik Afriyanti Dwi Kartika, S.Pd., M.T. tergeser keluar dari Top-3 oleh dosen dengan dokumen pengembangan aplikasi web yang lebih padat (Husnil Kamil, Ricky Akbar, dan Haris Suryamen). Contoh lainnya, judul *"Penerapan Business Intelligence Berbasis Dashboard Dengan Fitur Clustering Untuk Analisis dan Visualisasi Data Tingkat Publikasi Dosen di Politeknik Negeri Padang (PNP)"* milik Dwi Welly Sukma Nirad, M.T. tergeser oleh dosen yang memiliki lebih banyak rekam jejak topik Business Intelligence dan dashboard (Rahmatika Pratama Santi, Hasdi Putra, dan Ricky Akbar). Pola serupa terlihat pada Kasus 3 Tabel 5.2, di mana istilah objek penelitian ("rumah sakit") mengangkat dosen dari bidang Business Intelligence dan Sistem Pendukung Keputusan ke peringkat #3 meskipun metode yang dipakai adalah TOGAF.
 
 Di luar faktor teks, penunjukan dosen pembimbing di lingkungan akademik juga dipengaruhi pertimbangan kuota dan pemerataan beban kerja, sehingga pembimbing pada riwayat lama bisa berbeda dari topik riset utamanya. Ketimpangan jumlah dokumen juga masih menyisakan perbedaan cakupan kosakata, sebab dosen dengan 8-10 dokumen memiliki minimal 124 fitur aktif sedangkan dosen berdokumen banyak mencapai 2.171 fitur aktif. Karena sistem hanya mengolah kemiripan teks judul, SI-REKTA tidak memantau kuota bimbingan, kesediaan dosen, maupun keputusan resmi komisi tugas akhir.
 
 ## 5.5 Kendala Teknis dan Solusi selama Pengembangan
+
+Selama proses pengolahan data, pemodelan, hingga integrasi sistem informasi, ditemukan lima kendala teknis utama yang ditangani melalui langkah perbaikan terukur sebagaimana dirangkum pada Tabel 5.3.
 
 **Tabel 5.3 Ringkasan Kendala Teknis Utama dan Solusi yang Diterapkan**
 
 | No | Kendala Teknis | Penyebab | Solusi yang Diterapkan |
 |---|---|---|---|
 | 1 | Ekor sitasi jurnal dan artefak "JMKSP" mencemari judul publikasi | Salinan daftar publikasi dari berbagai indeks mengandung nama jurnal, volume, dan halaman. | Pembersihan regex ekor sitasi pada tahap Data Cleaning dan skrip pembangkit database, serta pembuangan artefak 1 kata tanpa tahun sambil menjaga judul sah "GIS". |
-| 2 | Ketidakcocokan nama dosen lintas Judul_TA.csv dan Publikasi_Dosen.csv | Penulisan gelar dan spasi berbeda antar sumber data. | Kamus alias eksplisit ke 17 nama baku dosen pada tahap Data Standardization, menghasilkan 707 relasi TA bersih. |
-| 3 | Risiko kebocoran data (*data leakage*) saat split | 1 judul TA bisa memiliki 2 pembimbing dan 31 judul TA identik dengan publikasi dosen. | *Group-aware split* berbasis id_dokumen dan pengecualian 31 judul identik dari testing (terverifikasi 0 irisan judul). |
-| 4 | Ketimpangan dokumen 23,5 : 1 dan 3 dosen *publikasi-only* | Sebagian dosen memiliki 150-188 dokumen, sedangkan 3 dosen belum punya riwayat TA. | *Mean pooling* per dosen diikuti normalisasi L2 pada X_profil_dosen dan pemanfaatan korpus publikasi di training. |
-| 5 | Risiko salah tafsir skor mentah oleh mahasiswa | Skor Cosine Similarity 0,15-0,40 pada teks pendek tampak "kecil" jika ditampilkan sebagai persentase. | Penerapan aturan SRS *Zero Score Exposure*: hanya menampilkan peringkat #1-#3 dan kata_kunci_cocok. |
+| 2 | Ketidakcocokan nama dosen lintas Judul_TA.csv dan Publikasi_Dosen.csv | Penulisan gelar dan spasi berbeda antar sumber data. | Kamus alias ke 17 nama baku dosen pada tahap Data Standardization, menghasilkan 707 relasi TA bersih. |
+| 3 | Risiko kebocoran data (*data leakage*) saat split | 1 judul TA bisa memiliki 2 pembimbing dan 31 judul TA identik dengan publikasi dosen. | *Group-aware split* berbasis identitas dokumen dan pengecualian 31 judul identik dari testing (terverifikasi 0 irisan judul). |
+| 4 | Ketimpangan dokumen 23,5 : 1 dan 3 dosen *publikasi-only* | Sebagian dosen memiliki 150-188 dokumen, sedangkan 3 dosen belum punya riwayat TA. | *Mean pooling* per dosen diikuti normalisasi L2 pada matriks profil dosen dan pemanfaatan korpus publikasi di training. |
+| 5 | Risiko salah tafsir skor mentah oleh mahasiswa | Skor Cosine Similarity 0,15-0,40 pada teks pendek tampak "kecil" jika ditampilkan sebagai persentase. | Penerapan aturan SRS *Zero Score Exposure*: hanya menampilkan peringkat #1-#3 dan kata kunci yang cocok. |
 
 ## 5.6 Manfaat Solusi terhadap Permasalahan
 
