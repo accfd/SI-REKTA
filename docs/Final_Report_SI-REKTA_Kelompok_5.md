@@ -140,6 +140,7 @@ Model menggunakan TfidfVectorizer dengan penyeragaman huruf kecil, rentang N-gra
 
 - Gambar 2.1 Distribusi Jumlah Publikasi Ilmiah per Dosen pada Data Awal
 - Gambar 2.2 Distribusi Dokumen Training Riwayat TA dan Publikasi Ilmiah per 17 Dosen DSI
+- Gambar 3.1 Alur Kerja Pengembangan Model SI-REKTA Mengacu pada CRISP-ML
 - Gambar 4.1 Diagram Arsitektur Empat Komponen SI-REKTA
 - Gambar 4.2 Diagram Entity-Relationship Database sirekta_db
 - Gambar 4.3 Sequence Diagram Alur Permintaan Rekomendasi SI-REKTA
@@ -550,7 +551,17 @@ Untuk memperjelas perbandingan proporsi antara dokumen riwayat TA dan publikasi 
 
 ## 3.1 Kerangka Kerja Pengembangan
 
-Pengembangan model mengikuti alur kerja yang mengacu pada CRISP-ML(Q) (Studer et al., 2021). Tahapannya dimulai dari perumusan masalah, analisis kebutuhan, EDA, pra-pemrosesan data, dan pembagian data anti-leakage, kemudian dilanjutkan dengan seleksi algoritma, pembangunan model TF-IDF dan profil dosen, evaluasi dengan ranx, penyimpanan artefak, serta integrasi ke aplikasi web.
+Pengembangan model mengikuti alur kerja yang mengacu pada CRISP-ML(Q) (Studer et al., 2021). Tahapannya dimulai dari perumusan masalah, analisis kebutuhan, analisis eksplorasi data, pra-pemrosesan data, dan pembagian data bebas kebocoran data, kemudian dilanjutkan dengan seleksi algoritma, pembangunan model TF-IDF dan profil dosen, evaluasi dengan ranx, penyimpanan artefak, serta integrasi ke aplikasi web sebagaimana digambarkan pada Gambar 3.1.
+
+```mermaid
+flowchart TD
+    A["1. Pemahaman Masalah dan Data\nIdentifikasi Masalah, Kebutuhan SRS,\ndan EDA 625 TA serta 614 Publikasi"] --> B["2. Persiapan Data\nData Cleaning, Standardization 17 Dosen,\nText Preprocessing, Integration 1.317 Baris,\ndan Group-Aware Split"]
+    B --> C["3. Pemodelan\nSeleksi Algoritma, TF-IDF N-Gram 1-2,\nMean Pooling dan Normalisasi L2 (17 x 8.332)"]
+    C --> D["4. Evaluasi Model\nPengujian Independen ranx pada 113 Judul Uji:\nHit Rate@3, Recall@3, dan MRR@3"]
+    D --> E["5. Implementasi dan Integrasi\nPenyimpanan 5 Artefak Model, MySQL 3NF,\nBackend FastAPI, dan Frontend React"]
+```
+
+*Gambar 3.1 Alur Kerja Pengembangan Model SI-REKTA Mengacu pada CRISP-ML.*
 
 Agar seluruh eksperimen dan sistem dapat direplikasi dengan hasil yang identik, seluruh proses dijalankan menggunakan bahasa Python dengan pustaka utama pandas, NumPy, SciPy, scikit-learn, joblib, dan ranx untuk pemodelan, serta FastAPI, SQLAlchemy, MySQL, React, TypeScript, dan Vite untuk aplikasi web. Urutan reproduksi sistem secara penuh dimulai dari menjalankan notebook pelatihan dengan nilai pengacakan tetap 42 untuk menghasilkan artefak model, dilanjutkan dengan menjalankan skrip pembangkit basis data untuk mengisi 10 tabel pada MySQL, lalu menjalankan layanan backend FastAPI dan antarmuka frontend React.
 
@@ -562,7 +573,7 @@ SI-REKTA merupakan sistem pencarian dan pemeringkatan (*Information Retrieval*) 
 
 | Pendekatan | Kesesuaian untuk Korpus SI-REKTA (1.186 Dokumen) | Keterjelasan (*Interpretability*) | Beban Komputasi & Deployment |
 |---|---|---|---|
-| **TF-IDF N-Gram (1,2) + Cosine Similarity (Dipilih)** | Sesuai untuk judul pendek beristilah teknis spesifik tanpa memerlukan training berlabel besar. | Tinggi: fitur kata dan frasa cocok (kata_kunci_cocok) dapat diekstrak langsung. | Sangat ringan (~328 KB artefak), inferensi milidetik di CPU. |
+| **TF-IDF N-Gram (1,2) + Cosine Similarity (Dipilih)** | Sesuai untuk judul pendek beristilah teknis spesifik tanpa memerlukan training berlabel besar. | Tinggi: fitur kata dan frasa cocok (kata kunci yang cocok) dapat diekstrak langsung. | Sangat ringan (~328 KB artefak), inferensi milidetik di CPU. |
 | BM25 | Baik untuk pencarian dokumen panjang, tetapi profil dosen SI-REKTA berbentuk vektor rata-rata ternormalisasi L2. | Tinggi (berbasis leksikal). | Ringan di CPU. |
 | Word2Vec atau FastText | Membutuhkan korpus pelatihan besar agar representasi vektor istilah teknis lokal stabil. | Rendah (vektor padat sulit ditelusuri per kata kunci). | Sedang (membutuhkan model vektor berkapasitas ratusan MB). |
 | Multilingual Sentence-BERT | Kuat menangkap sinonim semantik, tetapi berukuran besar dan berisiko berat untuk deployment server gratis tanpa GPU. | Rendah (representasi *black-box*). | Berat (model ratusan MB hingga GB, lambat tanpa GPU). |
@@ -602,7 +613,7 @@ Ukuran matriks profil dosen     : (17, 8332)
 Jumlah fitur/kosakata TF-IDF    : 8332
 Seluruh fitur TF-IDF dipelajari dari data training.</pre></td></tr></table>
 
-Hasil pelatihan membentuk 8.332 fitur yang terdiri atas 2.776 unigram dan 5.556 bigram. Pembentukan profil melalui *mean pooling* yang diikuti normalisasi L2 menyetarakan panjang vektor seluruh 17 dosen menjadi bernilai 1, sehingga dosen dengan 8-10 dokumen tetap memiliki peluang peringkat yang setara dengan dosen yang memiliki 150-188 dokumen.
+Hasil pelatihan membentuk 8.332 fitur yang terdiri atas 2.776 unigram dan 5.556 bigram. Pembentukan profil melalui *mean pooling* yang diikuti normalisasi L2 menyetarakan panjang vektor seluruh 17 dosen menjadi bernilai 1, sehingga dosen dengan 8-10 dokumen tetap memiliki peluang peringkat yang setara dengan dosen yang memiliki 150-188 dokumen. Rincian seluruh parameter TfidfVectorizer beserta sumber pengaturannya disajikan pada Tabel 3.2.
 
 **Tabel 3.2 Hyperparameter TfidfVectorizer pada Model SI-REKTA**
 
@@ -679,15 +690,19 @@ assert matriks_profil_tersimpan.shape == X_profil_dosen.shape
 assert daftar_profil_tersimpan["nama_dosen"].tolist() == nama_dosen_model
 assert len(vectorizer_tersimpan.get_feature_names_out()) == X_profil_dosen.shape[1]</pre></td></tr></table>
 
+Rincian kelima berkas artefak model yang dihasilkan beserta ukuran dan fungsinya disajikan pada Tabel 3.5.
+
 **Tabel 3.5 Spesifikasi Artefak Model yang Disimpan**
 
 | Nama Berkas | Ukuran Aktual | Isi dan Fungsi |
 |---|---:|---|
-| vectorizer.joblib | 79.441 byte (~77,6 KB) | Objek TfidfVectorizer terlatih (vocabulary_ 8.332 fitur + vektor idf_). |
+| vectorizer.joblib | 79.441 byte (~77,6 KB) | Objek TfidfVectorizer terlatih (kamus 8.332 fitur dan vektor bobot IDF). |
 | matriks_tfidf_profil_dosen.npz | 78.206 byte (~76,4 KB) | Matriks sparse profil keahlian 17 dosen (17 x 8.332). |
 | daftar_profil_dosen.csv | 87.393 byte (~85,3 KB) | Daftar urutan 17 dosen (baris 0-16) dan teks profil audit. |
 | daftar_profil_dosen.json | 88.843 byte (~86,8 KB) | Versi JSON daftar profil yang dibaca oleh generate_sql.py. |
 | metadata_model.json | 2.012 byte (~2,0 KB) | Konfigurasi parameter, statistik split, dan metrik evaluasi resmi. |
+
+Pemeriksaan muat ulang artefak setelah ekspor berperan penting menjaga konsistensi antara hasil pelatihan dan layanan produksi. Melalui verifikasi otomatis tersebut, dimensi matriks profil dipastikan tetap berukuran 17 x 8.332 dan urutan baris 0 sampai 16 pada matriks sparse selalu identik dengan urutan nama 17 dosen pada daftar profil, sehingga tidak terjadi kekeliruan pemetaan nama dosen saat proses inferensi berjalan di backend.
 
 ---
 
