@@ -562,18 +562,21 @@ Agar seluruh eksperimen dan sistem dapat direplikasi dengan hasil yang identik, 
 
 ## 3.2 Pemilihan Algoritma dan Perbandingan Alternatif
 
-SI-REKTA merupakan sistem pencarian dan pemeringkatan (*Information Retrieval*) berbasis konten teks. Sebelum memilih TF-IDF dan Cosine Similarity, beberapa pendekatan representasi teks lain dibandingkan berdasarkan ukuran korpus, kemudahan penjelasan hasil, dan kebutuhan komputasi (Tabel 3.1).
+SI-REKTA merupakan sistem pencarian dan pemeringkatan (*Information Retrieval*) berbasis konten teks yang mencocokkan rencana judul tugas akhir mahasiswa terhadap profil keahlian 17 dosen tetap DSI. Sebelum menetapkan TF-IDF N-Gram (1, 2) dan Cosine Similarity, empat kandidat pendekatan pemodelan dibandingkan berdasarkan lima kriteria utama proyek sebagaimana disajikan pada Tabel 3.1.
 
 **Tabel 3.1 Perbandingan Pertimbangan Desain Pendekatan Pemodelan**
 
-| Pendekatan | Kesesuaian untuk Korpus SI-REKTA (1.186 Dokumen) | Keterjelasan (*Interpretability*) | Beban Komputasi & Deployment |
-|---|---|---|---|
-| **TF-IDF N-Gram (1,2) + Cosine Similarity (Dipilih)** | Sesuai untuk judul pendek beristilah teknis spesifik tanpa memerlukan training berlabel besar. | Tinggi: fitur kata dan frasa cocok (kata kunci yang cocok) dapat diekstrak langsung. | Sangat ringan (~328 KB artefak), inferensi milidetik di CPU. |
-| BM25 | Baik untuk pencarian dokumen panjang, tetapi profil dosen SI-REKTA berbentuk vektor rata-rata ternormalisasi L2. | Tinggi (berbasis leksikal). | Ringan di CPU. |
-| Word2Vec atau FastText | Membutuhkan korpus pelatihan besar agar representasi vektor istilah teknis lokal stabil. | Rendah (vektor padat sulit ditelusuri per kata kunci). | Sedang (membutuhkan model vektor berkapasitas ratusan MB). |
-| Multilingual Sentence-BERT | Kuat menangkap sinonim semantik, tetapi berukuran besar dan berisiko berat untuk deployment server gratis tanpa GPU. | Rendah (representasi *black-box*). | Berat (model ratusan MB hingga GB, lambat tanpa GPU). |
+| Kriteria Evaluasi | Supervised Classifier (Multinomial Naive Bayes dan SVM) | Monolingual Transformer (IndoBERT) | Dense Semantic Embedding (Sentence-BERT) | Vector Space Model: TF-IDF N-Gram (1,2) dan Cosine Similarity (Dipilih) |
+|---|---|---|---|---|
+| Penanganan teks dwibahasa ID dan EN | Terbatas pada token diskrit tanpa menangkap konteks frasa dua kata. | Kurang sesuai karena dilatih pada korpus bahasa Indonesia umum sehingga kesulitan pada istilah IT bahasa Inggris. | Mampu menangkap kesamaan makna semantik lintas bahasa. | Luwes memproses judul campuran bahasa Indonesia dan istilah teknis bahasa Inggris secara alami. |
+| Pemahaman akronim dan istilah IT spesifik (COBIT, TOGAF, AHP, TOPSIS, ERP) | Rentan kehilangan bobot ketika akronim jarang muncul pada kelas tertentu. | Akronim teknis berisiko terpecah menjadi potongan sub-kata (*subword tokenization*). | Akronim teknis spesifik kurang terpetakan baik karena dilatih pada teks umum. | Presisi tinggi: akronim dan frasa N-gram (1, 2) dikenali utuh dengan bobot IDF tinggi. |
+| Keterjelasan kata kunci cocok | Hanya menghasilkan probabilitas kelas tanpa daftar kata kunci pencocokan langsung. | Bersifat *black-box* sehingga vektor laten sulit diterjemahkan menjadi alasan kata kunci. | Bersifat *black-box* (vektor padat 768 dimensi tidak dapat diiris per kata kunci). | Transparan: dimensi fitur dapat diiris langsung untuk menampilkan kata kunci yang cocok. |
+| Keadilan dosen berdokumen sedikit (*cold-start* dan rasio 23,5 : 1) | Rentan bias popularitas karena ketimpangan dokumen latih (188 berbanding 8 dokumen). | Membutuhkan data latih besar dan rentan *overfitting* pada dosen berdokumen sedikit. | Skor jarak padat lebih sulit dikalibrasi untuk ambang batas keyakinan rendah. | Adil: normalisasi L2 menyetarakan panjang vektor seluruh 17 dosen menjadi bernilai 1. |
+| Efisiensi komputasi pada server CPU | Sangat ringan dan cepat di CPU. | Berat, membutuhkan GPU, dan latensi inferensi lebih tinggi. | Berat, berkas model ratusan MB dan lambat tanpa GPU. | Sangat ringan (~154 KB berkas vectorizer dan matriks profil, total ~328 KB seluruh artefak), inferensi milidetik di CPU. |
 
-Pemilihan TF-IDF dan Cosine Similarity didasarkan pada kecocokan karakteristik data teks, kebutuhan keterjelasan kata kunci bagi mahasiswa, serta efisiensi integrasi pada server backend CPU (Salton & Buckley, 1988; Manning et al., 2008).
+Berdasarkan perbandingan pada Tabel 3.1, tiga keluarga algoritma alternatif tidak dipilih untuk implementasi SI-REKTA. IndoBERT tidak dipilih karena judul tugas akhir mahasiswa Sistem Informasi banyak mencampurkan bahasa Indonesia dan istilah teknis bahasa Inggris (*code-mixing*, seperti "supply chain management", "customer relationship management", atau "enterprise architecture") beserta akronim seperti COBIT, TOGAF, dan AHP; mekanisme tokenisasi sub-kata pada model monolingual Indonesia berisiko memecah istilah teknis tersebut hingga mengaburkan topik aslinya. Sentence-BERT juga tidak dipilih karena representasi vektor padat 768 dimensi bersifat *black-box* sehingga tidak dapat memunculkan kata kunci cocok yang transparan bagi mahasiswa, di samping kebutuhan memori dan komputasi yang terlalu berat untuk server web tanpa GPU.
+
+Sementara itu, pendekatan Supervised Classifier seperti Multinomial Naive Bayes dan SVM memperlakukan 17 dosen sebagai kelas target diskrit. Dengan ketimpangan jumlah dokumen training sebesar 23,5 : 1 antara dosen berdokumen terbanyak (188 dokumen) dan dosen berdokumen paling sedikit (8 dokumen publikasi tanpa riwayat bimbingan TA), peluang awal (*prior probability*) cenderung membiaskan prediksi ke dosen senior dan menyisihkan dosen baru. Oleh karena itu, TF-IDF N-Gram (1, 2) dengan *mean pooling*, normalisasi L2, dan Cosine Similarity dipilih karena paling sesuai dengan karakteristik teks judul pendek dwibahasa, memenuhi kebutuhan keterjelasan kata kunci bagi mahasiswa, adil terhadap dosen berdokumen sedikit, serta ringan diintegrasikan pada server backend CPU (Salton & Buckley, 1988; Manning et al., 2008).
 
 ## 3.3 Pembobotan TF-IDF, Parameter, dan Pembentukan Profil 17 Dosen
 
@@ -738,7 +741,7 @@ Skema basis data sirekta_db dirancang dalam bentuk normal ketiga (3NF) dengan 10
 | tugas_akhir | 623 | PK id_ta | Judul TA bersih, tahun, nama mahasiswa, NIM. |
 | bimbingan_ta | 707 | PK id_bimbingan, FK id_ta, id_dosen | Relasi *many-to-many* TA dan posisi pembimbing (pertama atau kedua). |
 | publikasi | 610 | PK id_publikasi | Judul publikasi bersih dan tahun terbit. |
-| publikasi_dosen | 610 | PK id_publikasi_dosen, FK id_publikasi, id_dosen | Relasi publikasi terhadap dosen. |
+| publikasi_dosen | 610 | PK id_relasi, FK id_publikasi, id_dosen | Relasi publikasi terhadap dosen. |
 | dokumen_pedoman | 2 | PK id_dokumen | Metadata berkas PDF pedoman tugas akhir. |
 | model_versi | 1 | PK id_versi | Versi model aktif dan metrik evaluasi resmi. |
 
@@ -746,17 +749,7 @@ Kesepuluh tabel pada Tabel 4.1 terbagi ke dalam empat kelompok fungsi utama. Kel
 
 Keterhubungan antar entitas utama beserta kardinalitas relasinya diperlihatkan melalui Diagram Entity-Relationship (ERD) pada Gambar 4.2.
 
-```mermaid
-erDiagram
-    KELOMPOK_KEAHLIAN ||--o{ DOSEN : memiliki
-    DOSEN ||--|| PROFIL_DOSEN : memiliki
-    DOSEN ||--o{ KATA_KUNCI_DOSEN : memiliki
-    DOSEN ||--o{ BIMBINGAN_TA : membimbing
-    TUGAS_AKHIR ||--o{ BIMBINGAN_TA : dibimbing_oleh
-    DOSEN ||--o{ PUBLIKASI_DOSEN : menulis
-    PUBLIKASI ||--o{ PUBLIKASI_DOSEN : ditulis_oleh
-```
-
+![Diagram Entity-Relationship Database sirekta_db](report_assets/gambar_4_2_erd_sirekta_db.png)  
 *Gambar 4.2 Diagram Entity-Relationship Database sirekta_db.*
 
 Penerapan bentuk normal ketiga (3NF) pada Gambar 4.2 mencegah redundansi data dan menjaga konsistensi relasi antar entitas. Satu Kelompok Keahlian berelasi satu-ke-banyak terhadap beberapa dosen, sedangkan setiap dosen berelasi satu-ke-satu dengan profil_dosen untuk menyimpan jumlah bimbingan TA, jumlah publikasi, dan penanda dosen berstatus *publikasi-only*. Relasi *many-to-many* antara dosen dan tugas akhir dipecah melalui tabel penghubung bimbingan_ta sehingga satu judul TA pada tabel tugas_akhir (623 baris) tetap tersimpan satu kali meskipun memiliki dua dosen pembimbing (707 baris relasi bimbingan beserta posisi pembimbing pertama atau kedua). Pola pemecahan serupa diterapkan pada tabel publikasi dan publikasi_dosen (610 baris).
