@@ -553,25 +553,7 @@ Untuk memperjelas perbandingan proporsi antara dokumen riwayat TA dan publikasi 
 
 Pengembangan SI-REKTA dilaksanakan mengikuti 12 tahapan proyek Machine Learning yang selaras dengan siklus pengembangan CRISP-ML(Q) (Studer et al., 2021), mulai dari tahap *Problem Identification* hingga *User Interface Implementation*. Rangkaian kedua belas tahapan tersebut dikelompokkan ke dalam empat fase utama sebagaimana diperlihatkan pada Gambar 3.1.
 
-```mermaid
-flowchart TD
-    subgraph F1["Fase 1: Identifikasi dan Analisis"]
-        T1["1. Problem Identification"] --> T2["2. System Requirements Analysis"] --> T3["3. Data Analysis"]
-    end
-    subgraph F2["Fase 2: Persiapan Data"]
-        T4["4. Data Preprocessing"] --> T5["5. Data Processing Procedures"]
-    end
-    subgraph F3["Fase 3: Pemodelan dan Evaluasi"]
-        T6["6. Machine Learning Algorithm Selection"] --> T7["7. Model Development"] --> T8["8. Model Evaluation"] --> T9["9. Model Storage"]
-    end
-    subgraph F4["Fase 4: Perancangan dan Implementasi Sistem"]
-        T10["10. Information System Design"] --> T11["11. Model Integration into the System"] --> T12["12. User Interface Implementation"]
-    end
-    T3 --> T4
-    T5 --> T6
-    T9 --> T10
-```
-
+![Alur Dua Belas Tahapan Pengembangan Proyek SI-REKTA](report_assets/gambar_3_1_alur_12_tahapan.png)  
 *Gambar 3.1 Alur Dua Belas Tahapan Pengembangan Proyek SI-REKTA.*
 
 Setiap tahapan pada Gambar 3.1 dipetakan secara langsung ke dalam bab-bab laporan ini. Tahap 1 dan 2 (*Problem Identification* dan *System Requirements Analysis*) dibahas pada Bab I untuk merumuskan permasalahan, tujuan, kebutuhan fungsional dan non-fungsional, serta batasan sistem. Tahap 3 hingga 5 (*Data Analysis*, *Data Preprocessing*, dan *Data Processing Procedures*) dibahas pada Bab II melalui eksplorasi dua sumber dataset, empat langkah pra-pemrosesan, serta prosedur pembagian data *group-aware* bebas kebocoran. Tahap 6, 7, dan 9 (*Machine Learning Algorithm Selection*, *Model Development*, dan *Model Storage*) dibahas pada Bab III, sedangkan Tahap 10 hingga 12 (*Information System Design*, *Model Integration into the System*, dan *User Interface Implementation*) didokumentasikan pada Bab IV. Adapun Tahap 8 (*Model Evaluation*) dibahas secara rinci pada Bab V melalui pengujian independen, studi kasus kueri nyata, dan analisis keterbatasan model.
