@@ -592,11 +592,11 @@ Hasil pelatihan membentuk 8.332 fitur yang terdiri atas 2.776 unigram dan 5.556 
 
 | Parameter | Nilai | Sumber | Penjelasan |
 |---|---|---|---|
-| lowercase | True | Diatur eksplisit | Menyeragamkan teks ke huruf kecil sebelum tokenisasi. |
-| ngram_range | (1, 2) | Diatur eksplisit | Mengekstrak kata tunggal (unigram) dan frasa dua kata (bigram). |
-| min_df | 1 | Diatur eksplisit | Mempertahankan istilah minimal 1 kemunculan agar topik khas dosen berdokumen sedikit tidak hilang. |
-| sublinear_tf | True | Diatur eksplisit | Meredam pengulangan kata dalam satu judul memakai $1 + \ln(\text{tf})$. |
-| norm | "l2" | Diatur eksplisit | Menyamakan panjang vektor dokumen ke skala 1 (sekaligus menggantikan pembagian total kata pada TF buku teks). |
+| lowercase | True | Diatur manual | Menyeragamkan teks ke huruf kecil sebelum tokenisasi. |
+| ngram_range | (1, 2) | Diatur manual | Mengekstrak kata tunggal (unigram) dan frasa dua kata (bigram). |
+| min_df | 1 | Diatur manual | Mempertahankan istilah minimal 1 kemunculan agar topik khas dosen berdokumen sedikit tidak hilang. |
+| sublinear_tf | True | Diatur manual | Meredam pengulangan kata dalam satu judul memakai $1 + \ln(\text{tf})$. |
+| norm | "l2" | Diatur manual | Menyamakan panjang vektor dokumen ke skala 1 (sekaligus menggantikan pembagian total kata pada TF buku teks). |
 | smooth_idf | True | Bawaan scikit-learn | Menggunakan $\ln((1+N)/(1+\text{df})) + 1$ untuk mencegah pembagian nol dan menghaluskan bobot kata langka. |
 | max_df | 1.0 | Bawaan scikit-learn | Tidak memangkas batas atas frekuensi karena stopword akademik sudah disaring di Text Preprocessing. |
 | use_idf | True | Bawaan scikit-learn | Mengaktifkan pembobotan keunikan kata lintas 1.186 dokumen training. |
