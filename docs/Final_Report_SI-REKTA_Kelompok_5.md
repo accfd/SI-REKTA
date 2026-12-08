@@ -651,7 +651,9 @@ erDiagram
 
 *Gambar 4.2 Diagram Entity-Relationship (ERD) Ringkas Database sirekta_db.*
 
-**Cuplikan kode ekstraksi otomatis Top-8 kata kunci per dosen:**
+Penerapan bentuk normal ketiga (3NF) pada Gambar 4.2 bertujuan menghilangkan redundansi data dan menjaga integritas relasi antar entitas. Tabel master kelompok_keahlian dan dosen dipisahkan agar perubahan informasi Kelompok Keahlian cukup dilakukan di satu tempat, sedangkan tabel profil_dosen berelasi satu-ke-satu dengan dosen untuk menyimpan ringkasan jumlah bimbingan TA, jumlah publikasi, serta penanda dosen berstatus *publikasi-only*. Relasi *many-to-many* antara dosen dan tugas akhir dipecah melalui tabel penghubung bimbingan_ta sehingga satu judul TA pada tabel tugas_akhir (623 baris) tetap tersimpan satu kali meskipun memiliki dua dosen pembimbing (707 baris relasi bimbingan beserta posisi pembimbing pertama atau kedua). Pola serupa diterapkan pada tabel publikasi dan publikasi_dosen (610 baris), sementara dua tabel pendukung lainnya, yaitu dokumen_pedoman dan model_versi, menyimpan daftar berkas PDF pedoman tugas akhir serta metadata versi dan metrik evaluasi model yang sedang aktif.
+
+Selain menyimpan data akademik, skrip pembangkit basis data juga mengekstrak secara otomatis delapan kata kunci keahlian teratas untuk tiap dosen dari matriks profil TF-IDF agar langsung tersimpan pada tabel kata_kunci_dosen (136 baris):
 <table><tr><td><pre>for i, nama in enumerate(model_dosen_list):
     row = mat[i].toarray().ravel()
     top_indices = np.argsort(row)[::-1]
