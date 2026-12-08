@@ -712,14 +712,7 @@ Pemeriksaan muat ulang artefak setelah ekspor berperan penting menjaga konsisten
 
 SI-REKTA dibangun sebagai aplikasi web *client-server* yang terdiri atas empat komponen utama sebagaimana ditunjukkan pada Gambar 4.1.
 
-```mermaid
-flowchart LR
-    U["Mahasiswa (Browser Desktop dan Mobile)"] --> FE["1. Frontend Web\nReact + TypeScript + Vite + Tailwind CSS"]
-    FE -- "HTTP JSON\nPOST /api/recommend\nGET /api/dosen, /api/info" --> BE["2. Backend REST API\nFastAPI + SQLAlchemy"]
-    BE --> ML["3. Recommender Engine\nbersihkan_teks + vectorizer.joblib\nmatriks_tfidf_profil_dosen.npz\nCosine Similarity (17 x 8.332)"]
-    BE --> DB["4. Database Relasional\nMySQL (sirekta_db)\n10 Tabel 3NF"]
-```
-
+![Diagram Arsitektur Empat Komponen SI-REKTA](report_assets/gambar_4_1_arsitektur_sirekta.png)  
 *Gambar 4.1 Diagram Arsitektur Empat Komponen SI-REKTA.*
 
 Seperti terlihat pada Gambar 4.1, setiap komponen memiliki tanggung jawab yang terpisah namun saling terhubung. Lapisan Frontend (React, TypeScript, Vite, dan Tailwind CSS) menangani tampilan antarmuka pada browser desktop maupun seluler, memeriksa panjang masukan secara langsung, dan mengirimkan permintaan HTTP JSON ke server. Lapisan Backend REST API (FastAPI dan SQLAlchemy) menerima permintaan tersebut, menjalankan validasi ulang di sisi server, meneruskan teks judul ke mesin rekomendasi, lalu memperkaya hasil peringkat dosen dengan data lengkap dari basis data. Modul *Recommender Engine* memuat artefak model terlatih (vectorizer.joblib dan matriks_tfidf_profil_dosen.npz) satu kali ke memori saat server menyala agar proses transformasi TF-IDF dan perhitungan Cosine Similarity berjalan cepat tanpa pelatihan ulang. Sementara itu, basis data relasional MySQL (sirekta_db) menyimpan seluruh data terstruktur dalam 10 tabel bentuk normal ketiga (3NF), mulai dari profil 17 dosen, 136 kata kunci keahlian, riwayat bimbingan TA, publikasi ilmiah, hingga berkas pedoman.
