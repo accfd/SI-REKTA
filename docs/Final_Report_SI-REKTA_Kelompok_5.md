@@ -171,7 +171,7 @@ Kebutuhan fungsional dan non-fungsional yang diturunkan dari tujuan tersebut dis
 
 ## 2.1 Sumber dan Deskripsi Dataset
 
-SI-REKTA menggunakan dua sumber dataset yang masing-masing berbentuk berkas CSV. Berkas pertama adalah Judul_TA.csv (pemisah titik koma ";") yang memuat 625 baris awal data riwayat bimbingan tugas akhir lulusan DSI. Berkas kedua adalah Publikasi_Dosen.csv (pemisah koma ",") yang berisi 614 baris awal data publikasi ilmiah milik 17 dosen DSI. Rincian kolom utama dan penggunaannya disajikan pada Tabel 2.1.
+SI-REKTA menggunakan dua sumber dataset yang dikumpulkan dari website resmi Departemen Sistem Informasi (DSI) Fakultas Teknologi Informasi Universitas Andalas, lalu disusun menjadi dua berkas CSV. Berkas pertama adalah Judul_TA.csv (pemisah titik koma ";") yang memuat 625 baris awal data riwayat bimbingan tugas akhir lulusan DSI dari halaman arsip tugas akhir (https://si.fti.unand.ac.id/penelitian/tugas-akhir). Berkas kedua adalah Publikasi_Dosen.csv (pemisah koma ",") yang berisi 614 baris awal data publikasi ilmiah milik 17 dosen tetap DSI dari halaman profil masing-masing dosen pada portal resmi DSI (https://si.fti.unand.ac.id/[nama-dosen]). Rincian kolom utama dan penggunaannya disajikan pada Tabel 2.1.
 
 **Tabel 2.1 Struktur Kolom Dataset Sumber**
 
