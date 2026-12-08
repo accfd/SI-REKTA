@@ -264,7 +264,41 @@ print(f"Jumlah dosen unik pada dataset publikasi: {df_pub['nama_dosen'].nunique(
 - tahun                                          : 37 NaN (6.03%)
 - Jumlah dosen unik pada dataset publikasi       : 17 dosen</pre></td></tr></table>
 
-Meskipun seluruh baris pada kolom nama dosen, kelompok keahlian, dan judul publikasi terisi lengkap, pemeriksaan lanjutan terhadap isi teks judul menemukan beberapa derau yang harus dibersihkan pada tahap Data Cleaning (Subbab 2.3.1) dan Text Preprocessing (Subbab 2.3.3). Terdapat 2 judul publikasi yang masih ditempeli ekor sitasi jurnal beserta nomor halaman, 1 baris artefak pecahan akronim jurnal tanpa tahun ("JMKSP"), 1 duplikat tersembunyi yang baru terlihat setelah ekor sitasi dihapus, dan 2 judul umum ("Perancangan Sistem" serta "Implementasi Sistem"). Sebaliknya, judul satu kata yang merujuk pada topik sah dan memiliki tahun terbit jelas ("GIS") tetap dipertahankan agar tidak terbuang saat pembersihan.
+Selanjutnya, dilakukan pemeriksaan terhadap statistik panjang kata judul publikasi, baris dengan panjang judul ekstrem 1 kata, serta judul yang masih ditempeli ekor sitasi jurnal dan nomor halaman:
+
+<table><tr><td><pre>word_count_pub = df_pub["judul_publikasi"].fillna("").astype(str).str.split().str.len()
+print("Statistik jumlah kata pada judul publikasi:")
+display(word_count_pub.describe().to_frame("Jumlah Kata"))
+&#160;
+# Periksa judul ekstrem 1 kata (membedakan topik sah vs artefak nama jurnal).
+display(df_pub[word_count_pub == 1][["no", "nama_dosen", "judul_publikasi", "tahun"]])
+&#160;
+# Deteksi judul yang masih tertempel ekor sitasi jurnal dan halaman.
+pola_sitasi_eda = r"\.\s+[^.]+,\s*\d+\s*\(\d+\),\s*\d+\s*[-–]\s*\d+\s*$"
+pub_bersitasi = df_pub[df_pub["judul_publikasi"].fillna("").str.contains(pola_sitasi_eda, regex=True)]
+print(f"Judul publikasi yang masih tertempel metadata sitasi jurnal/halaman: {len(pub_bersitasi)} baris")
+display(pub_bersitasi[["no", "nama_dosen", "judul_publikasi", "tahun"]])</pre></td></tr></table>
+
+**Hasil eksekusi pemeriksaan panjang kata, judul 1 kata, dan ekor sitasi publikasi:**
+<table><tr><td><pre>Statistik jumlah kata pada judul publikasi (614 judul):
+count   614.000000
+mean     12.894137
+std       4.372933
+min       1.000000
+25%      10.000000
+50%      13.000000
+75%      16.000000
+max      27.000000
+&#160;
+Pemeriksaan judul publikasi 1 kata (2 baris):
+- no 39  | Prof. Surya Afnarius, Ph.D. | GIS   | tahun: 2017
+- no 354 | Jefril Rahmadoni, M.Kom.    | JMKSP | tahun: NaN
+&#160;
+Judul publikasi yang masih tertempel metadata sitasi jurnal/halaman (2 baris):
+- no 96  | Febby Apri Wenando, M.Eng., Ph.D. | Pelatihan Penggunaan Aplikasi Zoom Untuk Pembelajaran Daring ...
+- no 319 | Jefril Rahmadoni, M.Kom.          | Isu Global Manajemen Pembiayaan Pendidikan di SD Indonesian ... </pre></td></tr></table>
+
+Hasil pemeriksaan di atas melandasi langsung aturan pembersihan pada tahap Data Cleaning (Subbab 2.3.1) dan Text Preprocessing (Subbab 2.3.3). Pada temuan judul 1 kata, baris "JMKSP" yang tidak bertahun dikenali sebagai artefak pecahan akronim jurnal sehingga dikeluarkan, sedangkan judul "GIS" yang bertahun 2017 merupakan topik sah sehingga tetap dipertahankan. Pada temuan ekor sitasi, dua judul milik Febby Apri Wenando, M.Eng., Ph.D. (no 96) dan Jefril Rahmadoni, M.Kom. (no 319) dipotong ekor sitasinya agar nama jurnal tidak mencemari kamus TF-IDF; setelah pemotongan tersebut, satu baris duplikat tersembunyi turut terdeteksi dan dihapus. Selain itu, dua judul umum ("Perancangan Sistem" dan "Implementasi Sistem") akan tersaring keluar secara otomatis pada tahap Text Preprocessing karena seluruh katanya termasuk stopword akademik.
 
 Dari sisi sebaran per dosen, jumlah publikasi ilmiah milik 17 dosen tetap DSI tidak merata sebagaimana ditunjukkan pada Gambar 2.1. Perbedaan jumlah dokumen yang cukup lebar antar dosen ini menjadi salah satu pertimbangan utama penerapan normalisasi panjang vektor L2 pada tahap pemodelan di Bab III agar dosen dengan jumlah publikasi lebih sedikit tetap memiliki peluang peringkat yang seimbang.
 
