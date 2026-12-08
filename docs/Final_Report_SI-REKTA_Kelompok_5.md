@@ -139,9 +139,9 @@ Berdasarkan kondisi lapangan di atas, terdapat tiga permasalahan utama yang mela
 
 SI-REKTA dikembangkan untuk menjawab ketiga permasalahan tersebut dengan tujuan berikut:
 
-1. Menggabungkan data riwayat bimbingan TA dan publikasi ilmiah 17 dosen DSI ke dalam satu basis data relasional serta matriks profil keahlian.
-2. Menghasilkan rekomendasi tiga dosen teratas (Top-3) berdasarkan tingkat kemiripan teks antara judul rencana TA mahasiswa dan profil dosen menggunakan TF-IDF serta Cosine Similarity.
-3. Menyediakan sarana penelusuran kata kunci keahlian, seluruh riwayat bimbingan TA, dan publikasi ilmiah masing-masing dosen dalam satu antarmuka web.
+1. Mengintegrasikan data riwayat bimbingan tugas akhir dan publikasi ilmiah 17 dosen DSI ke dalam satu basis data relasional serta matriks profil keahlian.
+2. Membangun model rekomendasi berbasis TF-IDF dan Cosine Similarity yang menampilkan tiga calon dosen pembimbing teratas (Top-3) berdasarkan rencana judul tugas akhir yang dimasukkan mahasiswa.
+3. Menyediakan halaman profil dosen yang dapat diakses langsung dari hasil rekomendasi maupun direktori dosen agar mahasiswa dapat memeriksa daftar riwayat bimbingan tugas akhir dan publikasi ilmiah tiap dosen, dilengkapi fitur pendukung berupa kata kunci keahlian, dokumen pedoman TA, dan riwayat pencarian.
 
 Kebutuhan fungsional dan non-fungsional yang diturunkan dari tujuan tersebut disajikan pada Tabel 1.2.
 
@@ -795,17 +795,47 @@ Evaluasi resmi dijalankan menggunakan 113 judul TA unik dari data testing yang t
 
 ```python
 from ranx import Qrels, Run, evaluate
+from sklearn.metrics.pairwise import cosine_similarity
 
 qrels_dict = {
-    str(baris["id_dokumen"]): {str(nama_dosen): 1 for nama_dosen in baris["dosen_relevan"]}
+    str(baris["id_dokumen"]): {
+        str(nama_dosen): 1 for nama_dosen in baris["dosen_relevan"]
+    }
     for _, baris in label_testing.iterrows()
 }
 qrels = Qrels(qrels_dict)
-# run_dict diisi skor cosine_similarity(vektor_kueri, X_profil_dosen) untuk 17 dosen
-hasil_evaluasi = evaluate(qrels, Run(run_dict), metrics=["hit_rate@3", "recall@3", "mrr@3"])
+
+run_dict = {}
+for _, baris in label_testing.iterrows():
+    id_kueri = str(baris["id_dokumen"])
+    vektor_kueri = tfidf_vectorizer.transform([baris["teks_dokumen"]])
+    skor = cosine_similarity(vektor_kueri, X_profil_dosen).ravel()
+    run_dict[id_kueri] = {
+        str(nama_dosen): float(nilai_skor)
+        for nama_dosen, nilai_skor in zip(nama_dosen_model, skor)
+    }
+
+run = Run(run_dict, name="TF-IDF_Cosine_Similarity")
+hasil_metrik_ranx = evaluate(
+    qrels, run, ["hit_rate@3", "recall@3", "mrr@3"],
+    return_mean=True, save_results_in_run=True
+)
 ```
 
-> *[Tempat Gambar 5.1: Tangkapan layar hasil eksekusi evaluasi pustaka ranx pada 113 judul uji]*
+**Hasil eksekusi evaluasi model menggunakan ranx:**
+```text
+Jumlah kueri judul TA unik yang dievaluasi: 113
+Jumlah dosen kandidat pada setiap kueri  : 17
+Hasil evaluasi menggunakan ranx:
+
+       Metrik   Nilai
+0  Hit Rate@3  0.7965
+1    Recall@3  0.7522
+2       MRR@3  0.6136
+```
+
+> *[Tempat Gambar 5.1: Tangkapan layar hasil eksekusi evaluasi pustaka ranx pada 113 judul uji]*  
+> *Gambar 5.1 Hasil Eksekusi Evaluasi Model Menggunakan Pustaka ranx pada 113 Judul Uji.*
 
 ## 5.2 Hasil Evaluasi Kuantitatif dan Pembahasan
 
@@ -863,7 +893,7 @@ Di luar faktor teks, penunjukan dosen pembimbing di lingkungan akademik juga dip
 
 ## 5.6 Manfaat Solusi terhadap Permasalahan
 
-Keberadaan SI-REKTA membantu menjawab tiga kendala awal mahasiswa tingkat akhir di DSI. Informasi riwayat bimbingan TA dan publikasi ilmiah 17 dosen kini terhimpun pada halaman direktori dan profil dosen sehingga tidak perlu lagi ditelusuri dari halaman terpisah. Mahasiswa juga dapat memperoleh tiga kandidat pembimbing berdasarkan kemiripan rencana judul TA secara langsung melalui halaman pencarian rekomendasi, lalu memeriksa Top-8 kata kunci keahlian, sorotan kata kunci cocok, dan daftar karya pada halaman profil sebelum menentukan pilihan.
+Keberadaan SI-REKTA menjawab tiga kendala awal mahasiswa tingkat akhir di DSI. Pertama, riwayat bimbingan TA dan publikasi ilmiah 17 dosen kini terhimpun dalam satu sistem sehingga tidak perlu lagi ditelusuri dari halaman terpisah. Kedua, mahasiswa cukup memasukkan rencana judul tugas akhir pada halaman pencarian untuk memperoleh tiga rekomendasi calon dosen pembimbing teratas. Ketiga, setiap dosen pada hasil rekomendasi maupun halaman direktori dapat diklik untuk membuka profil detailnya sehingga mahasiswa dapat memeriksa daftar riwayat bimbingan TA dan publikasi dosen secara langsung, dibantu fitur pendukung seperti kata kunci keahlian, dokumen pedoman TA, dan riwayat pencarian.
 
 ---
 
