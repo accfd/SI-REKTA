@@ -70,6 +70,14 @@ Pengujian independen pada 113 judul TA uji menggunakan pustaka ranx menghasilkan
 | **Data Leakage** | Kebocoran informasi dari data testing ke proses pelatihan (misalnya judul yang sama muncul di training dan testing) yang membuat evaluasi tidak objektif. |
 | **Out-of-Vocabulary (OOV)** | Istilah pada judul masukan mahasiswa yang tidak pernah muncul di data training sehingga tidak masuk ke dalam 8.332 fitur kamus model. |
 | **Zero Score Exposure** | Aturan rancangan SI-REKTA (SRS) yang menyembunyikan skor Cosine Similarity mentah dari tampilan pengguna dan hanya menampilkan peringkat #1 sampai #3 beserta kata kunci cocok. |
+| **Stemming** | Proses pemotongan imbuhan kata menjadi bentuk dasar; sengaja tidak dipakai pada SI-REKTA karena korpus dwibahasa berisiko mengalami pemotongan keliru (*over-stemming*) pada istilah teknis bahasa Inggris. |
+| **Cold-Start** | Kondisi dosen baru yang belum memiliki riwayat bimbingan tugas akhir (0 TA) sehingga profil keahliannya dibentuk dari data publikasi ilmiah. |
+| **Hit Rate@3 (HR@3)** | Proporsi judul uji yang berhasil menempatkan minimal satu dosen pembimbing asli pada tiga rekomendasi teratas. |
+| **Recall@3** | Proporsi keseluruhan dosen pembimbing relevan yang berhasil tertangkap pada tiga rekomendasi teratas, penting untuk judul dengan dua pembimbing. |
+| **Mean Reciprocal Rank@3 (MRR@3)** | Rata-rata nilai kebalikan dari peringkat pembimbing relevan pertama pada tiga rekomendasi teratas (1,00 di #1, 0,50 di #2, dan 0,33 di #3). |
+| **Conditional MRR** | Rasio MRR@3 dibagi Hit Rate@3 yang mengukur kualitas posisi peringkat khusus pada kueri uji yang berhasil masuk Top-3. |
+| **Low Confidence** | Peringatan keyakinan rendah yang aktif secara otomatis apabila skor Cosine Similarity tertinggi berada di bawah ambang batas 0,05. |
+| **Third Normal Form (3NF)** | Bentuk normal ketiga pada perancangan basis data relasional untuk mencegah duplikasi data dan menjaga konsistensi relasi antar tabel. |
 
 ---
 
@@ -80,37 +88,37 @@ Pengujian independen pada 113 judul TA uji menggunakan pustaka ranx menghasilkan
    - 1.2 Identifikasi Masalah
    - 1.3 Tujuan Pengembangan dan Kebutuhan Solusi
    - 1.4 Ruang Lingkup dan Batasan Proyek
-2. [BAB II DATASET, KARAKTERISTIK DATA, DAN PRA-PEMROSESAN](#bab-ii-dataset-karakteristik-data-dan-pra-pemrosesan)
+2. [BAB II DATASET DAN PRA-PEMROSESAN DATA](#bab-ii-dataset-dan-pra-pemrosesan-data)
    - 2.1 Sumber dan Deskripsi Dataset
-   - 2.2 Analisis Eksplorasi dan Karakteristik Data
-     - 2.2.1 Eksplorasi Dataset Riwayat Bimbingan Tugas Akhir
-     - 2.2.2 Eksplorasi Dataset Publikasi Ilmiah Dosen
+   - 2.2 Analisis Eksplorasi Data
+     - 2.2.1 Eksplorasi Dataset Tugas Akhir
+     - 2.2.2 Eksplorasi Dataset Publikasi Dosen
    - 2.3 Tahapan Pra-pemrosesan Data
      - 2.3.1 Data Cleaning
      - 2.3.2 Data Standardization
      - 2.3.3 Text Preprocessing dan Hybrid Academic Stopwords
      - 2.3.4 Data Integration
-   - 2.4 Strategi Pembagian Data Training dan Testing
-3. [BAB III METODOLOGI DAN PENGEMBANGAN MODEL MACHINE LEARNING](#bab-iii-metodologi-dan-pengembangan-model-machine-learning)
+   - 2.4 Pembagian Data Training dan Testing
+3. [BAB III METODOLOGI DAN PENGEMBANGAN MODEL](#bab-iii-metodologi-dan-pengembangan-model)
    - 3.1 Kerangka Kerja Pengembangan
-   - 3.2 Pemilihan Algoritma dan Perbandingan Alternatif
-   - 3.3 Pembobotan TF-IDF, Parameter, dan Pembentukan Profil 17 Dosen
+   - 3.2 Pemilihan Algoritma Pemodelan
+   - 3.3 Konfigurasi TF-IDF dan Pembentukan Profil Dosen
    - 3.4 Simulasi Perhitungan Rekomendasi
    - 3.5 Penyimpanan dan Verifikasi Artefak Model
-4. [BAB IV ARSITEKTUR SISTEM INFORMASI DAN INTEGRASI MODEL](#bab-iv-arsitektur-sistem-informasi-dan-integrasi-model)
+4. [BAB IV ARSITEKTUR DAN INTEGRASI SISTEM](#bab-iv-arsitektur-dan-integrasi-sistem)
    - 4.1 Arsitektur Sistem Informasi SI-REKTA
-   - 4.2 Perancangan Basis Data dan Ekstraksi Kata Kunci
+   - 4.2 Perancangan Basis Data dan Kata Kunci Keahlian
      - 4.2.1 Perancangan Basis Data Relasional
      - 4.2.2 Ekstraksi Otomatis Kata Kunci Keahlian Dosen
-   - 4.3 Mekanisme Integrasi Model ke Backend
+   - 4.3 Integrasi Model ke Layanan Backend
    - 4.4 Implementasi Antarmuka Pengguna
-5. [BAB V HASIL EVALUASI, ANALISIS PERFORMA, DAN PEMBAHASAN](#bab-v-hasil-evaluasi-analisis-performa-dan-pembahasan)
+5. [BAB V EVALUASI DAN PEMBAHASAN](#bab-v-evaluasi-dan-pembahasan)
    - 5.1 Metode dan Metrik Evaluasi Model
    - 5.2 Hasil Evaluasi dan Analisis Performa
      - 5.2.1 Analisis Performa Hit Rate@3
      - 5.2.2 Analisis Performa Recall@3
      - 5.2.3 Analisis Performa MRR@3
-   - 5.3 Pengujian Kualitatif dan Interpretasi Hasil pada Sistem
+   - 5.3 Pengujian Kualitatif pada Sistem
    - 5.4 Analisis Kasus Gagal dan Keterbatasan Model
    - 5.5 Manfaat Solusi terhadap Permasalahan
 6. [BAB VI PENUTUP](#bab-vi-penutup)
@@ -225,7 +233,7 @@ Kebutuhan fungsional dan non-fungsional yang diturunkan dari tujuan tersebut dis
 
 ---
 
-# BAB II DATASET, KARAKTERISTIK DATA, DAN PRA-PEMROSESAN
+# BAB II DATASET DAN PRA-PEMROSESAN DATA
 
 ## 2.1 Sumber dan Deskripsi Dataset
 
@@ -238,11 +246,11 @@ SI-REKTA menggunakan dua sumber dataset yang dikumpulkan dari website resmi Depa
 | Judul_TA.csv | judul_ta, pembimbing_1, pembimbing_2, tahun, nama_mahasiswa, nim | judul_ta dipakai untuk pelatihan dan pengujian model; pembimbing_1 dan pembimbing_2 dipetakan ke 17 dosen; metadata mahasiswa serta tahun ditampilkan pada profil dosen. |
 | Publikasi_Dosen.csv | nama_dosen, kelompok_keahlian, judul_publikasi, tahun | judul_publikasi memperkaya profil keahlian dosen pada data training; kelompok_keahlian memetakan 4 KK (RD-BI, SD, SE, TK-ITI). |
 
-## 2.2 Analisis Eksplorasi dan Karakteristik Data
+## 2.2 Analisis Eksplorasi Data
 
 Sebelum tahap pra-pemrosesan dan pemodelan dijalankan, dilakukan analisis eksplorasi secara terpisah terhadap kedua sumber dataset, yaitu Judul_TA.csv dan Publikasi_Dosen.csv. Pemisahan ini memudahkan pemetaan kondisi data mentah pada masing-masing berkas yang menjadi dasar aturan pembersihan data, standardisasi nama dosen, dan validasi masukan sistem.
 
-### 2.2.1 Eksplorasi Dataset Riwayat Bimbingan Tugas Akhir
+### 2.2.1 Eksplorasi Dataset Tugas Akhir
 
 Pemeriksaan awal pada Judul_TA.csv difokuskan pada kelengkapan kolom, nilai kosong (NaN), penanda strip ("-"), dan baris tugas akhir yang tidak mencantumkan pembimbing menggunakan cuplikan kode berikut:
 
@@ -300,7 +308,7 @@ Temuan pada Judul_TA.csv menjadi landasan langsung bagi tiga tahapan berikutnya.
 
 Ketiga, distribusi panjang judul pada 625 tugas akhir menunjukkan panjang minimum 6 kata, kuartil bawah 14 kata, median 16 kata, rata-rata 16,60 kata (simpangan baku 3,98 kata), kuartil atas 19 kata, dan panjang maksimum 30 kata. Rentang panjang 6 hingga 30 kata tersebut dijadikan dasar aturan validasi masukan judul 6-30 kata pada formulir antarmuka web dan fungsi validasi judul di sisi backend. Selain itu, karena satu judul TA dapat memiliki 1 atau 2 dosen pembimbing, data TA membentuk relasi *many-to-many* yang pada tahap standardisasi berkembang menjadi lebih dari satu baris relasi dosen dan dokumen.
 
-### 2.2.2 Eksplorasi Dataset Publikasi Ilmiah Dosen
+### 2.2.2 Eksplorasi Dataset Publikasi Dosen
 
 Pemeriksaan kelengkapan kolom pada Publikasi_Dosen.csv dijalankan dengan cuplikan kode berikut:
 
@@ -484,7 +492,7 @@ Ukuran dataset akhir                      : 1317 baris x 4 kolom</pre></td></tr>
 
 Penggabungan kedua sumber data tersebut menghasilkan 1.317 baris data terpadu (707 catatan bimbingan dari 593 judul TA unik dan 610 publikasi ilmiah) tanpa nilai kosong maupun duplikasi, lalu hasilnya disimpan ke Dataset_SI_REKTA_Preprocessed.csv.
 
-## 2.4 Strategi Pembagian Data Training dan Testing
+## 2.4 Pembagian Data Training dan Testing
 
 Untuk menjamin evaluasi bebas kebocoran data (*data leakage*), tahap pembagian data memisahkan subset training dan testing berdasarkan identitas dokumen (teks judul bersih tanpa nama dosen) melalui kode berikut:
 
@@ -558,7 +566,7 @@ Untuk memperjelas perbandingan proporsi antara dokumen riwayat TA dan publikasi 
 
 ---
 
-# BAB III METODOLOGI DAN PENGEMBANGAN MODEL MACHINE LEARNING
+# BAB III METODOLOGI DAN PENGEMBANGAN MODEL
 
 ## 3.1 Kerangka Kerja Pengembangan
 
@@ -571,7 +579,7 @@ Setiap tahapan pada Gambar 3.1 dipetakan secara langsung ke dalam bab-bab lapora
 
 Agar seluruh eksperimen dan sistem dapat direplikasi dengan hasil yang identik, seluruh proses dijalankan menggunakan bahasa Python dengan pustaka utama pandas, NumPy, SciPy, scikit-learn, joblib, dan ranx untuk pemodelan, serta FastAPI, SQLAlchemy, MySQL, React, TypeScript, dan Vite untuk aplikasi web. Urutan reproduksi sistem secara penuh dimulai dari menjalankan notebook pelatihan dengan nilai pengacakan tetap 42 untuk menghasilkan artefak model, dilanjutkan dengan menjalankan skrip pembangkit basis data untuk mengisi 10 tabel pada MySQL, lalu menjalankan layanan backend FastAPI dan antarmuka frontend React.
 
-## 3.2 Pemilihan Algoritma dan Perbandingan Alternatif
+## 3.2 Pemilihan Algoritma Pemodelan
 
 SI-REKTA merupakan sistem pencarian dan pemeringkatan (*Information Retrieval*) berbasis konten teks yang mencocokkan rencana judul tugas akhir mahasiswa terhadap profil keahlian 17 dosen tetap DSI. Sebelum menetapkan TF-IDF N-Gram (1, 2) dan Cosine Similarity, empat kandidat pendekatan pemodelan dibandingkan berdasarkan lima kriteria utama proyek sebagaimana disajikan pada Tabel 3.1.
 
@@ -591,7 +599,7 @@ Sementara itu, pendekatan Supervised Classifier seperti Multinomial Naive Bayes 
 
 Berdasarkan pertimbangan tersebut, TF-IDF N-Gram (1, 2) dengan *mean pooling*, normalisasi L2, dan Cosine Similarity dipilih sebagai metode utama SI-REKTA. Pendekatan ini sesuai dengan karakteristik teks judul pendek dwibahasa dan akronim teknologi, memenuhi kebutuhan keterjelasan kata kunci bagi mahasiswa, menjaga keadilan bagi dosen berdokumen sedikit melalui normalisasi L2, serta ringan diintegrasikan pada server backend CPU (Salton & Buckley, 1988; Manning et al., 2008).
 
-## 3.3 Pembobotan TF-IDF, Parameter, dan Pembentukan Profil 17 Dosen
+## 3.3 Konfigurasi TF-IDF dan Pembentukan Profil Dosen
 
 Pada tahap pelatihan model, TfidfVectorizer dari pustaka scikit-learn (Pedregosa et al., 2011) dilatih per baris dokumen training, tidak dari teks gabungan 17 dosen pada daftar profil dosen, agar nilai IDF mencerminkan sebaran kata pada 1.186 judul dengan cuplikan kode berikut:
 
@@ -717,7 +725,7 @@ Pemeriksaan muat ulang artefak setelah ekspor berperan penting menjaga konsisten
 
 ---
 
-# BAB IV ARSITEKTUR SISTEM INFORMASI DAN INTEGRASI MODEL
+# BAB IV ARSITEKTUR DAN INTEGRASI SISTEM
 
 ## 4.1 Arsitektur Sistem Informasi SI-REKTA
 
@@ -730,7 +738,7 @@ Seperti terlihat pada Gambar 4.1, setiap komponen memiliki tanggung jawab yang t
 
 Pemilihan arsitektur *client-server* yang memisahkan antarmuka, layanan API, modul model, dan basis data didasarkan pada dua kebutuhan teknis. Pertama, pembaruan artefak model atau data semester baru dapat dilakukan di sisi backend dan basis data tanpa perlu mengubah kode antarmuka frontend. Kedua, isolasi proses inferensi di sisi server menjamin kepatuhan terhadap aturan *Zero Score Exposure*, karena skor Cosine Similarity mentah hanya diproses secara internal di backend dan tidak pernah dikirim ke browser pengguna.
 
-## 4.2 Perancangan Basis Data dan Ekstraksi Kata Kunci
+## 4.2 Perancangan Basis Data dan Kata Kunci Keahlian
 
 ### 4.2.1 Perancangan Basis Data Relasional
 
@@ -781,7 +789,7 @@ Berbeda dengan tabel tugas akhir dan publikasi yang berasal langsung dari berkas
 
 Pada kode di atas, setiap baris profil dosen pada matriks TF-IDF diurutkan dari bobot tertinggi ke terendah, melewati kata atau frasa yang seluruh tokennya termasuk stopword, lalu mengambil maksimal delapan fitur teratas beserta bobotnya. Ke-136 kata kunci yang tersimpan di basis data tersebut hanya dipakai untuk menampilkan ringkasan bidang keahlian pada antarmuka pengguna; saat proses rekomendasi berlangsung, perhitungan Cosine Similarity tetap membandingkan judul mahasiswa terhadap seluruh 8.332 fitur pada artefak model.
 
-## 4.3 Mekanisme Integrasi Model ke Backend
+## 4.3 Integrasi Model ke Layanan Backend
 
 Artefak model dimuat satu kali ke memori saat server FastAPI menyala melalui siklus hidup aplikasi (*lifespan*). Alur permintaan rekomendasi (POST /api/recommend) dari antarmuka pengguna hingga respons server diperlihatkan pada Gambar 4.3.
 
@@ -880,7 +888,7 @@ Halaman Informasi Sistem dibagi menjadi enam bagian utama, yaitu Permasalahan, T
 
 ---
 
-# BAB V HASIL EVALUASI, ANALISIS PERFORMA, DAN PEMBAHASAN
+# BAB V EVALUASI DAN PEMBAHASAN
 
 ## 5.1 Metode dan Metrik Evaluasi Model
 
@@ -960,7 +968,7 @@ Perbandingan capaian ketiga metrik pada Tabel 5.1 divisualisasikan pada Gambar 5
 ![Hasil Evaluasi Model SI-REKTA pada 113 Judul TA Independen](report_assets/evaluasi_model_top3.png)  
 *Gambar 5.1 Grafik Perbandingan Metrik Evaluasi Model SI-REKTA.*
 
-Penelusuran rinci terhadap seluruh 113 kueri judul TA uji menunjukkan distribusi posisi kemunculan pembimbing relevan pertama yang terkonsentrasi pada peringkat atas: tepat 53 judul (46,90%) menempatkan pembimbing aslinya pada peringkat #1, 24 judul (21,24%) pada peringkat #2, dan 13 judul (11,50%) pada peringkat #3, sehingga total 90 judul (79,65%) berhasil masuk Top-3 sementara 23 judul sisanya (20,35%) berada di luar Top-3. Untuk memposisikan capaian ketiga metrik tersebut terhadap penelitian terdahulu secara terukur, tim pengembang menyusun kajian *Systematic Literature Review* (SLR) yang mengacu pada protokol PRISMA 2020 (Page et al., 2021) terhadap 15 studi literatur terkait pencarian pakar, penugasan reviewer, dan sistem rekomendasi berbasis pemeringkatan (Zangerle & Bauer, 2022; Castells & Moffat, 2022). Rincian lengkap matriks 15 studi tersedia pada dokumen SLR yang ditautkan di Lampiran A, sedangkan analisis performa beserta rentang benchmark indikatif tiap metrik dibahas secara terpisah pada Subbab 5.2.1 hingga 5.2.3.
+Penelusuran rinci terhadap seluruh 113 kueri judul TA uji menunjukkan distribusi posisi kemunculan pembimbing relevan pertama yang terkonsentrasi pada peringkat atas: tepat 53 judul (46,90%) menempatkan pembimbing aslinya pada peringkat #1, 24 judul (21,24%) pada peringkat #2, dan 13 judul (11,50%) pada peringkat #3, sehingga total 90 judul (79,65%) berhasil masuk Top-3 sementara 23 judul sisanya (20,35%) berada di luar Top-3. Untuk memposisikan capaian ketiga metrik tersebut terhadap penelitian terdahulu secara terukur, tim pengembang menyusun kajian *Systematic Literature Review* (SLR) yang mengacu pada protokol PRISMA 2020 (Page et al., 2021) terhadap 15 studi literatur terkait pencarian pakar, penugasan reviewer, dan sistem rekomendasi berbasis pemeringkatan (Zangerle & Bauer, 2022; Castells & Moffat, 2022). Rincian lengkap matriks 15 studi tersedia pada dokumen SLR yang ditautkan pada bagian Lampiran, sedangkan analisis performa beserta rentang benchmark indikatif tiap metrik dibahas secara terpisah pada Subbab 5.2.1 hingga 5.2.3.
 
 ### 5.2.1 Analisis Performa Hit Rate@3
 
@@ -1007,7 +1015,7 @@ Nilai MRR@3 sebesar 0,6136 (61,36%) menunjukkan bahwa pembimbing relevan pertama
 
 Berdasarkan Tabel 5.4, capaian MRR@3 sebesar 0,6136 berada kuat di kategori "Baik". Pada domain pencarian pakar dan rekomendasi akademik berbasis profil publikasi, Cifariello et al. (2019) melaporkan MRR sebesar 0,347 untuk baseline TF-IDF dan 0,459 untuk metode WISER (977 kandidat), Wang et al. (2020) mencatat MRR@5 sebesar 0,5378 pada dataset DBLP, serta Bagheri et al. (2025) melaporkan MRR sebesar 0,6958 untuk baseline TF-IDF Cosine dan 0,7857 untuk pendekatan graf dan LLM (524 reviewer). Meski seluruh ketiga metrik SI-REKTA masuk kategori "Baik", seluruh pembandingan literatur pada Tabel 5.2 sampai Tabel 5.4 tetap diposisikan sebagai acuan indikatif dan bukan ambang kelayakan universal, karena nilai metrik dipengaruhi oleh jumlah kandidat (17 dosen di SI-REKTA dibanding ratusan hingga ribuan kandidat pada studi lain), jumlah pembimbing relevan per kueri, serta perbedaan batas cutoff K (Krichene & Rendle, 2022).
 
-## 5.3 Pengujian Kualitatif dan Interpretasi Hasil pada Sistem
+## 5.3 Pengujian Kualitatif pada Sistem
 
 Setelah evaluasi kuantitatif pada 113 judul uji di Subbab 5.2, dilakukan pengujian kualitatif langsung melalui halaman pencarian aplikasi web SI-REKTA untuk menginterpretasikan perilaku model saat sudah terintegrasi penuh, mulai dari istilah TF-IDF yang dikenali, urutan Top-3, kata kunci kecocokan, penanda profil publikasi, hingga aktivasi peringatan *low confidence*. Empat contoh judul (3 judul lintas bidang Sistem Informasi dan 1 judul di luar domain Sistem Informasi) diuji langsung dan dirangkum pada Tabel 5.5.
 
@@ -1140,7 +1148,7 @@ Zangerle, E., & Bauer, C. (2022). Evaluating recommender systems: Survey and fra
 
 # LAMPIRAN
 
-## Lampiran A - Daftar Tautan Repositori dan Artefak Proyek SI-REKTA
+## Daftar Tautan Repositori dan Artefak Proyek SI-REKTA
 
 Seluruh dataset awal, hasil pra-pemrosesan, notebook pelatihan dan evaluasi, kajian literatur (SLR), artefak model, berkas basis data, serta kode sumber aplikasi web SI-REKTA tersedia secara terbuka pada repositori GitHub proyek dengan rincian tautan lengkap sebagai berikut:
 
