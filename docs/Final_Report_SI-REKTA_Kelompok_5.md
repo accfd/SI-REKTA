@@ -155,7 +155,10 @@ Model menggunakan TfidfVectorizer dengan penyeragaman huruf kecil, rentang N-gra
 - Gambar 4.9 Tampilan Halaman Riwayat Pencarian SI-REKTA
 - Gambar 4.10 Tampilan Halaman Informasi Sistem SI-REKTA
 - Gambar 5.1 Grafik Perbandingan Metrik Evaluasi Model SI-REKTA
-- Gambar 5.2 Tampilan Peringatan Keyakinan Rendah pada Pengujian Judul di Luar Domain
+- Gambar 5.2 Hasil Pengujian Rekomendasi Kasus 1 Topik Mobile GIS
+- Gambar 5.3 Hasil Pengujian Rekomendasi Kasus 2 Topik Machine Learning
+- Gambar 5.4 Hasil Pengujian Rekomendasi Kasus 3 Topik Enterprise Architecture TOGAF
+- Gambar 5.5 Tampilan Peringatan Keyakinan Rendah pada Pengujian Kasus 4 di Luar Domain
 
 ---
 
@@ -1013,10 +1016,33 @@ Untuk menguji perilaku model secara kualitatif, dijalankan empat contoh judul la
 | 3 | *Perancangan Enterprise Architecture Sistem Informasi Pelayanan Rumah Sakit Menggunakan TOGAF ADM* | Tidak | **#1** Adi Arga Arifnur, M.Kom. (rumah sakit, sakit, rumah, enterprise architecture, togaf)<br>**#2** Ricky Akbar, M.Kom. (enterprise, pelayanan, rumah sakit, sakit, rumah)<br>**#3** Dwi Welly Sukma Nirad, M.T. (rumah, rumah sakit, sakit) |
 | 4 | *Pengaruh Pemberian Pupuk Organik Cair Terhadap Pertumbuhan Tanaman Cabai Merah di Lahan Kering* | **Ya (Aktif)** | Peringatan keyakinan rendah aktif (skor teratas internal 0,0452 < 0,05). Kata cocok hanya berasal dari istilah umum kegiatan pengabdian masyarakat (organik, tanaman, pupuk organik). |
 
-Hasil keempat pengujian pada Tabel 5.5 memperlihatkan tiga perilaku utama model. Pertama, fitur bigram seperti "mobile gis", "gis wisata", "machine learning", dan "enterprise architecture" menempatkan dosen yang sesuai bidangnya langsung pada peringkat #1, sebagaimana juga tercermin pada tampilan antarmuka web untuk Kasus 1 pada Gambar 4.5. Kedua, pada Kasus 2, Febby Apri Wenando, M.Eng., Ph.D. (0 TA training dan 48 publikasi) menempati peringkat #1, yang menunjukkan bahwa penggabungan data publikasi dan normalisasi L2 membantu mengatasi kondisi *cold-start* bagi dosen berstatus *publikasi-only*. Ketiga, pada Kasus 4, ambang batas skor tertinggi di bawah 0,05 mengaktifkan peringatan *low confidence* untuk judul di luar domain Sistem Informasi sehingga pengguna tidak keliru mengikuti kecocokan kata kebetulan. Tampilan peringatan keyakinan rendah pada antarmuka web saat menguji Kasus 4 diperlihatkan pada Gambar 5.2.
+Tampilan hasil pengujian rekomendasi untuk Kasus 1 pada topik Mobile GIS diperlihatkan pada Gambar 5.2.
 
-![Tampilan Peringatan Keyakinan Rendah pada Pengujian Judul di Luar Domain](report_assets/gambar_5_2_low_confidence.png)  
-*Gambar 5.2 Tampilan Peringatan Keyakinan Rendah pada Pengujian Judul di Luar Domain.*
+![Hasil Pengujian Rekomendasi Kasus 1 Topik Mobile GIS](report_assets/gambar_5_2_kasus1_mobile_gis.png)  
+*Gambar 5.2 Hasil Pengujian Rekomendasi Kasus 1 Topik Mobile GIS.*
+
+Pada Kasus 1, model mengenali frasa bigram spesifik seperti "mobile gis" dan "gis wisata" selain kata tunggal "gis", "mobile", "wisata", dan "android". Kemunculan frasa tersebut langsung menempatkan Prof. Surya Afnarius, Ph.D. pada peringkat #1 diikuti Husnil Kamil, M.T. di peringkat #2 dan Fajril Akbar, M.Sc. di peringkat #3, membuktikan bahwa ekstraksi N-Gram (1, 2) menjaga makna frasa teknis secara tepat.
+
+Selanjutnya, hasil pengujian rekomendasi untuk Kasus 2 pada topik Analisis Sentimen Machine Learning ditunjukkan pada Gambar 5.3.
+
+![Hasil Pengujian Rekomendasi Kasus 2 Topik Machine Learning](report_assets/gambar_5_3_kasus2_ml_coldstart.png)  
+*Gambar 5.3 Hasil Pengujian Rekomendasi Kasus 2 Topik Machine Learning.*
+
+Pada Kasus 2, Febby Apri Wenando, M.Eng., Ph.D. yang memiliki 0 riwayat bimbingan TA training dan 48 publikasi ilmiah (ditandai lencana Profil dari publikasi pada antarmuka) berhasil menempati peringkat #1 berkat kecocokan kata kunci "machine learning", "algoritma", dan "sentimen". Hasil ini membuktikan bahwa penggabungan data publikasi ilmiah bersama normalisasi L2 mampu mengatasi kendala *cold-start* bagi dosen berstatus *publikasi-only* sehingga tidak tergeser oleh dosen berdokumen bimbingan banyak.
+
+Pengujian Kasus 3 pada topik Enterprise Architecture berbasis TOGAF ADM ditampilkan pada Gambar 5.4.
+
+![Hasil Pengujian Rekomendasi Kasus 3 Topik Enterprise Architecture TOGAF](report_assets/gambar_5_4_kasus3_togaf_rs.png)  
+*Gambar 5.4 Hasil Pengujian Rekomendasi Kasus 3 Topik Enterprise Architecture TOGAF.*
+
+Pada Kasus 3, kecocokan istilah metode "enterprise architecture" dan "togaf" menempatkan Adi Arga Arifnur, M.Kom. secara tepat pada peringkat #1 serta Ricky Akbar, M.Kom. pada peringkat #2. Di sisi lain, terlihat pula perilaku pembobotan leksikal di mana kemunculan frasa objek penelitian ("rumah sakit") ikut mengangkat Dwi Welly Sukma Nirad, M.T. ke peringkat #3 meskipun fokus utamanya bukan TOGAF, yang sekaligus menjadi bahan analisis keterbatasan model pada Subbab 5.4.
+
+Terakhir, pengujian Kasus 4 menggunakan judul di luar domain Sistem Informasi ditampilkan pada Gambar 5.5.
+
+![Tampilan Peringatan Keyakinan Rendah pada Pengujian Kasus 4 di Luar Domain](report_assets/gambar_5_5_kasus4_low_confidence.png)  
+*Gambar 5.5 Tampilan Peringatan Keyakinan Rendah pada Pengujian Kasus 4 di Luar Domain.*
+
+Pada Kasus 4, skor Cosine Similarity tertinggi internal hanya mencapai 0,0452 (di bawah ambang batas 0,05) sehingga sistem secara otomatis menampilkan banner peringatan kuning bertuliskan Hasil Kurang Meyakinkan. Mekanisme ini melindungi pengguna agar tidak keliru mengikuti rekomendasi yang hanya terbentuk dari kecocokan kata umum kebetulan seperti "organik", "tanaman", dan "pupuk organik".
 
 ## 5.4 Analisis Kasus Gagal dan Keterbatasan Model
 
