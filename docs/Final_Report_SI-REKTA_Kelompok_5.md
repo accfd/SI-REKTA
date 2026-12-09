@@ -45,7 +45,7 @@ Kelompok 5
 
 Mahasiswa tingkat akhir Departemen Sistem Informasi (DSI) Universitas Andalas menghadapi kendala dalam menemukan calon dosen pembimbing tugas akhir yang sesuai dengan rencana topik penelitian. Informasi keahlian 17 dosen tetap DSI sebenarnya sudah tersedia pada arsip riwayat bimbingan tugas akhir dan daftar publikasi ilmiah, tetapi belum terpetakan sebagai acuan pencocokan topik sehingga mahasiswa harus menelusuri dan membandingkan ratusan judul secara manual.
 
-SI-REKTA dikembangkan sebagai sistem rekomendasi berbasis konten (*content-based filtering*) yang mengintegrasikan dua sumber data akademik (Judul_TA.csv dan Publikasi_Dosen.csv). Melalui tahapan Data Cleaning, Data Standardization, Text Preprocessing dengan kamus Hybrid Domain-Specific Academic Stopwords tanpa stemming, dan Data Integration, diperoleh 1.317 baris relasi dosen dan dokumen yang terdiri atas 707 relasi bimbingan TA (dari 623 judul TA bersih) dan 610 publikasi ilmiah untuk 17 dosen pada 4 Kelompok Keahlian. Pembagian data dilakukan secara berkelompok (*group-aware*) berbasis judul unik dengan proporsi data uji 20% dan nilai pengacakan tetap (*random state*) sebesar 42, menghasilkan 1.186 baris data training dan 131 baris data testing (113 judul TA unik) dengan 0 irisan judul identik.
+SI-REKTA dikembangkan sebagai sistem rekomendasi berbasis konten (*content-based filtering*) yang mengintegrasikan dua sumber data akademik (Judul_TA.csv dan Publikasi_Dosen.csv). Melalui tahapan Data Cleaning, Data Standardization, Text Preprocessing dengan kamus Hybrid Domain-Specific Academic Stopwords tanpa stemming, dan Data Integration, diperoleh 1.317 baris data terpadu yang terdiri atas 707 catatan bimbingan TA (dari 593 judul TA unik yang terpetakan ke 17 dosen, karena satu judul yang dibimbing dua dosen dicatat sebagai dua baris) dan 610 publikasi ilmiah untuk 17 dosen pada 4 Kelompok Keahlian. Pembagian data dilakukan secara berkelompok (*group-aware*) berbasis judul unik dengan proporsi data uji 20% dan nilai pengacakan tetap (*random state*) sebesar 42, menghasilkan 1.186 baris data training dan 131 baris data testing (113 judul TA unik) dengan 0 irisan judul identik.
 
 Model menggunakan TfidfVectorizer dengan penyeragaman huruf kecil, rentang N-gram (1, 2), frekuensi dokumen minimum 1, pembobotan TF sublinear, normalisasi L2, serta pengaturan bawaan scikit-learn (penghalusan IDF tanpa pembatasan frekuensi atas), yang menghasilkan 8.332 fitur (2.776 unigram dan 5.556 bigram). Vektor dokumen training milik setiap dosen dirata-ratakan (*mean pooling*) lalu dinormalisasi L2 untuk membentuk matriks profil berukuran 17 x 8.332. Pengujian pada 113 judul TA testing menggunakan pustaka ranx menghasilkan Hit Rate@3 sebesar 79,65%, Recall@3 sebesar 75,22%, dan MRR@3 sebesar 0,6136 (61,36%). Model tersebut kemudian diintegrasikan ke dalam aplikasi web menggunakan React, TypeScript, Vite, Tailwind CSS, FastAPI, SQLAlchemy, dan MySQL (sirekta_db).
 
@@ -414,7 +414,7 @@ for indeks, baris in ta_work.iterrows():
 Dokumen publikasi yang dipertahankan : 612
 Variasi nama pembimbing tidak cocok  : 7</pre></td></tr></table>
 
-Karena kolom pembimbing pertama dan pembimbing kedua sama-sama dipetakan, 623 judul TA bersih berkembang menjadi 707 relasi dosen-TA yang terhubung ke 17 dosen DSI. Tujuh variasi nama pembimbing dari luar daftar 17 dosen tidak dipaksakan masuk agar profil keahlian tetap sesuai dengan dosen tetap departemen.
+Karena kolom pembimbing pertama dan pembimbing kedua sama-sama dipetakan sebagai baris terpisah untuk masing-masing dosen, 623 judul TA bersih yang terpetakan ke 17 dosen tetap DSI (sebanyak 593 judul TA unik) berkembang menjadi 707 catatan bimbingan dosen-TA. Tujuh variasi nama pembimbing dari luar daftar 17 dosen tidak dipaksakan masuk agar profil keahlian tetap sesuai dengan dosen tetap departemen.
 
 ### 2.3.3 Text Preprocessing dan Hybrid Academic Stopwords
 
@@ -475,7 +475,7 @@ df_sirekta = pd.concat(
 Jumlah duplikasi yang dihapus             : 0
 Ukuran dataset akhir                      : 1317 baris x 4 kolom</pre></td></tr></table>
 
-Penggabungan kedua sumber data tersebut menghasilkan 1.317 baris relasi (707 relasi TA dan 610 publikasi) tanpa nilai kosong maupun duplikasi lintas relasi, lalu hasilnya disimpan ke Dataset_SI_REKTA_Preprocessed.csv.
+Penggabungan kedua sumber data tersebut menghasilkan 1.317 baris data terpadu (707 catatan bimbingan dari 593 judul TA unik dan 610 publikasi ilmiah) tanpa nilai kosong maupun duplikasi, lalu hasilnya disimpan ke Dataset_SI_REKTA_Preprocessed.csv.
 
 ## 2.4 Strategi Pembagian Data Training dan Testing
 
@@ -827,7 +827,7 @@ Tampilan halaman Beranda SI-REKTA diperlihatkan pada Gambar 4.4.
 ![Tampilan Halaman Beranda SI-REKTA](report_assets/gambar_4_4_beranda.png)  
 *Gambar 4.4 Tampilan Halaman Beranda SI-REKTA.*
 
-Halaman Beranda menyajikan pengantar fungsi sistem beserta ringkasan statistik data yang digunakan, meliputi 17 dosen tetap, 707 relasi riwayat bimbingan tugas akhir, dan 610 publikasi ilmiah. Pada halaman ini juga ditampilkan pratinjau hasil evaluasi model Top-3, alur singkat cara kerja rekomendasi, serta tiga contoh judul cepat yang dapat langsung dicoba pengguna menuju halaman pencarian.
+Halaman Beranda menyajikan pengantar fungsi sistem beserta ringkasan statistik data yang digunakan, meliputi 17 dosen tetap, 707 catatan bimbingan dari 593 judul tugas akhir unik, dan 610 publikasi ilmiah. Pada halaman ini juga ditampilkan pratinjau hasil evaluasi model Top-3, alur singkat cara kerja rekomendasi, serta tiga contoh judul cepat yang dapat langsung dicoba pengguna menuju halaman pencarian.
 
 Halaman utama untuk memasukkan rencana judul dan melihat hasil rekomendasi Top-3 ditunjukkan pada Gambar 4.5.
 
@@ -1026,7 +1026,7 @@ Di luar faktor teks, sebagian kasus gagal terhadap label historis juga dapat men
 
 ## 5.5 Manfaat Solusi terhadap Permasalahan
 
-Pertama, terhadap permasalahan informasi keahlian dosen yang sebelumnya tersebar pada berbagai halaman portal departemen, SI-REKTA mengintegrasikan 707 relasi bimbingan tugas akhir dan 610 publikasi ilmiah milik 17 dosen ke dalam basis data relasional MySQL serta matriks profil keahlian terpadu. Mahasiswa tidak lagi perlu menelusuri dan membandingkan halaman profil dosen satu per satu secara terpisah.
+Pertama, terhadap permasalahan informasi keahlian dosen yang sebelumnya tersebar pada berbagai halaman portal departemen, SI-REKTA mengintegrasikan 707 catatan bimbingan (dari 593 judul tugas akhir unik) dan 610 publikasi ilmiah milik 17 dosen ke dalam basis data relasional MySQL serta matriks profil keahlian terpadu. Mahasiswa tidak lagi perlu menelusuri dan membandingkan halaman profil dosen satu per satu secara terpisah.
 
 Kedua, terhadap ketiadaan alat pemetaan awal topik tugas akhir yang objektif dan cepat, capaian evaluasi resmi Hit Rate@3 sebesar 79,65% (tepat 90 dari 113 judul uji berhasil masuk Top-3) dengan *Conditional MRR* sebesar 0,7704 membuktikan bahwa sistem mampu menyaring tiga calon pembimbing yang relevan dalam hitungan detik. Penggabungan data publikasi ilmiah juga memastikan dosen baru tanpa riwayat bimbingan TA tetap terwakili secara adil dalam hasil pemeringkatan.
 
@@ -1038,7 +1038,7 @@ Ketiga, terhadap kebutuhan transparansi pertimbangan akademik tanpa menampilkan 
 
 ## 6.1 Kesimpulan
 
-1. Integrasi dua sumber data akademik (Judul_TA.csv dan Publikasi_Dosen.csv) melalui Data Cleaning, Data Standardization, Text Preprocessing dengan Hybrid Domain-Specific Academic Stopwords tanpa stemming, dan Data Integration menghasilkan 1.317 baris relasi bersih (707 relasi bimbingan TA dari 623 judul bersih dan 610 publikasi ilmiah) untuk 17 dosen tetap DSI.
+1. Integrasi dua sumber data akademik (Judul_TA.csv dan Publikasi_Dosen.csv) melalui Data Cleaning, Data Standardization, Text Preprocessing dengan Hybrid Domain-Specific Academic Stopwords tanpa stemming, dan Data Integration menghasilkan 1.317 baris data bersih yang terdiri atas 707 catatan bimbingan (dari 593 judul TA unik) dan 610 publikasi ilmiah untuk 17 dosen tetap DSI.
 2. Model TF-IDF N-Gram (1, 2) dengan pembobotan TF sublinear, penghalusan IDF, dan normalisasi L2 yang dilatih pada 1.186 dokumen training membentuk 8.332 fitur (2.776 unigram dan 5.556 bigram) serta matriks profil 17 x 8.332 melalui *mean pooling* dan normalisasi L2.
 3. Evaluasi independen menggunakan pustaka ranx pada 113 judul TA uji bebas kebocoran data menghasilkan Hit Rate@3 sebesar 79,65%, Recall@3 sebesar 75,22%, dan MRR@3 sebesar 0,6136 (61,36%).
 4. Model telah diintegrasikan ke dalam aplikasi web SI-REKTA (React, TypeScript, Tailwind CSS, FastAPI, SQLAlchemy, dan MySQL sirekta_db) dengan 7 halaman aktif, halaman profil detail dosen berbasis slug URL, mekanisme *low confidence*, serta penerapan *Zero Score Exposure*.
