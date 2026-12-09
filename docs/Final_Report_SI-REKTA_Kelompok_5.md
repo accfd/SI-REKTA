@@ -170,9 +170,9 @@ Model menggunakan TfidfVectorizer dengan penyeragaman huruf kecil, rentang N-gra
 
 Pemilihan dosen pembimbing tugas akhir (TA) merupakan tahap awal yang berpengaruh terhadap kelancaran penelitian mahasiswa tingkat akhir. Kesesuaian antara topik tugas akhir dan bidang keahlian dosen pembimbing membantu proses perumusan masalah, pemilihan metode, dan validasi teknis agar tetap terarah.
 
-Di Departemen Sistem Informasi (DSI) Fakultas Teknologi Informasi Universitas Andalas, data rekam jejak akademik dosen sebenarnya sudah tersedia secara terbuka pada website DSI dan repositori publikasi ilmiah. Berdasarkan hasil pengumpulan data dalam proyek ini, tercatat 625 baris riwayat bimbingan tugas akhir dan 614 baris publikasi ilmiah yang tersebar pada 17 dosen tetap DSI dalam empat Kelompok Keahlian (KK), yaitu Rekayasa Data dan Business Intelligence (RDBI), System Development (SD), System Enterprise (SE), serta Tata Kelola Infrastruktur Teknologi Informasi (TKITI).
+Di Departemen Sistem Informasi (DSI) Fakultas Teknologi Informasi Universitas Andalas, data rekam jejak akademik dosen sebenarnya sudah tersedia secara terbuka pada website resmi DSI (halaman arsip tugas akhir serta halaman profil masing-masing dosen). Berdasarkan hasil pengumpulan data dalam proyek ini, tercatat 625 baris riwayat bimbingan tugas akhir dan 614 baris publikasi ilmiah yang tersebar pada 17 dosen tetap DSI dalam empat Kelompok Keahlian (KK), yaitu Rekayasa Data dan Business Intelligence (RDBI), System Development (SD), System Enterprise (SE), serta Tata Kelola Infrastruktur Teknologi Informasi (TKITI).
 
-Meskipun data akademik tersebut tersedia, informasi keahlian dosen belum terpetakan dalam satu alat pencocokan berbasis topik. Mahasiswa yang hendak mengajukan judul TA masih harus membuka riwayat bimbingan dan daftar publikasi 17 dosen satu per satu, membaca ratusan judul, lalu memperkirakan sendiri dosen mana yang paling sesuai. Perbandingan kondisi saat ini (*As-Is*) dan kondisi yang diharapkan melalui SI-REKTA (*To-Be*) diringkas pada Tabel 1.1.
+Meskipun data akademik tersebut tersedia, informasi keahlian dosen belum terpetakan dalam satu alat pencocokan berbasis topik. Apabila ingin mencocokkan topik secara manual, mahasiswa harus membuka halaman riwayat bimbingan dan daftar publikasi 17 dosen satu per satu lalu membaca ratusan judul. Karena proses tersebut menyita waktu, pada praktiknya mahasiswa sering menentukan calon pembimbing berdasarkan perkiraan pribadi atau informasi dari teman tanpa menelusuri kesesuaian rekam jejak riset dosen secara sistematis. Perbandingan kondisi saat ini (*As-Is*) dan kondisi yang diharapkan melalui SI-REKTA (*To-Be*) diringkas pada Tabel 1.1.
 
 **Tabel 1.1 Perbandingan Kondisi Sebelum dan Sesudah Penerapan SI-REKTA**
 
@@ -187,8 +187,8 @@ Meskipun data akademik tersebut tersedia, informasi keahlian dosen belum terpeta
 
 Berdasarkan kondisi lapangan di atas, terdapat tiga permasalahan utama yang melatarbelakangi pengembangan SI-REKTA:
 
-1. Pencarian calon pembimbing masih dilakukan secara manual karena mahasiswa harus membuka dan membaca riwayat bimbingan TA serta publikasi ilmiah dari 17 dosen satu per satu.
-2. Proses perbandingan ratusan hingga lebih dari seribu judul dokumen untuk memahami bidang keahlian tiap dosen menyita waktu.
+1. Penelusuran kesesuaian bidang keahlian secara manual mengharuskan mahasiswa membuka riwayat bimbingan TA dan daftar publikasi 17 dosen satu per satu.
+2. Membandingkan ratusan hingga lebih dari seribu judul dokumen untuk memahami bidang keahlian tiap dosen menyita waktu, sehingga pada praktiknya banyak mahasiswa akhirnya mengajukan calon pembimbing berdasarkan perkiraan pribadi atau rekomendasi teman.
 3. Belum tersedia sistem rekomendasi terpusat yang dapat mencocokkan rencana judul TA mahasiswa ke kandidat dosen pembimbing secara otomatis.
 
 ## 1.3 Tujuan Pengembangan dan Kebutuhan Solusi
@@ -1068,7 +1068,7 @@ Selain dua pola pada Gambar 5.6 dan Gambar 5.7, model SI-REKTA masih memiliki se
 
 ## 5.5 Manfaat Solusi terhadap Permasalahan
 
-Pertama, untuk mengatasi pencarian calon pembimbing yang sebelumnya dilakukan secara manual pada halaman 17 dosen satu per satu, SI-REKTA mengintegrasikan 707 catatan bimbingan (dari 593 judul tugas akhir unik) dan 610 publikasi ilmiah ke dalam satu basis data relasional MySQL serta matriks profil keahlian terpadu. Dengan integrasi tersebut, mahasiswa tidak lagi perlu membuka banyak daftar terpisah hanya untuk memahami fokus riset setiap dosen.
+Pertama, untuk mengatasi kendala penelusuran manual pada 17 halaman dosen yang sebelumnya menyulitkan mahasiswa hingga kerap berujung pada pemilihan berdasarkan perkiraan, SI-REKTA mengintegrasikan 707 catatan bimbingan (dari 593 judul tugas akhir unik) dan 610 publikasi ilmiah ke dalam satu basis data relasional MySQL serta matriks profil keahlian terpadu. Dengan integrasi tersebut, mahasiswa tidak lagi perlu membuka banyak daftar terpisah hanya untuk memahami fokus riset setiap dosen.
 
 Kedua, terhadap permasalahan lamanya waktu yang dibutuhkan untuk membandingkan ratusan hingga lebih dari seribu judul dokumen secara manual, SI-REKTA menghadirkan model pemeringkatan berbasis TF-IDF dan Cosine Similarity yang menyaring tiga calon pembimbing teratas dalam hitungan detik. Capaian evaluasi resmi pada 113 judul uji independen berupa Hit Rate@3 sebesar 79,65% (tepat 90 dari 113 judul uji masuk Top-3), Recall@3 sebesar 75,22% (menangkap sebagian besar pembimbing relevan pada judul berpengampu tunggal maupun ganda), serta MRR@3 sebesar 0,6136 (*Conditional MRR* 0,7704) membuktikan efektivitas rekomendasi tersebut, sementara penggabungan data publikasi ilmiah memastikan dosen baru tanpa riwayat bimbingan TA tetap terwakili secara adil.
 
