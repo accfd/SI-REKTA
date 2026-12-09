@@ -206,7 +206,7 @@ Kebutuhan fungsional dan non-fungsional yang diturunkan dari tujuan tersebut dis
 | Kategori | Kebutuhan | Implementasi Aktual di SI-REKTA |
 |---|---|---|
 | Fungsional | Validasi dan input rencana judul TA | Formulir pada halaman pencarian dengan penghitung kata waktu nyata dan validasi 6-30 kata di frontend maupun backend (validasi_judul). |
-| Fungsional | Pemeringkatan Top-3 dan penjelasan kata kunci | RecommenderEngine menghitung Cosine Similarity terhadap 17 profil dan mengekstrak maksimal 5 kata_kunci_cocok. |
+| Fungsional | Pemeringkatan Top-3 dan penjelasan kata kunci | RecommenderEngine menghitung Cosine Similarity terhadap 17 profil dan mengekstrak maksimal 5 kata kunci cocok. |
 | Fungsional | Direktori dan profil detail dosen | Halaman direktori dosen (pencarian, filter 4 KK, pengurutan) dan halaman profil dosen (riwayat TA, posisi pembimbing pertama maupun kedua, dan publikasi lengkap). |
 | Fungsional | Akses pedoman TA dan riwayat pencarian | Halaman dokumen pedoman (pratinjau dan unduh PDF) serta halaman riwayat yang tersimpan pada localStorage browser. |
 | Fungsional | Transparansi metodologi dan evaluasi | Halaman informasi sistem yang memuat penjelasan metodologi dan menyinkronkan metadata dari layanan API. |
@@ -777,7 +777,7 @@ Berbeda dengan tabel tugas akhir dan publikasi yang berasal langsung dari berkas
             break
     keywords_per_dosen[nama] = cur_kw</pre></td></tr></table>
 
-Pada kode di atas, setiap baris profil dosen pada matriks TF-IDF diurutkan dari bobot tertinggi ke terendah, melewati kata atau frasa yang seluruh tokennya termasuk stopword, lalu mengambil maksimal delapan fitur teratas beserta bobotnya. Ke-136 kata kunci yang tersimpan di basis data tersebut hanya berfungsi sebagai ringkasan bidang keahlian pada antarmuka pengguna; saat proses rekomendasi berlangsung, perhitungan Cosine Similarity tetap membandingkan judul mahasiswa terhadap seluruh 8.332 fitur pada artefak model.
+Pada kode di atas, setiap baris profil dosen pada matriks TF-IDF diurutkan dari bobot tertinggi ke terendah, melewati kata atau frasa yang seluruh tokennya termasuk stopword, lalu mengambil maksimal delapan fitur teratas beserta bobotnya. Ke-136 kata kunci yang tersimpan di basis data tersebut hanya dipakai untuk menampilkan ringkasan bidang keahlian pada antarmuka pengguna; saat proses rekomendasi berlangsung, perhitungan Cosine Similarity tetap membandingkan judul mahasiswa terhadap seluruh 8.332 fitur pada artefak model.
 
 ## 4.3 Mekanisme Integrasi Model ke Backend
 
@@ -807,7 +807,7 @@ Mekanisme di atas memproses kueri menggunakan transformasi vektor tanpa melatih 
 |---|---|---|
 | POST /api/recommend | Validasi judul (6-30 kata), inferensi Top-3, kata kunci cocok, dan pengayaan metadata dosen. | Artefak Model + MySQL |
 | GET /api/dosen | Mengembalikan daftar 17 dosen, KK, jumlah TA dan publikasi, serta 8 kata kunci keahlian. | MySQL |
-| GET /api/dosen/{id}/documents | Mengembalikan seluruh daftar riwayat bimbingan TA dan publikasi untuk halaman profil dosen. | MySQL |
+| GET /api/dosen/{dosen_id}/documents | Mengembalikan seluruh daftar riwayat bimbingan TA dan publikasi untuk halaman profil dosen. | MySQL |
 | GET /api/info | Mengembalikan metadata model aktif, jumlah fitur, statistik dataset, dan hasil evaluasi. | Artefak Model + MySQL |
 | GET /api/documents (beserta stream dan download) | Daftar, pratinjau *inline* PDF, dan unduhan dokumen pedoman TA. | MySQL dan berkas PDF |
 
@@ -819,8 +819,8 @@ Antarmuka web dibangun menggunakan React, TypeScript, Vite, dan Tailwind CSS den
 
 | Rute URL | Komponen Halaman | Fitur Utama |
 |---|---|---|
-| / | BerandaPage.tsx | Hero pengantar, ringkasan statistik (17 dosen, 707 TA, 610 publikasi), pratinjau evaluasi Top-3, alur kerja, dan 3 contoh judul cepat. |
-| /cari | CariDosenPage.tsx | Input judul dengan validasi 6-30 kata, kartu Top-3 beserta kata_kunci_cocok, peringatan *low confidence*, tabel perbandingan, dan navigasi ke profil dosen sambil menjaga state hasil pencarian. |
+| / | BerandaPage.tsx | Hero pengantar, ringkasan statistik (17 dosen, 707 riwayat bimbingan TA, 610 publikasi), pratinjau evaluasi Top-3, alur kerja, dan 3 contoh judul cepat. |
+| /cari | CariDosenPage.tsx | Input judul dengan validasi 6-30 kata, kartu Top-3 beserta kata kunci cocok, peringatan *low confidence*, tabel perbandingan, dan navigasi ke profil dosen sambil menjaga state hasil pencarian. |
 | /dosen | DaftarDosenPage.tsx | Direktori 17 dosen dengan pencarian nama dan kata kunci, filter 4 KK, pengurutan (Nama, TA, Publikasi), serta klik kartu langsung ke halaman profil dosen. |
 | /dosen/:slug | ProfilDosenPage.tsx | Halaman khusus profil dosen (contoh: /dosen/prof-surya-afnarius), sorotan kata kunci cocok, tab dan pencarian internal seluruh riwayat TA serta publikasi, dan tombol salin tautan. |
 | /pedoman | DokumenPedomanPage.tsx | Pratinjau PDF langsung di browser dan unduhan pedoman tugas akhir. |
@@ -992,7 +992,7 @@ Berdasarkan Tabel 5.3, capaian Recall@3 sebesar 0,7522 berada mantap pada katego
 
 ### 5.2.3 Analisis Performa MRR@3
 
-Nilai MRR@3 sebesar 0,6136 (61,36%) mencerminkan tingginya kualitas urutan peringkat hasil rekomendasi. Dari 90 judul uji yang berhasil masuk Top-3, sebanyak 53 judul langsung menempatkan pembimbing aslinya pada peringkat #1 dan 24 judul pada peringkat #2 (total 77 dari 90 judul tepat, atau 85,56%), sementara hanya 13 judul yang berada pada peringkat #3. Apabila dihitung melalui rasio *Conditional MRR* (MRR@3 dibagi Hit Rate@3), diperoleh nilai 0,7704 yang menegaskan bahwa ketika model menemukan dosen relevan, posisi kemunculan pertamanya cenderung langsung berada sangat dekat dengan peringkat #1. Rentang benchmark interpretatif MRR@3 dari kajian SLR dirangkum pada Tabel 5.4.
+Nilai MRR@3 sebesar 0,6136 (61,36%) menunjukkan bahwa pembimbing relevan pertama umumnya muncul di peringkat awal. Dari 90 judul uji yang berhasil masuk Top-3, sebanyak 53 judul langsung menempatkan pembimbing aslinya pada peringkat #1 dan 24 judul pada peringkat #2 (total 77 dari 90 judul tepat, atau 85,56%), sementara hanya 13 judul yang berada pada peringkat #3. Apabila dihitung melalui rasio *Conditional MRR* (MRR@3 dibagi Hit Rate@3), diperoleh nilai 0,7704 yang menegaskan bahwa ketika model menemukan dosen relevan, posisi kemunculan pertamanya cenderung langsung berada sangat dekat dengan peringkat #1. Rentang benchmark interpretatif MRR@3 dari kajian SLR dirangkum pada Tabel 5.4.
 
 **Tabel 5.4 Rentang Benchmark Interpretatif MRR@3 dan Posisi SI-REKTA**
 
@@ -1044,7 +1044,7 @@ Terakhir, pengujian Kasus 4 menggunakan judul di luar domain Sistem Informasi di
 ![Tampilan Peringatan Keyakinan Rendah pada Pengujian Kasus 4 di Luar Domain](report_assets/gambar_5_5_kasus4_low_confidence.png)  
 *Gambar 5.5 Tampilan Peringatan Keyakinan Rendah pada Pengujian Kasus 4 di Luar Domain.*
 
-Pada Kasus 4, skor Cosine Similarity tertinggi internal hanya mencapai 0,0452 (di bawah ambang batas 0,05) sehingga sistem secara otomatis menampilkan banner peringatan kuning bertuliskan Hasil Kurang Meyakinkan. Mekanisme ini melindungi pengguna agar tidak keliru mengikuti rekomendasi yang hanya terbentuk dari kecocokan kata umum kebetulan seperti "organik", "tanaman", dan "pupuk organik". Secara keseluruhan, keempat pengujian kualitatif tersebut melengkapi temuan kuantitatif pada Subbab 5.2 sekaligus mengantarkan pada analisis 23 kasus gagal serta keterbatasan model pada Subbab 5.4.
+Pada Kasus 4, skor Cosine Similarity tertinggi internal hanya mencapai 0,0452 (di bawah ambang batas 0,05) sehingga sistem secara otomatis menampilkan banner peringatan kuning bertuliskan Hasil Kurang Meyakinkan. Mekanisme ini melindungi pengguna agar tidak keliru mengikuti rekomendasi yang hanya terbentuk dari kecocokan kata umum kebetulan seperti "organik", "tanaman", dan "pupuk organik". Keempat pengujian kualitatif tersebut melengkapi temuan kuantitatif pada Subbab 5.2 sekaligus mengantarkan pada analisis 23 kasus gagal serta keterbatasan model pada Subbab 5.4.
 
 ## 5.4 Analisis Kasus Gagal dan Keterbatasan Model
 
@@ -1055,7 +1055,7 @@ Kasus gagal pertama menguji judul *"Penerapan Business Intelligence Berbasis Das
 ![Hasil Pengujian Kasus Gagal 1 pada Topik Business Intelligence](report_assets/gambar_5_6_gagal1_bi_pnp.png)  
 *Gambar 5.6 Hasil Pengujian Kasus Gagal 1 pada Topik Business Intelligence.*
 
-Pada hasil pengujian Gambar 5.6, pembimbing historisnya (Dwi Welly Sukma Nirad, M.T.) berada pada peringkat #4 dengan skor internal 0,1072 sehingga tepat tergeser dari tiga rekomendasi teratas yang ditempati oleh Rahmatika Pratama Santi, M.T. (0,2982), Hasdi Putra, M.T. (0,1757), dan Ricky Akbar, M.Kom. (0,1620). Pergeseran tipis tersebut terjadi bukan karena kekeliruan topik, melainkan karena di Departemen Sistem Informasi terdapat lebih dari tiga dosen yang aktif membimbing bidang *Business Intelligence* dan *dashboard*, sementara ketiga dosen di Top-3 memiliki kepadatan bobot TF-IDF lebih tinggi pada frasa "business intelligence", "dashboard", dan "clustering". Apabila mahasiswa hanya berhenti pada tiga kartu rekomendasi untuk topik yang diminati banyak dosen, calon pembimbing relevan di peringkat #4 atau #5 berisiko terlewat dan pengajuan usulan bimbingan dapat menumpuk pada segelintir dosen teratas. Sebagai langkah konkret pada sistem saat ini, mahasiswa diarahkan melengkapi hasil Top-3 dengan menelusuri halaman Direktori Dosen menggunakan filter Kelompok Keahlian, sedangkan pada pengembangan selanjutnya sistem dapat menambahkan opsi perluasan tampilan Top-5 serta integrasi informasi kuota bimbingan agar distribusi calon pembimbing lebih merata.
+Pada hasil pengujian Gambar 5.6, pembimbing historisnya (Dwi Welly Sukma Nirad, M.T.) berada pada peringkat #4 dengan skor internal 0,1072 sehingga tepat tergeser dari tiga rekomendasi teratas yang ditempati oleh Rahmatika Pratama Santi, M.T. (0,2982), Hasdi Putra, M.T. (0,1757), dan Ricky Akbar, M.Kom. (0,1620). Pergeseran tipis tersebut terjadi karena di Departemen Sistem Informasi terdapat lebih dari tiga dosen yang aktif membimbing bidang *Business Intelligence* dan *dashboard*, sementara ketiga dosen di Top-3 memiliki kepadatan bobot TF-IDF lebih tinggi pada frasa "business intelligence", "dashboard", dan "clustering". Apabila mahasiswa hanya berhenti pada tiga kartu rekomendasi untuk topik yang diminati banyak dosen, calon pembimbing relevan di peringkat #4 atau #5 berisiko terlewat dan pengajuan usulan bimbingan dapat menumpuk pada segelintir dosen teratas. Sebagai langkah konkret pada sistem saat ini, mahasiswa diarahkan melengkapi hasil Top-3 dengan menelusuri halaman Direktori Dosen menggunakan filter Kelompok Keahlian, sedangkan pada pengembangan selanjutnya sistem dapat menambahkan opsi perluasan tampilan Top-5 serta integrasi informasi kuota bimbingan agar distribusi calon pembimbing lebih merata.
 
 Kasus gagal kedua menguji judul *"Pembangunan Sistem Informasi Pencatatan Disiplin Kegiatan Siswa pada Pondok Pesantren Modern Nurul Ikhlas Padang Panjang Berbasis Web"* yang pembimbing historis aslinya adalah Hasdi Putra, M.T., sebagaimana diperlihatkan pada Gambar 5.7.
 
@@ -1070,7 +1070,7 @@ Selain dua pola pada Gambar 5.6 dan Gambar 5.7, model SI-REKTA masih memiliki se
 
 Pertama, untuk mengatasi kendala penelusuran manual pada 17 halaman dosen yang sebelumnya menyulitkan mahasiswa hingga kerap berujung pada pemilihan berdasarkan perkiraan, SI-REKTA mengintegrasikan 707 catatan bimbingan (dari 593 judul tugas akhir unik) dan 610 publikasi ilmiah ke dalam satu basis data relasional MySQL serta matriks profil keahlian terpadu. Dengan integrasi tersebut, mahasiswa tidak lagi perlu membuka banyak daftar terpisah hanya untuk memahami fokus riset setiap dosen.
 
-Kedua, terhadap permasalahan lamanya waktu yang dibutuhkan untuk membandingkan ratusan hingga lebih dari seribu judul dokumen secara manual, SI-REKTA menghadirkan model pemeringkatan berbasis TF-IDF dan Cosine Similarity yang menyaring tiga calon pembimbing teratas dalam hitungan detik sehingga mahasiswa tidak lagi sekadar bergantung pada perkiraan pribadi atau rekomendasi teman. Capaian evaluasi resmi pada 113 judul uji independen berupa Hit Rate@3 sebesar 79,65% (tepat 90 dari 113 judul uji masuk Top-3), Recall@3 sebesar 75,22% (menangkap sebagian besar pembimbing relevan pada judul berpengampu tunggal maupun ganda), serta MRR@3 sebesar 0,6136 (*Conditional MRR* 0,7704) membuktikan efektivitas rekomendasi tersebut, sementara penggabungan data publikasi ilmiah memastikan dosen baru tanpa riwayat bimbingan TA tetap terwakili secara adil.
+Kedua, terhadap permasalahan lamanya waktu yang dibutuhkan untuk membandingkan ratusan hingga lebih dari seribu judul dokumen secara manual, SI-REKTA menggunakan model pemeringkatan berbasis TF-IDF dan Cosine Similarity yang menyaring tiga calon pembimbing teratas dalam hitungan detik sehingga mahasiswa tidak lagi sekadar bergantung pada perkiraan pribadi atau rekomendasi teman. Capaian evaluasi resmi pada 113 judul uji independen berupa Hit Rate@3 sebesar 79,65% (tepat 90 dari 113 judul uji masuk Top-3), Recall@3 sebesar 75,22% (menangkap sebagian besar pembimbing relevan pada judul berpengampu tunggal maupun ganda), serta MRR@3 sebesar 0,6136 (*Conditional MRR* 0,7704) membuktikan efektivitas rekomendasi tersebut, sementara penggabungan data publikasi ilmiah memastikan dosen baru tanpa riwayat bimbingan TA tetap terwakili secara adil.
 
 Ketiga, untuk menjawab belum tersedianya sistem rekomendasi terpusat yang mencocokkan rencana judul tugas akhir secara otomatis, SI-REKTA menyediakan aplikasi web terpadu dengan tujuh halaman aktif yang menghubungkan hasil rekomendasi Top-3 dan direktori filter 4 Kelompok Keahlian langsung ke halaman profil detail dosen. Melalui tampilan riwayat bimbingan, publikasi ilmiah, kata kunci kecocokan tanpa memaparkan skor mentah (*Zero Score Exposure*), dokumen pedoman tugas akhir, serta riwayat pencarian lokal, mahasiswa memperoleh dasar pertimbangan yang transparan dan terarah sebelum mengajukan usulan pembimbing secara resmi kepada Departemen Sistem Informasi.
 
