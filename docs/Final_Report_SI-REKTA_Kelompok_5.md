@@ -105,6 +105,9 @@ Model menggunakan TfidfVectorizer dengan penyeragaman huruf kecil, rentang N-gra
 5. [BAB V HASIL EVALUASI, ANALISIS PERFORMA, DAN PEMBAHASAN](#bab-v-hasil-evaluasi-analisis-performa-dan-pembahasan)
    - 5.1 Metode dan Metrik Evaluasi Model
    - 5.2 Hasil Evaluasi dan Analisis Performa
+     - 5.2.1 Analisis Performa Hit Rate@3
+     - 5.2.2 Analisis Performa Recall@3
+     - 5.2.3 Analisis Performa MRR@3
    - 5.3 Studi Kasus Pengujian Rekomendasi
    - 5.4 Analisis Kasus Gagal dan Keterbatasan Model
    - 5.5 Manfaat Solusi terhadap Permasalahan
@@ -131,8 +134,10 @@ Model menggunakan TfidfVectorizer dengan penyeragaman huruf kecil, rentang N-gra
 - Tabel 4.2 Daftar Endpoint REST API Backend SI-REKTA
 - Tabel 4.3 Daftar 7 Rute Aktif Antarmuka Web SI-REKTA
 - Tabel 5.1 Ringkasan Hasil Evaluasi Resmi Model pada 113 Judul TA Testing
-- Tabel 5.2 Rentang Benchmark Hasil Tinjauan Literatur dan Posisi Capaian SI-REKTA
-- Tabel 5.3 Hasil Pengujian Kualitatif pada Empat Contoh Judul
+- Tabel 5.2 Rentang Benchmark Interpretatif Hit Rate@3 dan Posisi SI-REKTA
+- Tabel 5.3 Rentang Benchmark Interpretatif Recall@3 dan Posisi SI-REKTA
+- Tabel 5.4 Rentang Benchmark Interpretatif MRR@3 dan Posisi SI-REKTA
+- Tabel 5.5 Hasil Pengujian Kualitatif pada Empat Contoh Judul
 
 ## DAFTAR GAMBAR
 
@@ -874,6 +879,22 @@ Halaman Informasi Sistem dibagi menjadi enam bagian utama, yaitu Permasalahan, T
 
 Evaluasi resmi dijalankan menggunakan 113 judul TA unik dari data testing yang tidak pernah dipakai saat pelatihan. Karena SI-REKTA merupakan sistem pemeringkatan yang menghasilkan tiga kandidat dosen teratas, evaluasi kinerja menggunakan metrik pemeringkatan pada batas Top-3 (@3), yaitu Hit Rate@3, Recall@3, dan Mean Reciprocal Rank@3 (MRR@3). Hit Rate@3 dipilih untuk mengukur seberapa sering minimal satu dosen pembimbing asli berhasil masuk ke dalam tiga rekomendasi teratas sebagai indikator keberhasilan penjajakan awal mahasiswa. Recall@3 dipilih untuk mengukur proporsi keseluruhan pembimbing relevan yang tertangkap di Top-3, mengingat sebagian judul tugas akhir memiliki dua dosen pembimbing. Sementara itu, MRR@3 digunakan untuk menilai kualitas urutan peringkat, yaitu seberapa tinggi posisi pembimbing relevan pertama yang muncul (bernilai 1,00 pada peringkat #1, 0,50 pada peringkat #2, dan 0,33 pada peringkat #3).
 
+Secara matematis, dengan himpunan seluruh kueri uji dilambangkan Q, daftar K rekomendasi teratas untuk kueri q dilambangkan TopK(q), himpunan dosen pembimbing asli untuk kueri q dilambangkan G(q), dan posisi kemunculan pertama dosen relevan pada daftar peringkat dilambangkan rank(q), formulasi ketiga metrik tersebut dituliskan sebagai berikut:
+
+$$
+\text{HR@}K = \frac{1}{|Q|} \sum_{q \in Q} \mathbb{I}\left(|\text{Top}K(q) \cap G(q)| > 0\right)
+$$
+
+$$
+\text{Recall@}K = \frac{1}{|Q|} \sum_{q \in Q} \frac{|\text{Top}K(q) \cap G(q)|}{|G(q)|}
+$$
+
+$$
+\text{MRR@}K = \frac{1}{|Q|} \sum_{q \in Q} \text{RR}(q), \quad \text{dengan } \text{RR}(q) = \begin{cases} \dfrac{1}{\text{rank}(q)} & \text{jika } \text{rank}(q) \le K \\ 0 & \text{jika tidak ditemukan} \end{cases}
+$$
+
+Pada persamaan Hit Rate@K, fungsi indikator bernilai 1 apabila irisan TopK(q) dan G(q) tidak kosong serta bernilai 0 apabila tidak ada satu pun pembimbing relevan yang masuk daftar Top-K. Pada penelitian ini batas K ditetapkan sama dengan 3 sesuai jumlah kartu rekomendasi yang ditampilkan oleh SI-REKTA.
+
 Metrik akurasi klasifikasi (*accuracy*) dan Precision@3 tidak digunakan dalam evaluasi ini. Akurasi klasifikasi kurang tepat karena sistem bertugas mengurutkan kandidat dosen, bukan memprediksi satu kelas tunggal. Adapun Precision@3 menghasilkan penalti struktural pada dataset SI-REKTA sebab setiap judul tugas akhir hanya memiliki satu atau dua dosen pembimbing asli. Untuk judul dengan satu pembimbing, meskipun model menempatkan pembimbing yang tepat pada peringkat #1, nilai maksimal Precision@3 secara matematis tetap terbatas pada 33,33% (1 dari 3 rekomendasi) atau 66,67% (2 dari 3 rekomendasi) untuk judul dengan dua pembimbing, sehingga tidak mencerminkan ketepatan rekomendasi yang sebenarnya.
 
 Pengujian ketiga metrik tersebut dijalankan memakai pustaka ranx (Bassani, 2022) dengan *Query Relevance Judgments* (Qrels, bernilai 1 untuk setiap dosen pembimbing asli pada judul uji) dan Run (skor Cosine Similarity seluruh 17 dosen) melalui potongan kode berikut:
@@ -923,62 +944,93 @@ Ringkasan nilai ketiga metrik hasil pengujian pada 113 judul TA independen disaj
 
 | Metrik Evaluasi | Nilai Resmi | Persentase | Arti Praktis |
 |---|---:|---:|---|
-| **Hit Rate@3** | 0,7965 | **79,65%** | Sekitar 90 dari 113 judul uji berhasil menempatkan minimal 1 dosen pembimbing asli di Top-3. |
+| **Hit Rate@3** | 0,7965 | **79,65%** | Tepat 90 dari 113 judul uji berhasil menempatkan minimal 1 dosen pembimbing asli di Top-3. |
 | **Recall@3** | 0,7522 | **75,22%** | Rata-rata 75,22% dari seluruh dosen pembimbing relevan berhasil tertangkap di Top-3. |
-| **MRR@3** | 0,6136 | **61,36%** | Dosen relevan pertama yang ditemukan umumnya menempati peringkat #1 atau #2. |
+| **MRR@3** | 0,6136 | **61,36%** | Dari 90 kueri yang tepat, 77 kueri (85,56%) menempatkan pembimbing relevan pada peringkat #1 atau #2. |
 
 Perbandingan capaian ketiga metrik pada Tabel 5.1 divisualisasikan pada Gambar 5.1.
 
 ![Hasil Evaluasi Model SI-REKTA pada 113 Judul TA Independen](report_assets/evaluasi_model_top3.png)  
 *Gambar 5.1 Grafik Perbandingan Metrik Evaluasi Model SI-REKTA.*
 
-Nilai Hit Rate@3 sebesar 79,65% menunjukkan hampir empat dari lima judul tugas akhir uji berhasil menemukan minimal satu pembimbing historisnya di tiga rekomendasi teratas. Jika dibandingkan dengan pemilihan acak 3 dari 17 dosen (sekitar 17,6% untuk satu pembimbing), hasil tersebut jauh lebih terarah untuk tahap penjajakan awal calon pembimbing.
+Penelusuran rinci terhadap seluruh 113 kueri judul TA uji menunjukkan distribusi posisi kemunculan pembimbing relevan pertama yang terkonsentrasi pada peringkat atas: tepat 53 judul (46,90%) menempatkan pembimbing aslinya pada peringkat #1, 24 judul (21,24%) pada peringkat #2, dan 13 judul (11,50%) pada peringkat #3, sehingga total 90 judul (79,65%) berhasil masuk Top-3 sementara 23 judul sisanya (20,35%) berada di luar Top-3. Untuk memposisikan capaian ketiga metrik tersebut terhadap penelitian terdahulu secara terukur, tim pengembang menyusun kajian *Systematic Literature Review* (SLR) yang mengacu pada protokol PRISMA 2020 (Page et al., 2021) terhadap 15 studi literatur terkait pencarian pakar, penugasan reviewer, dan sistem rekomendasi berbasis pemeringkatan (Zangerle & Bauer, 2022; Castells & Moffat, 2022). Rincian lengkap matriks 15 studi tersedia pada dokumen SLR yang ditautkan di Lampiran A, sedangkan analisis performa beserta rentang benchmark indikatif tiap metrik dibahas secara terpisah pada Subbab 5.2.1 hingga 5.2.3.
 
-Selisih sebesar 4,43 poin persentase antara Hit Rate@3 (79,65%) dan Recall@3 (75,22%) terjadi karena 113 judul uji mencakup 131 relasi pembimbingan, mengingat sebagian judul memiliki dua pembimbing. Apabila hanya satu dari dua pembimbing asli yang masuk Top-3, kueri tersebut memperoleh skor 1,00 pada Hit Rate@3 tetapi 0,50 pada Recall@3. Jarak yang cukup dekat antara kedua metrik menandakan model mampu menangkap sebagian besar pembimbing relevan pada judul yang memiliki lebih dari satu pembimbing.
+### 5.2.1 Analisis Performa Hit Rate@3
 
-Kualitas urutan peringkat juga dapat dilihat melalui rasio *Conditional MRR*, yaitu MRR@3 (0,6136) dibagi Hit Rate@3 (0,7965), yang menghasilkan nilai 0,77. Karena peringkat #1 bernilai 1,00 dan peringkat #2 bernilai 0,50, rata-rata 0,77 pada kueri yang tepat menunjukkan bahwa dosen relevan umumnya langsung muncul di posisi #1 atau #2.
+Nilai Hit Rate@3 sebesar 0,7965 (79,65%) membuktikan bahwa tepat 90 dari 113 judul tugas akhir uji berhasil menemukan minimal satu pembimbing historisnya di tiga rekomendasi teratas. Apabila dibandingkan dengan pemilihan acak 3 dari 17 dosen yang hanya memberi peluang sekitar 17,6% untuk judul dengan satu pembimbing, capaian SI-REKTA lebih dari empat kali lipat lebih terarah untuk tahap penjajakan awal calon pembimbing. Rentang benchmark interpretatif Hit Rate@3 hasil sintesis SLR beserta posisi capaian SI-REKTA dirangkum pada Tabel 5.2.
 
-Untuk memposisikan performa model terhadap penelitian terdahulu secara terukur, tim pengembang telah menyusun kajian *Systematic Literature Review* (SLR) mengacu pada protokol PRISMA 2020 (Page et al., 2021) terhadap 15 studi literatur terkait pencarian pakar, penugasan reviewer, dan sistem rekomendasi berbasis pemeringkatan (Zangerle & Bauer, 2022; Castells & Moffat, 2022). Dari sintesis 15 studi tersebut (rincian lengkap tersedia pada dokumen SLR yang ditautkan di Lampiran A), disusun rentang pembanding indikatif untuk batas Top-3 sebagaimana disajikan pada Tabel 5.2.
+**Tabel 5.2 Rentang Benchmark Interpretatif Hit Rate@3 dan Posisi SI-REKTA**
 
-**Tabel 5.2 Rentang Benchmark Hasil Tinjauan Literatur dan Posisi Capaian SI-REKTA**
+| Rentang HR@3 | Kategori Indikatif | Makna dalam Rekomendasi | Posisi SI-REKTA |
+|---|---|---|---|
+| < 0,40 | Rendah | Sistem sering gagal menemukan pembimbing historis pada tiga hasil teratas. | - |
+| 0,40-0,60 | Cukup | Sistem menemukan pembimbing pada sebagian kueri, tetapi masih banyak yang meleset. | - |
+| 0,60-0,80 | **Baik** | Sebagian besar kueri memperoleh sekurang-kurangnya satu dosen relevan di Top-3. | **0,7965 (batas atas)** |
+| > 0,80 | Sangat Baik | Hampir seluruh kueri memperoleh minimal satu dosen relevan di Top-3. | - |
 
-| Metrik Evaluasi | Rendah | Cukup | Baik | Sangat Baik | Capaian SI-REKTA | Kategori Indikatif |
-|---|---|---|---|---|---:|---|
-| **Hit Rate@3** | < 0,40 | 0,40-0,60 | 0,60-0,80 | > 0,80 | **0,7965** | **Baik (batas atas)** |
-| **Recall@3** | < 0,40 | 0,40-0,60 | 0,60-0,80 | > 0,80 | **0,7522** | **Baik** |
-| **MRR@3** | < 0,30 | 0,30-0,50 | 0,50-0,70 | > 0,70 | **0,6136** | **Baik** |
+Berdasarkan Tabel 5.2, capaian Hit Rate@3 SI-REKTA sebesar 0,7965 berada tepat di batas atas kategori "Baik" dan hanya terpaut 0,0035 dari kategori "Sangat Baik". Sebagai pembanding literatur, Ludewig dan Jannach (2018) melaporkan HR@3 di kisaran 0,414 pada algoritma S-SKNN untuk rekomendasi berbasis sesi, sedangkan Tang et al. (2020) menunjukkan bahwa evaluasi Hit@K sangat relevan pada skenario pencarian pakar dengan jumlah kandidat terbatas (sekitar 15 kandidat per kueri, mendekati 17 dosen pada SI-REKTA).
 
-Berdasarkan Tabel 5.2, ketiga metrik evaluasi SI-REKTA masuk dalam kategori "Baik" dengan rincian pembandingan per metrik sebagai berikut. Pada metrik Hit Rate@3, capaian SI-REKTA sebesar 0,7965 berada tepat di batas atas rentang "Baik" (0,60-0,80) dan nyaris menyentuh kategori "Sangat Baik"; sebagai gambaran, studi rekomendasi berbasis ranking oleh Ludewig dan Jannach (2018) melaporkan HR@3 di kisaran 0,414 pada domain sesi, sementara Tang et al. (2020) menunjukkan bahwa evaluasi Hit@K sangat relevan pada skenario pencarian pakar dengan jumlah kandidat terbatas (~15 kandidat per kueri, mendekati 17 dosen pada SI-REKTA). Pada metrik Recall@3, capaian 0,7522 juga mantap di kategori "Baik" (0,60-0,80), kompetitif terhadap studi rekomendasi akademik dengan lebih dari satu item relevan seperti Jeong et al. (2020) yang memperoleh Recall@5 sebesar 0,6736 (dataset AAN) dan 0,4864 (FullTextPeerRead), meskipun lebih rendah dibanding Li et al. (2023) sebesar 0,95-0,96 yang hanya menguji satu item relevan per kueri.
+### 5.2.2 Analisis Performa Recall@3
 
-Sementara itu, pada metrik MRR@3, capaian SI-REKTA sebesar 0,6136 berada di rentang "Baik" (0,50-0,70). Pada domain pencarian pakar dan rekomendasi dokumen akademik berbasis profil publikasi, Cifariello et al. (2019) melaporkan MRR sebesar 0,347 untuk baseline TF-IDF dan 0,459 untuk metode WISER (977 kandidat), Wang et al. (2020) mencatat MRR@5 sebesar 0,5378 pada dataset DBLP, serta Bagheri et al. (2025) melaporkan MRR sebesar 0,6958 untuk baseline TF-IDF Cosine dan 0,7857 untuk pendekatan graf dan LLM (524 reviewer). Meski demikian, seluruh perbandingan literatur ini tetap diposisikan sebagai acuan indikatif dan bukan ambang kelayakan universal, karena nilai metrik dipengaruhi oleh jumlah kandidat (17 dosen di SI-REKTA dibanding ratusan hingga ribuan kandidat pada studi lain), jumlah pembimbing relevan per kueri, serta perbedaan batas cutoff K (Krichene & Rendle, 2022).
+Nilai Recall@3 sebesar 0,7522 (75,22%) terpaut 4,43 poin persentase dari Hit Rate@3 (79,65%). Perbedaan tersebut dijelaskan secara eksak oleh komposisi label uji: dari 113 judul uji yang mencakup 131 relasi pembimbingan, terdapat 95 judul dengan satu pembimbing (74 tepat di Top-3 dan 21 meleset) serta 18 judul dengan dua pembimbing (6 judul menemukan kedua pembimbing sekaligus di Top-3, 10 judul menemukan satu dari dua pembimbing, dan 2 judul meleset). Kesepuluh judul berpengampu ganda yang baru menangkap satu pembimbing tersebut memperoleh skor 1,00 pada Hit Rate@3 tetapi 0,50 pada Recall@3, sehingga menghasilkan selisih eksak sebesar 5/113 atau 4,43 poin persentase. Rentang benchmark interpretatif Recall@3 dari kajian SLR disajikan pada Tabel 5.3.
+
+**Tabel 5.3 Rentang Benchmark Interpretatif Recall@3 dan Posisi SI-REKTA**
+
+| Rentang Recall@3 | Kategori Indikatif | Makna dalam Rekomendasi | Posisi SI-REKTA |
+|---|---|---|---|
+| < 0,40 | Rendah | Sebagian besar pembimbing relevan belum berhasil ditemukan di Top-3. | - |
+| 0,40-0,60 | Cukup | Sebagian pembimbing ditemukan, tetapi kelengkapan rekomendasi masih terbatas. | - |
+| 0,60-0,80 | **Baik** | Sebagian besar pembimbing historis berhasil ditangkap pada Top-3. | **0,7522** |
+| > 0,80 | Sangat Baik | Hampir seluruh pembimbing relevan berhasil ditemukan pada Top-3. | - |
+
+Berdasarkan Tabel 5.3, capaian Recall@3 sebesar 0,7522 berada mantap pada kategori "Baik". Dalam literatur rekomendasi akademik dengan lebih dari satu item relevan, Jeong et al. (2020) melaporkan Recall@5 sebesar 0,6736 pada dataset AAN dan 0,4864 pada FullTextPeerRead, sedangkan Hadhiatma et al. (2023) melaporkan Recall@25 sebesar 0,359 pada korpus DBLP berskala besar. Adapun Li et al. (2023) memang memperoleh Recall@3 sebesar 0,95-0,96 pada konten pendidikan, tetapi pengujian tersebut hanya memiliki satu item relevan per kueri sehingga secara struktural lebih mudah mencapai kelengkapan penuh dibanding skenario satu atau dua pembimbing pada SI-REKTA.
+
+### 5.2.3 Analisis Performa MRR@3
+
+Nilai MRR@3 sebesar 0,6136 (61,36%) mencerminkan tingginya kualitas urutan peringkat hasil rekomendasi. Dari 90 judul uji yang berhasil masuk Top-3, sebanyak 53 judul langsung menempatkan pembimbing aslinya pada peringkat #1 dan 24 judul pada peringkat #2 (total 77 dari 90 judul tepat, atau 85,56%), sementara hanya 13 judul yang berada pada peringkat #3. Apabila dihitung melalui rasio *Conditional MRR* (MRR@3 dibagi Hit Rate@3), diperoleh nilai 0,7704 yang menegaskan bahwa ketika model menemukan dosen relevan, posisi kemunculan pertamanya cenderung langsung berada sangat dekat dengan peringkat #1. Rentang benchmark interpretatif MRR@3 dari kajian SLR dirangkum pada Tabel 5.4.
+
+**Tabel 5.4 Rentang Benchmark Interpretatif MRR@3 dan Posisi SI-REKTA**
+
+| Rentang MRR@3 | Kategori Indikatif | Makna dalam Rekomendasi | Posisi SI-REKTA |
+|---|---|---|---|
+| < 0,30 | Rendah | Hasil relevan pertama jarang muncul pada posisi awal rekomendasi. | - |
+| 0,30-0,50 | Cukup | Hasil relevan ditemukan, tetapi sering berada pada posisi peringkat bawah. | - |
+| 0,50-0,70 | **Baik** | Hasil relevan pertama cenderung muncul pada posisi awal (peringkat #1 atau #2). | **0,6136** |
+| > 0,70 | Sangat Baik | Hasil relevan pertama umumnya berada sangat dekat dengan peringkat #1. | - |
+
+Berdasarkan Tabel 5.4, capaian MRR@3 sebesar 0,6136 berada kuat di kategori "Baik". Pada domain pencarian pakar dan rekomendasi akademik berbasis profil publikasi, Cifariello et al. (2019) melaporkan MRR sebesar 0,347 untuk baseline TF-IDF dan 0,459 untuk metode WISER (977 kandidat), Wang et al. (2020) mencatat MRR@5 sebesar 0,5378 pada dataset DBLP, serta Bagheri et al. (2025) melaporkan MRR sebesar 0,6958 untuk baseline TF-IDF Cosine dan 0,7857 untuk pendekatan graf dan LLM (524 reviewer). Meski seluruh ketiga metrik SI-REKTA masuk kategori "Baik", seluruh pembandingan literatur pada Tabel 5.2 sampai Tabel 5.4 tetap diposisikan sebagai acuan indikatif dan bukan ambang kelayakan universal, karena nilai metrik dipengaruhi oleh jumlah kandidat (17 dosen di SI-REKTA dibanding ratusan hingga ribuan kandidat pada studi lain), jumlah pembimbing relevan per kueri, serta perbedaan batas cutoff K (Krichene & Rendle, 2022).
 
 ## 5.3 Studi Kasus Pengujian Rekomendasi
 
-Untuk menguji perilaku model secara kualitatif, dijalankan empat contoh judul langsung pada mesin rekomendasi (3 judul lintas bidang Sistem Informasi dan 1 judul di luar domain Sistem Informasi). Hasilnya dirangkum pada Tabel 5.3.
+Untuk menguji perilaku model secara kualitatif, dijalankan empat contoh judul langsung pada mesin rekomendasi (3 judul lintas bidang Sistem Informasi dan 1 judul di luar domain Sistem Informasi). Hasilnya dirangkum pada Tabel 5.5.
 
-**Tabel 5.3 Hasil Pengujian Kualitatif pada Empat Contoh Judul**
+**Tabel 5.5 Hasil Pengujian Kualitatif pada Empat Contoh Judul**
 
 | No | Judul Masukan | *Low Confidence* | Rekomendasi Top-3 dan Kata Kunci Cocok |
 |---|---|---|---|
-| 1 | *Pembangunan Aplikasi Mobile GIS Wisata Sejarah Provinsi Sumatera Barat Berbasis Android* | False | **#1** Prof. Surya Afnarius, Ph.D. (gis, mobile, wisata, mobile gis, gis wisata)<br>**#2** Husnil Kamil, M.T. (mobile, android, wisata)<br>**#3** Fajril Akbar, M.Sc. (gis, mobile, wisata, gis wisata, mobile gis) |
-| 2 | *Analisis Sentimen Opini Publik Mengenai Kebijakan Kampus Menggunakan Algoritma Machine Learning* | False | **#1** Febby Apri Wenando, M.Eng., Ph.D. (learning, machine learning, machine, algoritma, sentimen)<br>**#2** Ullya Mega Wahyuni, M.Kom. (learning, machine learning, machine)<br>**#3** Hasdi Putra, M.T. (learning, machine learning, machine, algoritma, kebijakan) |
-| 3 | *Perancangan Enterprise Architecture Sistem Informasi Pelayanan Rumah Sakit Menggunakan TOGAF ADM* | False | **#1** Adi Arga Arifnur, M.Kom. (rumah sakit, sakit, rumah, enterprise architecture, togaf)<br>**#2** Ricky Akbar, M.Kom. (enterprise, pelayanan, rumah sakit, sakit, rumah)<br>**#3** Dwi Welly Sukma Nirad, M.T. (rumah, rumah sakit, sakit) |
-| 4 | *Pengaruh Pemberian Pupuk Organik Cair Terhadap Pertumbuhan Tanaman Cabai Merah di Lahan Kering* | **True** | Peringatan keyakinan rendah aktif (skor teratas internal 0,0452 < 0,05). Kata cocok hanya berasal dari istilah umum kegiatan pengabdian masyarakat (organik, tanaman, pupuk organik). |
+| 1 | *Pembangunan Aplikasi Mobile GIS Wisata Sejarah Provinsi Sumatera Barat Berbasis Android* | Tidak | **#1** Prof. Surya Afnarius, Ph.D. (gis, mobile, wisata, mobile gis, gis wisata)<br>**#2** Husnil Kamil, M.T. (mobile, android, wisata)<br>**#3** Fajril Akbar, M.Sc. (gis, mobile, wisata, gis wisata, mobile gis) |
+| 2 | *Analisis Sentimen Opini Publik Mengenai Kebijakan Kampus Menggunakan Algoritma Machine Learning* | Tidak | **#1** Febby Apri Wenando, M.Eng., Ph.D. (learning, machine learning, machine, algoritma, sentimen)<br>**#2** Ullya Mega Wahyuni, M.Kom. (learning, machine learning, machine)<br>**#3** Hasdi Putra, M.T. (learning, machine learning, machine, algoritma, kebijakan) |
+| 3 | *Perancangan Enterprise Architecture Sistem Informasi Pelayanan Rumah Sakit Menggunakan TOGAF ADM* | Tidak | **#1** Adi Arga Arifnur, M.Kom. (rumah sakit, sakit, rumah, enterprise architecture, togaf)<br>**#2** Ricky Akbar, M.Kom. (enterprise, pelayanan, rumah sakit, sakit, rumah)<br>**#3** Dwi Welly Sukma Nirad, M.T. (rumah, rumah sakit, sakit) |
+| 4 | *Pengaruh Pemberian Pupuk Organik Cair Terhadap Pertumbuhan Tanaman Cabai Merah di Lahan Kering* | **Ya (Aktif)** | Peringatan keyakinan rendah aktif (skor teratas internal 0,0452 < 0,05). Kata cocok hanya berasal dari istilah umum kegiatan pengabdian masyarakat (organik, tanaman, pupuk organik). |
 
-Hasil keempat pengujian pada Tabel 5.3 memperlihatkan tiga perilaku utama model. Pertama, fitur bigram seperti "mobile gis", "gis wisata", "machine learning", dan "enterprise architecture" menempatkan dosen yang sesuai bidangnya langsung pada peringkat #1. Kedua, pada Kasus 2, Febby Apri Wenando, M.Eng., Ph.D. (0 TA training dan 48 publikasi) menempati peringkat #1, yang menunjukkan bahwa penggabungan data publikasi dan normalisasi L2 membantu mengatasi kondisi *cold-start* bagi dosen berstatus *publikasi-only*. Ketiga, pada Kasus 4, ambang batas skor tertinggi di bawah 0,05 mengaktifkan peringatan *low confidence* untuk judul di luar domain Sistem Informasi sehingga pengguna tidak keliru mengikuti kecocokan kata kebetulan. Tampilan peringatan keyakinan rendah pada antarmuka web saat menguji Kasus 4 diperlihatkan pada Gambar 5.2.
+Hasil keempat pengujian pada Tabel 5.5 memperlihatkan tiga perilaku utama model. Pertama, fitur bigram seperti "mobile gis", "gis wisata", "machine learning", dan "enterprise architecture" menempatkan dosen yang sesuai bidangnya langsung pada peringkat #1, sebagaimana juga tercermin pada tampilan antarmuka web untuk Kasus 1 pada Gambar 4.5. Kedua, pada Kasus 2, Febby Apri Wenando, M.Eng., Ph.D. (0 TA training dan 48 publikasi) menempati peringkat #1, yang menunjukkan bahwa penggabungan data publikasi dan normalisasi L2 membantu mengatasi kondisi *cold-start* bagi dosen berstatus *publikasi-only*. Ketiga, pada Kasus 4, ambang batas skor tertinggi di bawah 0,05 mengaktifkan peringatan *low confidence* untuk judul di luar domain Sistem Informasi sehingga pengguna tidak keliru mengikuti kecocokan kata kebetulan. Tampilan peringatan keyakinan rendah pada antarmuka web saat menguji Kasus 4 diperlihatkan pada Gambar 5.2.
 
 ![Tampilan Peringatan Keyakinan Rendah pada Pengujian Judul di Luar Domain](report_assets/gambar_5_2_low_confidence.png)  
 *Gambar 5.2 Tampilan Peringatan Keyakinan Rendah pada Pengujian Judul di Luar Domain.*
 
 ## 5.4 Analisis Kasus Gagal dan Keterbatasan Model
 
-Sekitar 20,35% atau sekitar 23 dari 113 judul uji belum menempatkan pembimbing aslinya pada Top-3. Penyebab utamanya berasal dari sifat pencocokan leksikal pada TF-IDF yang tidak mengenali sinonim berbeda ejaan maupun istilah baru di luar 8.332 fitur training (*Out-of-Vocabulary*). Karena belum tersedia mekanisme koreksi ejaan otomatis, kesalahan ketik (*typo*) pada kata kunci utama di masukan pengguna juga berpotensi membuat istilah tersebut tidak dikenali model. Selain itu, judul yang terlalu umum atau lintas bidang beririsan dengan banyak dosen sehingga pembimbing asli mudah bergeser ke peringkat #4 atau #5. Sebagai contoh nyata pada data uji, judul *"Pembangunan Sistem Informasi Absensi Karyawan Berbasis Geolokasi dan Device Binding Serta Manajemen Cuti Multi-Level Approval"* milik Afriyanti Dwi Kartika, S.Pd., M.T. tergeser keluar dari Top-3 oleh dosen dengan dokumen pengembangan aplikasi web yang lebih padat (Husnil Kamil, Ricky Akbar, dan Haris Suryamen). Contoh lainnya, judul *"Penerapan Business Intelligence Berbasis Dashboard Dengan Fitur Clustering Untuk Analisis dan Visualisasi Data Tingkat Publikasi Dosen di Politeknik Negeri Padang (PNP)"* milik Dwi Welly Sukma Nirad, M.T. tergeser oleh dosen yang memiliki lebih banyak rekam jejak topik Business Intelligence dan dashboard (Rahmatika Pratama Santi, Hasdi Putra, dan Ricky Akbar). Pola serupa terlihat pada Kasus 3 Tabel 5.3, di mana istilah objek penelitian ("rumah sakit") mengangkat dosen dari bidang Business Intelligence dan Sistem Pendukung Keputusan ke peringkat #3 meskipun metode yang dipakai adalah TOGAF.
+Sebanyak 20,35% atau tepat 23 dari 113 judul uji belum menempatkan pembimbing aslinya pada Top-3. Penyebab utamanya berasal dari sifat pencocokan leksikal pada TF-IDF yang tidak mengenali sinonim berbeda ejaan maupun istilah baru di luar 8.332 fitur training (*Out-of-Vocabulary*). Karena belum tersedia mekanisme koreksi ejaan otomatis, kesalahan ketik (*typo*) pada kata kunci utama di masukan pengguna juga berpotensi membuat istilah tersebut tidak dikenali model. Selain itu, judul yang terlalu umum atau lintas bidang beririsan dengan banyak dosen sehingga pembimbing asli mudah bergeser ke peringkat #4 atau #5. Sebagai contoh nyata pada data uji, judul *"Pembangunan Sistem Informasi Absensi Karyawan Berbasis Geolokasi dan Device Binding Serta Manajemen Cuti Multi-Level Approval"* milik Afriyanti Dwi Kartika, S.Pd., M.T. tergeser keluar dari Top-3 oleh dosen dengan dokumen pengembangan aplikasi web yang lebih padat (Husnil Kamil, Ricky Akbar, dan Haris Suryamen). Contoh lainnya, judul *"Penerapan Business Intelligence Berbasis Dashboard Dengan Fitur Clustering Untuk Analisis dan Visualisasi Data Tingkat Publikasi Dosen di Politeknik Negeri Padang (PNP)"* milik Dwi Welly Sukma Nirad, M.T. tergeser oleh dosen yang memiliki lebih banyak rekam jejak topik Business Intelligence dan dashboard (Rahmatika Pratama Santi, Hasdi Putra, dan Ricky Akbar). Pola serupa terlihat pada Kasus 3 Tabel 5.5, di mana istilah objek penelitian ("rumah sakit") mengangkat dosen dari bidang Business Intelligence dan Sistem Pendukung Keputusan ke peringkat #3 meskipun metode yang dipakai adalah TOGAF.
 
 Di luar faktor teks, sebagian kasus gagal terhadap label historis juga dapat mencerminkan kondisi pemilihan pembimbing di masa lalu sebelum adanya sistem rekomendasi. Pada praktiknya, mahasiswa kerap mengajukan calon pembimbing tanpa menelusuri kesesuaian topik bimbingan maupun publikasi dosen secara sistematis, melainkan berdasarkan perkiraan pribadi, rekomendasi teman, atau pembagian kuota dan pemerataan beban kerja departemen. Dengan demikian, perbedaan antara rekomendasi model dan label pembimbing historis tidak selalu menunjukkan kekeliruan model, melainkan dapat mengindikasikan adanya dosen lain yang rekam jejak topiknya lebih dekat dengan judul tersebut. Selain itu, ketimpangan jumlah dokumen masih menyisakan perbedaan cakupan kosakata, sebab dosen dengan 8-10 dokumen memiliki minimal 124 fitur aktif sedangkan dosen berdokumen banyak mencapai 2.171 fitur aktif. Karena sistem hanya mengolah kemiripan teks judul, SI-REKTA juga tidak memantau kuota bimbingan, kesediaan dosen, maupun keputusan resmi komisi tugas akhir.
 
 ## 5.5 Manfaat Solusi terhadap Permasalahan
 
-Berdasarkan hasil evaluasi kuantitatif, uji studi kasus, dan implementasi aplikasi web, SI-REKTA menjawab secara langsung ketiga permasalahan dan tujuan pengembangan yang dirumuskan pada Bab I. Pertama, pengintegrasian 707 relasi bimbingan TA dan 610 publikasi ilmiah milik 17 dosen ke dalam basis data relasional serta matriks profil keahlian menghilangkan kebutuhan mahasiswa menelusuri halaman terpisah satu per satu. Kedua, capaian Hit Rate@3 sebesar 79,65% (sekitar 90 dari 113 judul uji langsung tepat di Top-3) dan *Conditional MRR* sebesar 0,77 menunjukkan bahwa mahasiswa dapat menyaring tiga calon pembimbing yang relevan dalam hitungan detik tanpa membandingkan ratusan judul secara manual. Ketiga, keberadaan halaman profil detail dosen yang terhubung langsung dari hasil rekomendasi maupun direktori dosen, dilengkapi kata kunci keahlian, dokumen pedoman TA, dan riwayat pencarian lokal, memberikan dasar pertimbangan yang transparan bagi mahasiswa sebelum mengajukan usulan pembimbing secara resmi ke departemen.
+Pertama, terhadap permasalahan informasi keahlian dosen yang sebelumnya tersebar pada berbagai halaman portal departemen, SI-REKTA mengintegrasikan 707 relasi bimbingan tugas akhir dan 610 publikasi ilmiah milik 17 dosen ke dalam basis data relasional MySQL serta matriks profil keahlian terpadu. Mahasiswa tidak lagi perlu menelusuri dan membandingkan halaman profil dosen satu per satu secara terpisah.
+
+Kedua, terhadap ketiadaan alat pemetaan awal topik tugas akhir yang objektif dan cepat, capaian evaluasi resmi Hit Rate@3 sebesar 79,65% (tepat 90 dari 113 judul uji berhasil masuk Top-3) dengan *Conditional MRR* sebesar 0,7704 membuktikan bahwa sistem mampu menyaring tiga calon pembimbing yang relevan dalam hitungan detik. Penggabungan data publikasi ilmiah juga memastikan dosen baru tanpa riwayat bimbingan TA tetap terwakili secara adil dalam hasil pemeringkatan.
+
+Ketiga, terhadap kebutuhan transparansi pertimbangan akademik tanpa menampilkan skor mentah yang rawan disalahartikan, integrasi halaman profil detail dosen, kata kunci kecocokan, direktori dosen berbasis filter 4 Kelompok Keahlian, dokumen pedoman TA, serta riwayat pencarian lokal memberikan landasan eksplorasi yang jelas bagi mahasiswa sebelum mengajukan usulan pembimbing secara resmi kepada Departemen Sistem Informasi.
 
 ---
 
@@ -1008,6 +1060,8 @@ Bassani, E. (2022). ranx: A blazing-fast Python library for ranking evaluation a
 Castells, P., & Moffat, A. (2022). Offline recommender system evaluation: Challenges and new directions. *AI Magazine*, 43, 225-238. https://doi.org/10.1002/aaai.12051
 
 Cifariello, P., Ferragina, P., & Ponza, M. (2019). WISER: A semantic approach for expert finding in academia based on entity linking. *Information Systems*, 82, 1-16. https://doi.org/10.1016/j.is.2018.12.003
+
+Hadhiatma, A., Azhari, A., & Suyanto, Y. (2023). A Scientific Paper Recommendation Framework Based on Multi-Topic Communities and Modified PageRank. *IEEE Access*, 11, 25303-25317. https://doi.org/10.1109/access.2023.3251189
 
 Jeong, C., Jang, S., Park, E., & Choi, S. (2020). A context-aware citation recommendation model with BERT and graph convolutional networks. *Scientometrics*, 124, 1907-1922. https://doi.org/10.1007/s11192-020-03561-y
 
