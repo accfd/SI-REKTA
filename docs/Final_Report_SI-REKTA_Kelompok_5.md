@@ -1140,35 +1140,26 @@ Zangerle, E., & Bauer, C. (2022). Evaluating recommender systems: Survey and fra
 
 # LAMPIRAN
 
-## Lampiran A - Tautan Repositori dan Struktur Berkas Proyek
+## Lampiran A - Daftar Tautan Repositori dan Artefak Proyek SI-REKTA
 
-- **Repositori GitHub:** https://github.com/accfd/SI-REKTA
-- **Dokumen Systematic Literature Review (SLR):** `docs/SIREKTA_SLR.md` (https://github.com/accfd/SI-REKTA/blob/main/docs/SIREKTA_SLR.md)
-- **Notebook Pelatihan & Evaluasi:** `docs/SIREKTA.ipynb`
-- **Artefak Model:** `model/vectorizer.joblib`, `model/matriks_tfidf_profil_dosen.npz`, `model/daftar_profil_dosen.csv`, `model/daftar_profil_dosen.json`, `model/metadata_model.json`
-- **Database:** `generate_sql.py` dan `sirekta.sql`
-- **Backend:** `backend/app/main.py`, `backend/app/recommender.py`, `backend/app/preprocessor.py`, `backend/app/models.py`, `backend/app/schemas.py`
-- **Frontend:** `frontend/src/App.tsx`, `frontend/src/services/api.ts`, `frontend/src/utils/lecturerSlug.ts`, serta 7 halaman di `frontend/src/pages/`
+Seluruh dataset awal, hasil pra-pemrosesan, notebook pelatihan dan evaluasi, kajian literatur (SLR), artefak model, berkas basis data, serta kode sumber aplikasi web SI-REKTA tersedia secara terbuka pada repositori GitHub proyek dengan rincian tautan lengkap sebagai berikut:
 
-## Lampiran B - Ringkasan `model/metadata_model.json`
-
-<table><tr><td><pre>{
-  "nama_model": "SI-REKTA",
-  "metode_pembobotan": "TF-IDF",
-  "metode_pemeringkatan": "Cosine Similarity",
-  "jumlah_dosen": 17,
-  "jumlah_fitur_tfidf": 8332,
-  "bentuk_matriks_profil": [17, 8332],
-  "random_state": 42,
-  "proporsi_target_testing_judul_ta": 0.2,
-  "jumlah_publikasi_training": 610,
-  "jumlah_publikasi_testing": 0,
-  "jumlah_judul_ta_training": 480,
-  "jumlah_judul_ta_testing": 113,
-  "jumlah_kueri_evaluasi": 113,
-  "metrik_evaluasi": {
-    "Hit Rate@3": 0.7965,
-    "Recall@3": 0.7522,
-    "MRR@3": 0.6136
-  }
-}</pre></td></tr></table>
+| Komponen | Tautan GitHub Lengkap | Keterangan |
+|---|---|---|
+| Repositori Utama SI-REKTA | https://github.com/accfd/SI-REKTA | Repositori utama seluruh kode, data, model, dan dokumentasi proyek Kelompok 5. |
+| Dataset Awal Riwayat Tugas Akhir | https://github.com/accfd/SI-REKTA/blob/main/docs/Judul_TA.csv | Data mentah 625 baris riwayat bimbingan TA dari website resmi DSI. |
+| Dataset Awal Publikasi Ilmiah Dosen | https://github.com/accfd/SI-REKTA/blob/main/docs/Publikasi_Dosen.csv | Data mentah 614 baris publikasi ilmiah 17 dosen tetap DSI. |
+| Dataset Terintegrasi Hasil Pra-pemrosesan | https://github.com/accfd/SI-REKTA/blob/main/docs/Dataset_SI_REKTA_Preprocessed.csv | Dataset bersih hasil integrasi (1.317 baris: 707 catatan bimbingan dan 610 publikasi). |
+| Notebook Pelatihan dan Evaluasi Model | https://github.com/accfd/SI-REKTA/blob/main/docs/SIREKTA.ipynb | Alur lengkap EDA, pra-pemrosesan, pemodelan TF-IDF, dan evaluasi ranx. |
+| Dokumen Systematic Literature Review | https://github.com/accfd/SI-REKTA/blob/main/docs/SIREKTA_SLR.md | Kajian benchmark 15 studi literatur untuk Hit Rate@K, Recall@K, dan MRR@K. |
+| Dokumen Spesifikasi Kebutuhan Perangkat Lunak | https://github.com/accfd/SI-REKTA/blob/main/docs/SIREKTA_SRS.md | Spesifikasi kebutuhan fungsional, non-fungsional, dan aturan Zero Score Exposure. |
+| Artefak TF-IDF Vectorizer | https://github.com/accfd/SI-REKTA/blob/main/model/vectorizer.joblib | Objek TfidfVectorizer terlatih berisi kamus 8.332 fitur dan bobot IDF. |
+| Artefak Matriks Profil 17 Dosen | https://github.com/accfd/SI-REKTA/blob/main/model/matriks_tfidf_profil_dosen.npz | Matriks sparse 17 x 8.332 hasil mean pooling dan normalisasi L2. |
+| Daftar Profil Dosen Format CSV | https://github.com/accfd/SI-REKTA/blob/main/model/daftar_profil_dosen.csv | Urutan indeks 17 dosen dan ringkasan jumlah dokumen training dalam CSV. |
+| Daftar Profil Dosen Format JSON | https://github.com/accfd/SI-REKTA/blob/main/model/daftar_profil_dosen.json | Referensi pemetaan indeks baris profil dosen untuk layanan backend. |
+| Metadata dan Metrik Resmi Model | https://github.com/accfd/SI-REKTA/blob/main/model/metadata_model.json | Ringkasan konfigurasi model, random state 42, dan hasil evaluasi ranx. |
+| Skrip Pembangkit Basis Data | https://github.com/accfd/SI-REKTA/blob/main/generate_sql.py | Skrip Python pembangkit 10 tabel 3NF dan ekstraksi 136 kata kunci dosen. |
+| Berkas SQL Database MySQL | https://github.com/accfd/SI-REKTA/blob/main/sirekta.sql | Skema dan data lengkap basis data relasional sirekta_db (10 tabel 3NF). |
+| Kode Sumber Backend FastAPI | https://github.com/accfd/SI-REKTA/tree/main/backend/app | Layanan REST API, modul preprocessor, RecommenderEngine, dan model SQLAlchemy. |
+| Kode Sumber Frontend React dan TypeScript | https://github.com/accfd/SI-REKTA/tree/main/frontend/src | Implementasi tujuh halaman aktif antarmuka web SI-REKTA dan layanan API. |
+| Direktori Aset Gambar Laporan | https://github.com/accfd/SI-REKTA/tree/main/docs/report_assets | Seluruh 20 berkas gambar PNG (grafik, diagram 300 DPI, dan tangkapan layar web). |
