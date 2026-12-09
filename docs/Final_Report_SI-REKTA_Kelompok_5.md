@@ -23,18 +23,18 @@
 
 ## KATA PENGANTAR
 
-Menyelesaikan laporan akhir proyek mata kuliah Machine Learning (DSI61133) berjudul *"Pembangunan Sistem Rekomendasi Dosen Pembimbing Tugas Akhir Berbasis Content-Based Filtering Menggunakan Metode TF-IDF dan Cosine Similarity di Departemen Sistem Informasi Universitas Andalas"* membawa banyak pelajaran bagi kami, mulai dari mengumpulkan serta membersihkan ratusan data riwayat tugas akhir dan publikasi dosen, merancang model rekomendasi yang objektif, sampai mengintegrasikannya ke dalam aplikasi web SI-REKTA. Semua proses tersebut tidak mungkin tuntas sendiri, sehingga terima kasih yang tulus kami sampaikan kepada:
+Puji syukur kami panjatkan atas selesainya laporan akhir proyek mata kuliah Machine Learning (DSI61133) mengenai pembangunan sistem rekomendasi dosen pembimbing tugas akhir SI-REKTA di Departemen Sistem Informasi Universitas Andalas. Proses dari pengumpulan data, pengembangan model, hingga integrasi aplikasi web ini dapat tuntas berkat bantuan banyak pihak, sehingga kami menyampaikan terima kasih kepada:
 
-1. Allah SWT yang terus memberi kesehatan dan kelancaran sejak tahap perencanaan awal, Progress Report 1 dan 2, hingga laporan akhir ini selesai.
-2. Kedua orang tua dan keluarga di rumah atas doa dan dukungan yang tidak pernah putus selama pengerjaan proyek ini.
-3. Bapak Febby Apri Wenando, S.Kom., M.Eng., Ph.D., selaku dosen pengampu sebelum UTS yang telah membimbing kami sejak tahap pencarian topik, perumusan masalah, hingga menyetujui topik proyek ini.
-4. Ibu Aina Hubby Aziira, S.Kom., M.Eng., selaku dosen pengampu setelah UTS yang telah mengarahkan kami dalam penyusunan eksperimen, evaluasi model, serta penyempurnaan laporan proyek.
-5. Departemen Sistem Informasi Fakultas Teknologi Informasi Universitas Andalas atas ketersediaan arsip riwayat bimbingan tugas akhir dan data publikasi ilmiah dosen yang menjadi dasar pengembangan sistem ini.
-6. Farrel Ghufran Rahman, terima kasih sudah tekun mengawal evaluasi model, menyiapkan artefak penyimpanan, serta ikut membangun antarmuka web agar sistem nyaman digunakan.
-7. Rafa Gian Atthari, terima kasih sudah konsisten membantu sejak perancangan pra-pemrosesan teks, pengembangan inti model Machine Learning, hingga merapikan rancangan sistem sampai tuntas.
-8. Terakhir, terima kasih untuk Ketua Kelompok 5, Fuadi Dhiyaulhaq. Terima kasih sudah memilih untuk bertahan, sabar mengatur jalannya pengerjaan tim, mengawal alur data, basis data, dan integrasi backend, serta merangkul semua anggota dari awal sampai proyek akhir ini selesai.
+1. Allah SWT atas kesehatan dan kelancaran sejak awal perencanaan hingga laporan akhir ini selesai.
+2. Orang tua dan keluarga di rumah atas doa serta dukungan yang tidak pernah putus.
+3. Bapak Febby Apri Wenando, S.Kom., M.Eng., Ph.D., selaku dosen pengampu sebelum UTS yang membimbing perumusan masalah hingga persetujuan topik.
+4. Ibu Aina Hubby Aziira, S.Kom., M.Eng., selaku dosen pengampu setelah UTS yang mengarahkan eksperimen, evaluasi model, dan penyempurnaan laporan.
+5. Departemen Sistem Informasi FTI Universitas Andalas atas ketersediaan arsip tugas akhir dan publikasi ilmiah dosen.
+6. Farrel Ghufran Rahman atas ketekunannya mengawal evaluasi model, artefak penyimpanan, dan antarmuka web.
+7. Rafa Gian Atthari atas konsistensinya merancang pra-pemrosesan teks, inti model Machine Learning, dan perancangan sistem.
+8. Fuadi Dhiyaulhaq selaku Ketua Kelompok 5 yang sabar mengoordinasikan tim, mengawal alur data, basis data, dan integrasi backend hingga tuntas.
 
-Laporan ini merangkum seluruh rangkaian pengerjaan proyek SI-REKTA, mulai dari identifikasi masalah, pengolahan dataset, pengembangan dan evaluasi model Machine Learning, hingga implementasi sistem web. Kami sadar masih banyak hal yang bisa diperbaiki dari isi maupun penulisannya, sehingga masukan dari pembaca akan sangat berarti bagi kami. Semoga laporan ini dapat bermanfaat bagi mahasiswa maupun pengembangan layanan informasi akademik di Departemen Sistem Informasi Universitas Andalas.
+Kami menyadari laporan ini masih memiliki kekurangan, sehingga saran yang membangun sangat kami harapkan. Semoga laporan ini bermanfaat bagi mahasiswa maupun pengembangan layanan akademik di Departemen Sistem Informasi Universitas Andalas.
 
 Padang, Desember 2026  
 Kelompok 5
