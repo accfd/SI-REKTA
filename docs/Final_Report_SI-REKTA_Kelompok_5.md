@@ -108,7 +108,7 @@ Model menggunakan TfidfVectorizer dengan penyeragaman huruf kecil, rentang N-gra
      - 5.2.1 Analisis Performa Hit Rate@3
      - 5.2.2 Analisis Performa Recall@3
      - 5.2.3 Analisis Performa MRR@3
-   - 5.3 Studi Kasus Pengujian Rekomendasi
+   - 5.3 Pengujian Kualitatif dan Interpretasi Hasil pada Sistem
    - 5.4 Analisis Kasus Gagal dan Keterbatasan Model
    - 5.5 Manfaat Solusi terhadap Permasalahan
 6. [BAB VI PENUTUP](#bab-vi-penutup)
@@ -1003,9 +1003,9 @@ Nilai MRR@3 sebesar 0,6136 (61,36%) mencerminkan tingginya kualitas urutan perin
 
 Berdasarkan Tabel 5.4, capaian MRR@3 sebesar 0,6136 berada kuat di kategori "Baik". Pada domain pencarian pakar dan rekomendasi akademik berbasis profil publikasi, Cifariello et al. (2019) melaporkan MRR sebesar 0,347 untuk baseline TF-IDF dan 0,459 untuk metode WISER (977 kandidat), Wang et al. (2020) mencatat MRR@5 sebesar 0,5378 pada dataset DBLP, serta Bagheri et al. (2025) melaporkan MRR sebesar 0,6958 untuk baseline TF-IDF Cosine dan 0,7857 untuk pendekatan graf dan LLM (524 reviewer). Meski seluruh ketiga metrik SI-REKTA masuk kategori "Baik", seluruh pembandingan literatur pada Tabel 5.2 sampai Tabel 5.4 tetap diposisikan sebagai acuan indikatif dan bukan ambang kelayakan universal, karena nilai metrik dipengaruhi oleh jumlah kandidat (17 dosen di SI-REKTA dibanding ratusan hingga ribuan kandidat pada studi lain), jumlah pembimbing relevan per kueri, serta perbedaan batas cutoff K (Krichene & Rendle, 2022).
 
-## 5.3 Studi Kasus Pengujian Rekomendasi
+## 5.3 Pengujian Kualitatif dan Interpretasi Hasil pada Sistem
 
-Untuk menguji perilaku model secara kualitatif, dijalankan empat contoh judul langsung pada mesin rekomendasi (3 judul lintas bidang Sistem Informasi dan 1 judul di luar domain Sistem Informasi). Hasilnya dirangkum pada Tabel 5.5.
+Setelah evaluasi kuantitatif pada 113 judul uji di Subbab 5.2, dilakukan pengujian kualitatif langsung melalui halaman pencarian aplikasi web SI-REKTA untuk menginterpretasikan perilaku model saat sudah terintegrasi penuh, mulai dari istilah TF-IDF yang dikenali, urutan Top-3, kata kunci kecocokan, penanda profil publikasi, hingga aktivasi peringatan *low confidence*. Empat contoh judul (3 judul lintas bidang Sistem Informasi dan 1 judul di luar domain Sistem Informasi) diuji langsung dan dirangkum pada Tabel 5.5.
 
 **Tabel 5.5 Hasil Pengujian Kualitatif pada Empat Contoh Judul**
 
@@ -1042,7 +1042,7 @@ Terakhir, pengujian Kasus 4 menggunakan judul di luar domain Sistem Informasi di
 ![Tampilan Peringatan Keyakinan Rendah pada Pengujian Kasus 4 di Luar Domain](report_assets/gambar_5_5_kasus4_low_confidence.png)  
 *Gambar 5.5 Tampilan Peringatan Keyakinan Rendah pada Pengujian Kasus 4 di Luar Domain.*
 
-Pada Kasus 4, skor Cosine Similarity tertinggi internal hanya mencapai 0,0452 (di bawah ambang batas 0,05) sehingga sistem secara otomatis menampilkan banner peringatan kuning bertuliskan Hasil Kurang Meyakinkan. Mekanisme ini melindungi pengguna agar tidak keliru mengikuti rekomendasi yang hanya terbentuk dari kecocokan kata umum kebetulan seperti "organik", "tanaman", dan "pupuk organik".
+Pada Kasus 4, skor Cosine Similarity tertinggi internal hanya mencapai 0,0452 (di bawah ambang batas 0,05) sehingga sistem secara otomatis menampilkan banner peringatan kuning bertuliskan Hasil Kurang Meyakinkan. Mekanisme ini melindungi pengguna agar tidak keliru mengikuti rekomendasi yang hanya terbentuk dari kecocokan kata umum kebetulan seperti "organik", "tanaman", dan "pupuk organik". Secara keseluruhan, keempat pengujian kualitatif tersebut melengkapi temuan kuantitatif pada Subbab 5.2 sekaligus mengantarkan pada analisis 23 kasus gagal serta keterbatasan model pada Subbab 5.4.
 
 ## 5.4 Analisis Kasus Gagal dan Keterbatasan Model
 
