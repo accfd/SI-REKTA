@@ -86,8 +86,9 @@ Pengujian independen pada 113 judul TA uji menggunakan pustaka ranx menghasilkan
 1. [BAB I PENDAHULUAN](#bab-i-pendahuluan)
    - 1.1 Latar Belakang Permasalahan
    - 1.2 Identifikasi Masalah
-   - 1.3 Tujuan Pengembangan dan Kebutuhan Solusi
-   - 1.4 Ruang Lingkup dan Batasan Proyek
+   - 1.3 Tujuan Pengembangan
+   - 1.4 Analisis Kebutuhan Solusi
+   - 1.5 Ruang Lingkup dan Batasan Proyek
 2. [BAB II DATASET DAN PRA-PEMROSESAN DATA](#bab-ii-dataset-dan-pra-pemrosesan-data)
    - 2.1 Sumber dan Deskripsi Dataset
    - 2.2 Analisis Eksplorasi Data
@@ -129,8 +130,7 @@ Pengujian independen pada 113 judul TA uji menggunakan pustaka ranx menghasilkan
 
 ## DAFTAR TABEL
 
-- Tabel 1.1 Perbandingan Kondisi Sebelum dan Sesudah SI-REKTA
-- Tabel 1.2 Kebutuhan Fungsional dan Non-Fungsional SI-REKTA
+- Tabel 1.1 Kebutuhan Fungsional dan Non-Fungsional SI-REKTA
 - Tabel 2.1 Struktur Kolom Dataset Sumber
 - Tabel 2.2 Contoh Hasil Sebelum dan Sesudah Text Preprocessing
 - Tabel 2.3 Rekonsiliasi Pembagian Data Training dan Testing
@@ -182,16 +182,7 @@ Pemilihan dosen pembimbing tugas akhir (TA) merupakan tahap awal yang berpengaru
 
 Di Departemen Sistem Informasi (DSI) Fakultas Teknologi Informasi Universitas Andalas, data rekam jejak akademik dosen sebenarnya sudah tersedia secara terbuka pada website resmi DSI (halaman arsip tugas akhir serta halaman profil masing-masing dosen). Berdasarkan hasil pengumpulan data dalam proyek ini, tercatat 625 baris riwayat bimbingan tugas akhir dan 614 baris publikasi ilmiah yang tersebar pada 17 dosen tetap DSI dalam empat Kelompok Keahlian (KK), yaitu Rekayasa Data dan Business Intelligence (RDBI), System Development (SD), System Enterprise (SE), serta Tata Kelola Infrastruktur Teknologi Informasi (TKITI).
 
-Meskipun data akademik tersebut tersedia, informasi keahlian dosen belum terpetakan dalam satu alat pencocokan berbasis topik. Apabila ingin mencocokkan topik secara manual, mahasiswa harus membuka halaman riwayat bimbingan dan daftar publikasi 17 dosen satu per satu lalu membaca ratusan judul. Karena proses tersebut menyita waktu, pada praktiknya mahasiswa sering menentukan calon pembimbing berdasarkan perkiraan pribadi atau informasi dari teman tanpa menelusuri kesesuaian rekam jejak riset dosen secara sistematis. Perbandingan kondisi saat ini (*As-Is*) dan kondisi yang diharapkan melalui SI-REKTA (*To-Be*) diringkas pada Tabel 1.1.
-
-**Tabel 1.1 Perbandingan Kondisi Sebelum dan Sesudah SI-REKTA**
-
-| Aspek | Kondisi Saat Ini (*As-Is*) | Kondisi dengan SI-REKTA (*To-Be*) |
-|---|---|---|
-| Sumber informasi dosen | Riwayat bimbingan TA dan publikasi ilmiah tersebar pada daftar terpisah. | Terintegrasi dalam satu basis data (sirekta_db) dan profil per dosen. |
-| Cara mencari pembimbing | Membaca dan membandingkan ratusan judul dari 17 dosen secara manual. | Memasukkan rencana judul TA (6-30 kata) dan langsung memperoleh rekomendasi Top-3. |
-| Dasar pertimbangan | Perkiraan subjektif mahasiswa atau sekadar informasi dari teman. | Kemiripan teks berbasis TF-IDF dan Cosine Similarity disertai kata kunci topik yang cocok. |
-| Penelusuran rekam jejak | Harus membuka banyak halaman terpisah untuk mengecek riwayat karya dosen. | Cukup membuka halaman profil dosen untuk mencari judul TA dan publikasinya. |
+Meskipun data akademik tersebut tersedia, informasi keahlian dosen belum terpetakan dalam satu alat pencocokan berbasis topik. Apabila ingin mencocokkan topik secara manual, mahasiswa harus membuka halaman riwayat bimbingan dan daftar publikasi 17 dosen satu per satu lalu membaca ratusan judul. Karena proses tersebut menyita waktu, pada praktiknya mahasiswa sering menentukan calon pembimbing berdasarkan perkiraan pribadi atau informasi dari teman tanpa menelusuri kesesuaian rekam jejak riset dosen secara sistematis.
 
 ## 1.2 Identifikasi Masalah
 
@@ -201,7 +192,7 @@ Berdasarkan kondisi lapangan di atas, terdapat tiga permasalahan utama yang mela
 2. Membandingkan ratusan hingga lebih dari seribu judul dokumen untuk memahami bidang keahlian tiap dosen menyita waktu, sehingga pada praktiknya banyak mahasiswa akhirnya mengajukan calon pembimbing berdasarkan perkiraan pribadi atau rekomendasi teman.
 3. Belum tersedia sistem rekomendasi terpusat yang dapat mencocokkan rencana judul TA mahasiswa ke kandidat dosen pembimbing secara otomatis.
 
-## 1.3 Tujuan Pengembangan dan Kebutuhan Solusi
+## 1.3 Tujuan Pengembangan
 
 SI-REKTA dikembangkan untuk menjawab ketiga permasalahan tersebut dengan tujuan berikut:
 
@@ -209,9 +200,11 @@ SI-REKTA dikembangkan untuk menjawab ketiga permasalahan tersebut dengan tujuan 
 2. Membangun model rekomendasi berbasis TF-IDF dan Cosine Similarity yang menyaring tiga calon dosen pembimbing teratas (Top-3) secara cepat dan objektif berdasarkan kemiripan teks rencana judul tugas akhir mahasiswa.
 3. Menyediakan aplikasi web sistem rekomendasi terpusat yang menghubungkan hasil rekomendasi maupun direktori dosen ke halaman profil detail dosen agar mahasiswa dapat memeriksa daftar riwayat bimbingan tugas akhir dan publikasi ilmiah tiap dosen, dilengkapi fitur pendukung berupa kata kunci keahlian, dokumen pedoman TA, dan riwayat pencarian.
 
-Kebutuhan fungsional dan non-fungsional yang diturunkan dari tujuan tersebut disajikan pada Tabel 1.2.
+## 1.4 Analisis Kebutuhan Solusi
 
-**Tabel 1.2 Kebutuhan Fungsional dan Non-Fungsional SI-REKTA**
+Berdasarkan tujuan pengembangan tersebut, diturunkan kebutuhan fungsional dan non-fungsional SI-REKTA beserta implementasi aktualnya pada Tabel 1.1.
+
+**Tabel 1.1 Kebutuhan Fungsional dan Non-Fungsional SI-REKTA**
 
 | Kategori | Kebutuhan | Implementasi Aktual di SI-REKTA |
 |---|---|---|
@@ -224,7 +217,9 @@ Kebutuhan fungsional dan non-fungsional yang diturunkan dari tujuan tersebut dis
 | Non-Fungsional | Privasi data | Tidak menampilkan NIP, nomor telepon, atau email pribadi dosen, serta tidak memerlukan akun login mahasiswa. |
 | Non-Fungsional | Responsivitas antarmuka | Tata letak adaptif mulai layar seluler (375px) hingga desktop tanpa overflow horizontal. |
 
-## 1.4 Ruang Lingkup dan Batasan Proyek
+## 1.5 Ruang Lingkup dan Batasan Proyek
+
+Agar pengembangan sistem tetap terarah dan sesuai sasaran, ruang lingkup serta batasan proyek SI-REKTA ditetapkan sebagai berikut:
 
 1. Model mencakup 17 dosen tetap Departemen Sistem Informasi Universitas Andalas yang tercatat pada dataset publikasi dan riwayat bimbingan.
 2. SI-REKTA bersifat alat bantu rekomendasi awal berbasis kemiripan teks dan tidak menetapkan dosen pembimbing secara resmi.
