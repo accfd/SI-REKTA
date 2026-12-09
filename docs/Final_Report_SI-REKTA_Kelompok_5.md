@@ -1080,16 +1080,21 @@ Ketiga, untuk menjawab belum tersedianya sistem rekomendasi terpusat yang mencoc
 
 ## 6.1 Kesimpulan
 
-1. Integrasi dua sumber data akademik (Judul_TA.csv dan Publikasi_Dosen.csv) melalui Data Cleaning, Data Standardization, Text Preprocessing dengan Hybrid Domain-Specific Academic Stopwords tanpa stemming, dan Data Integration menghasilkan 1.317 baris data bersih yang terdiri atas 707 catatan bimbingan (dari 593 judul TA unik) dan 610 publikasi ilmiah untuk 17 dosen tetap DSI.
-2. Model TF-IDF N-Gram (1, 2) dengan pembobotan TF sublinear, penghalusan IDF, dan normalisasi L2 yang dilatih pada 1.186 dokumen training membentuk 8.332 fitur (2.776 unigram dan 5.556 bigram) serta matriks profil 17 x 8.332 melalui *mean pooling* dan normalisasi L2.
-3. Evaluasi independen menggunakan pustaka ranx pada 113 judul TA uji bebas kebocoran data menghasilkan Hit Rate@3 sebesar 79,65%, Recall@3 sebesar 75,22%, dan MRR@3 sebesar 0,6136 (61,36%).
-4. Model telah diintegrasikan ke dalam aplikasi web SI-REKTA (React, TypeScript, Tailwind CSS, FastAPI, SQLAlchemy, dan MySQL sirekta_db) dengan 7 halaman aktif, halaman profil detail dosen berbasis slug URL, mekanisme *low confidence*, serta penerapan *Zero Score Exposure*.
+Berdasarkan hasil pengembangan, integrasi sistem, dan evaluasi model SI-REKTA, diperoleh beberapa kesimpulan sebagai berikut:
+
+1. Integrasi dua sumber data akademik dari website resmi Departemen Sistem Informasi (Judul_TA.csv dan Publikasi_Dosen.csv) melalui tahap Data Cleaning, Data Standardization, Text Preprocessing dengan Hybrid Domain-Specific Academic Stopwords tanpa stemming, serta Data Integration menghasilkan 1.317 baris data bersih yang terdiri atas 707 catatan bimbingan (dari 593 judul TA unik) dan 610 publikasi ilmiah untuk 17 dosen tetap DSI yang tersimpan dalam basis data relasional 3NF (sirekta_db, 10 tabel).
+2. Model TF-IDF N-Gram (1, 2) dengan pembobotan TF sublinear, penghalusan IDF, *mean pooling*, dan normalisasi L2 yang dilatih pada 1.186 dokumen training membentuk 8.332 fitur (2.776 unigram dan 5.556 bigram) serta matriks profil berukuran 17 x 8.332, sekaligus terbukti menangani kondisi *cold-start* bagi tiga dosen berstatus *publikasi-only*.
+3. Evaluasi independen menggunakan pustaka ranx pada 113 judul TA uji bebas kebocoran data mencapai Hit Rate@3 sebesar 79,65% (tepat 90 dari 113 judul uji masuk Top-3, dengan 53 judul pada peringkat #1, 24 pada #2, dan 13 pada #3), Recall@3 sebesar 75,22%, serta MRR@3 sebesar 0,6136 (*Conditional MRR* 0,7704). Seluruh capaian tersebut berada pada kategori indikatif "Baik" menurut benchmark SLR 15 studi, sedangkan 23 kasus di luar Top-3 terutama dipicu persaingan topik ramai di batas Top-3, faktor kontekstual non-teks, serta batasan pencocokan leksikal.
+4. Model telah diintegrasikan ke dalam aplikasi web terpusat SI-REKTA (React, TypeScript, Tailwind CSS, FastAPI, SQLAlchemy, dan MySQL sirekta_db) dengan tujuh halaman aktif, validasi masukan 6-30 kata, halaman profil detail dosen berbasis slug URL, mekanisme peringatan *low confidence* (ambang batas di bawah 0,05), serta penerapan aturan *Zero Score Exposure*.
 
 ## 6.2 Saran Pengembangan Selanjutnya
 
-1. Menyediakan mekanisme pembaruan data riwayat TA dan publikasi setiap semester diikuti pelatihan ulang artefak model agar profil dosen tetap mengikuti topik riset terbaru.
-2. Menguji kombinasi fitur leksikal TF-IDF dengan *multilingual embeddings* pada pengembangan berikutnya untuk mengurangi keterbatasan *out-of-vocabulary* dan sinonim.
-3. Menghubungkan sistem dengan data ketersediaan kuota bimbingan resmi apabila SI-REKTA digunakan secara operasional oleh Departemen Sistem Informasi.
+Berdasarkan keterbatasan model dan temuan analisis evaluasi pada Bab V, beberapa saran untuk pengembangan selanjutnya adalah sebagai berikut:
+
+1. Menyediakan mekanisme pembaruan data riwayat TA dan publikasi setiap semester diikuti pelatihan ulang artefak model, serta menambahkan fitur tag minat riset yang dapat diperbarui langsung oleh dosen agar profil keahlian selalu mutakhir dan mencakup minat di luar korpus judul historis.
+2. Menguji kombinasi fitur leksikal TF-IDF dengan *multilingual embeddings* serta menambahkan modul koreksi ejaan otomatis untuk mengatasi keterbatasan *Out-of-Vocabulary*, sinonim berbeda ejaan, dan kesalahan ketik (*typo*) pada masukan pengguna.
+3. Menyediakan opsi perluasan daftar rekomendasi (seperti tampilan Top-5 pada topik yang diminati banyak dosen) serta menghubungkan sistem dengan data ketersediaan kuota bimbingan resmi apabila SI-REKTA dioperasikan secara penuh oleh Departemen Sistem Informasi.
+4. Melakukan validasi langsung bersama dosen atau koordinator tugas akhir serta uji kebergunaan (*usability testing*) kepada mahasiswa tingkat akhir untuk melengkapi evaluasi *offline* berbasis label pembimbing historis.
 
 ---
 
