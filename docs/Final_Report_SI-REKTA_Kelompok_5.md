@@ -1040,7 +1040,7 @@ Zangerle, E., & Bauer, C. (2022). Evaluating recommender systems: Survey and fra
 ## Lampiran A - Tautan Repositori dan Struktur Berkas Proyek
 
 - **Repositori GitHub:** https://github.com/accfd/SI-REKTA
-- **Dokumen Systematic Literature Review (SLR):** `docs/SLR_Benchmark_Evaluasi_SI-REKTA.md` (https://github.com/accfd/SI-REKTA/blob/main/docs/SLR_Benchmark_Evaluasi_SI-REKTA.md)
+- **Dokumen Systematic Literature Review (SLR):** `docs/SIREKTA_SLR.md` (https://github.com/accfd/SI-REKTA/blob/main/docs/SIREKTA_SLR.md)
 - **Notebook Pelatihan & Evaluasi:** `docs/SIREKTA.ipynb`
 - **Artefak Model:** `model/vectorizer.joblib`, `model/matriks_tfidf_profil_dosen.npz`, `model/daftar_profil_dosen.csv`, `model/daftar_profil_dosen.json`, `model/metadata_model.json`
 - **Database:** `generate_sql.py` dan `sirekta.sql`
