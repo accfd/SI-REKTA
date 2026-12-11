@@ -45,3 +45,38 @@ Setiap kelompok diminta menyusun draft paper berdasarkan proyek Machine Learning
 | 3 | **Metodologi** | 20% | Metode dijelaskan sistematis dan cukup detail untuk direplikasi, termasuk data, preprocessing, algoritma, dan evaluasi | Metode dijelaskan dengan baik tetapi beberapa detail kurang | Metode dijelaskan secara umum dan sulit direplikasi | Metodologi tidak jelas atau tidak sesuai |
 | 4 | **Hasil dan pembahasan** | 30% | Hasil disajikan jelas, analisis mendalam, interpretasi kuat, dan menjawab tujuan penelitian | Hasil dan pembahasan relevan tetapi analisis belum mendalam | Hasil hanya disajikan secara deskriptif dengan sedikit analisis | Hasil tidak jelas atau tidak didukung pembahasan |
 | 5 | **Kesimpulan, penulisan, dan referensi** | 15% | Kesimpulan menjawab tujuan, kontribusi dijelaskan, penulisan akademik konsisten, serta referensi akurat | Kesimpulan sesuai hasil dan penulisan cukup baik dengan sedikit kekurangan | Kesimpulan terlalu umum dan terdapat beberapa kekurangan penulisan atau referensi | Kesimpulan tidak sesuai hasil dan penulisan tidak mengikuti kaidah ilmiah |
+
+---
+
+## Aturan dan Spesifikasi Template Jurnal Target: TEKNOSI UNAND (Sinta 2)
+
+**Nama Jurnal:** Jurnal Nasional Teknologi dan Sistem Informasi (TEKNOSI) — Departemen Sistem Informasi, Fakultas Teknologi Informasi, Universitas Andalas (`https://teknosi.fti.unand.ac.id/`)
+
+### 1. Format Kertas, Margin, dan Tipografi
+- **Ukuran Kertas:** A4 (`210 × 297 mm`)
+- **Panjang Naskah:** **8 hingga 15 halaman** (sudah termasuk gambar, tabel, dan daftar referensi)
+- **Margin Resmi:** Atas `19 mm`, Bawah `43 mm`, Kiri `14,32 mm`, Kanan `14,32 mm`
+- **Tata Letak Kolom:** Bagian awal (Judul, Penulis, Afiliasi, Abstrak, Kata Kunci) 1 kolom; isi artikel utama **2 kolom**
+- **Tipografi:** Times New Roman (`~10 pt`, spasi rapat `1,0` sesuai template `.docx` resmi TEKNOSI)
+
+### 2. Ketentuan Judul, Abstrak, dan Kata Kunci
+- **Judul:** Bahasa Indonesia, **maksimal 16 kata**, spesifik merepresentasikan permasalahan dan solusi.
+- **Abstrak:** Ditulis dalam Bahasa Indonesia (dan dilengkapi *Abstract* Bahasa Inggris sesuai template), padat merangkum latar belakang/masalah, tujuan, metode, dan hasil utama; **tidak boleh mengandung gambar atau tabel**.
+- **Kata Kunci:** 3–6 frasa utama dipisahkan tanda koma.
+
+### 3. Sistematika Penulisan Resmi TEKNOSI
+1. **Pendahuluan** *(latar belakang, urgensi permasalahan, sintesis tinjauan pustaka/penelitian terdahulu, research gap dan posisi penelitian, serta tujuan penelitian)*
+2. **Metode** *(sumber data, pra-pemrosesan, algoritma Machine Learning, arsitektur integrasi sistem, dan protokol evaluasi)*
+3. **Hasil** *(hasil eksperimen kuantitatif, distribusi peringkat, pengujian kualitatif, dan implementasi sistem)*
+4. **Pembahasan** *(analisis mendalam, perbandingan benchmark literatur/SLR, interpretasi cold-start & kasus gagal, serta keterbatasan)*
+5. **Kesimpulan** *(menjawab tujuan, kontribusi penelitian, dan saran pengembangan lanjutan)*
+6. **Referensi**
+
+### 4. Ketentuan Sitasi, Referensi, dan Plagiasi
+- **Gaya Sitasi & Daftar Pustaka:** **IEEE** menggunakan nomor urut dalam kurung siku (`[1]`, `[2]`, `[3]`, ...) sesuai urutan kemunculan di teks.
+- **Jumlah Referensi:** Minimal **15 sumber referensi**.
+- **Komposisi Referensi:**
+  - Minimal **80%** berasal dari **artikel jurnal ilmiah** (*peer-reviewed*).
+  - Minimal **70%** merupakan terbitan **5 tahun terakhir (2021–2026)**.
+- **Batas Plagiasi (Turnitin):** Indeks kemiripan (*similarity index*) maksimal **30%**.
+
