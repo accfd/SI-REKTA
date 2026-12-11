@@ -18,11 +18,7 @@ E-mail: fuadidhiyaulhaq@student.unand.ac.id\*
 
 ## ABSTRACT
 
-Selecting a thesis supervisor requires aligning a student's proposed research title with a lecturer's academic track record. Although thesis archives and publication lists for 17 permanent lecturers at the Department of Information Systems, Universitas Andalas are publicly available on the departmental website, they are not structured as an automated matching tool. As a result, final-year students often pick prospective supervisors based on personal assumptions or peer suggestions, while three newly appointed lecturers with zero thesis supervision records face a cold-start barrier. This study builds and evaluates SI-REKTA, a web-based decision support system for thesis supervisor recommendation using content-based filtering. The dataset combines 707 supervision records (from 593 unique thesis titles) and 610 scientific publications into 1,317 deduplicated documents cleaned with hybrid domain-specific academic stopwords without stemming. A group-aware split (20% test target, random state 42) prevents data leakage across co-supervised titles, producing 1,186 training rows and 113 independent test queries. Lecturer expertise profiles are constructed with TF-IDF N-Gram (1, 2), sublinear term frequency, mean pooling, and L2 normalization across 8,332 features, then ranked via Cosine Similarity. Independent evaluation using ranx achieves a Hit Rate@3 of 79.65% (90 of 113 queries), Recall@3 of 75.22%, and MRR@3 of 0.6136 (Conditional MRR of 0.7704), placing all three metrics within the indicative Good benchmark range. Deployed in a four-component web architecture with 6 to 30 word input validation, low-confidence warnings, and Zero Score Exposure, SI-REKTA gives students fast, transparent early guidance while keeping publication-only lecturers fairly represented.
-
-## ABSTRAK
-
-Pemilihan dosen pembimbing tugas akhir memerlukan kesesuaian antara rencana judul penelitian mahasiswa dan rekam jejak akademik dosen. Meskipun arsip tugas akhir dan daftar publikasi 17 dosen tetap Departemen Sistem Informasi Universitas Andalas tersedia terbuka pada website resmi departemen, data tersebut belum terpetakan sebagai alat pencocokan topik otomatis. Akibatnya, mahasiswa tingkat akhir kerap menentukan calon pembimbing berdasarkan perkiraan pribadi atau rekomendasi teman, sementara tiga dosen baru tanpa riwayat bimbingan tugas akhir menghadapi hambatan cold-start. Penelitian ini membangun dan mengevaluasi SI-REKTA, yaitu sistem pendukung keputusan berbasis web untuk rekomendasi pemilihan dosen pembimbing tugas akhir dengan pendekatan content-based filtering. Korpus penelitian menggabungkan 707 catatan bimbingan (dari 593 judul tugas akhir unik) dan 610 publikasi ilmiah menjadi 1.317 dokumen bersih tanpa duplikasi menggunakan daftar stopword akademik hibrida tanpa stemming. Pembagian data berkelompok (proporsi uji 20%, random state 42) mencegah kebocoran data pada judul berpembimbing ganda, menghasilkan 1.186 dokumen latih dan 113 kueri judul uji independen. Profil keahlian 17 dosen dibentuk menggunakan TF-IDF N-Gram (1, 2), sublinear TF, mean pooling, dan normalisasi L2 pada 8.332 fitur, lalu diperingkat melalui Cosine Similarity. Evaluasi independen memakai pustaka ranx menghasilkan Hit Rate@3 sebesar 79,65% (90 dari 113 judul uji), Recall@3 sebesar 75,22%, dan MRR@3 sebesar 0,6136 (Conditional MRR sebesar 0,7704), yang seluruhnya masuk kategori indikatif Baik terhadap acuan literatur. Diintegrasikan dalam aplikasi web empat komponen dengan validasi masukan 6 sampai 30 kata, peringatan keyakinan rendah, dan kebijakan Zero Score Exposure, SI-REKTA membantu penjajakan awal calon pembimbing secara cepat dan transparan sekaligus tetap mewakili dosen berstatus publikasi saja secara adil.
+Selecting an appropriate thesis supervisor requires matching a student's proposed research title with a lecturer's academic track record. Although thesis archives and publication lists for 17 permanent lecturers at the Department of Information Systems, Universitas Andalas are publicly accessible on the departmental website, they are not structured as an automated matching tool. Consequently, final-year students often pick supervisors based on personal assumptions or peer suggestions, while three lecturers with zero supervision history face a cold-start barrier. This study builds and evaluates SI-REKTA, a web-based decision support system for thesis supervisor recommendation using content-based filtering. The corpus integrates 707 supervision records (593 unique titles) and 610 publications into 1,317 deduplicated documents cleaned with hybrid academic stopwords without stemming. Using a leak-free group-aware split (1,186 training rows; 113 test queries), lecturer profiles are built via TF-IDF N-Gram (1, 2), mean pooling, and L2 normalization (8,332 features), then ranked with Cosine Similarity. Independent ranx evaluation achieves 79.65% Hit Rate@3, 75.22% Recall@3, and 0.6136 MRR@3 (0.7704 Conditional MRR), deployed in a four-component web application with low-confidence alerts and Zero Score Exposure.
 
 ---
 
@@ -40,25 +36,27 @@ Berdasarkan permasalahan dan celah tersebut, penelitian ini menetapkan tiga tuju
 
 # 2. TINJAUAN PUSTAKA
 
-## 2.1 DSS dan Pakar Akademik
+## 2.1 Rekomendasi Pakar Akademik
 
 Sistem Pendukung Keputusan (*Decision Support System* / DSS) adalah sistem informasi terkomputerisasi yang membantu pengambil keputusan memecahkan masalah semi-terstruktur melalui pengolahan data dan pemodelan analitis, tanpa menggantikan kewenangan keputusan akhir manusia. Dalam lingkungan perguruan tinggi, pemilihan dosen pembimbing tugas akhir termasuk keputusan semi-terstruktur karena melibatkan faktor objektif berupa kesesuaian topik penelitian dengan kepakaran dosen sekaligus faktor administratif seperti kuota bimbingan dan persetujuan komisi tugas akhir.
 
 Pada ranah sistem informasi akademik, pencarian pakar (*academic expert finding*) memetakan teks topik atau kebutuhan pengguna ke daftar akademisi berdasarkan jejak dokumen ilmiah mereka. Studi oleh de Campos et al. [1] membandingkan pendekatan temu kembali informasi (*Information Retrieval*) dan klasifikasi pembelajaran mesin pada pencarian pakar akademik menggunakan korpus PMSC-UGR dan CORD-19; hasilnya memperlihatkan bahwa metode temu kembali informasi berbasis profil teks lebih stabil dan sesuai dibanding klasifikasi kelas diskrit ketika jumlah kandidat banyak dan sebaran dokumen antar pakar tidak merata. Sebelumnya, Cifariello et al. [2] membangun sistem WISER dengan memadukan BM25, penautan entitas (*entity linking*), dan graf pengetahuan terhadap 977 pakar akademik, menghasilkan MRR sebesar 0,459 dibandingkan 0,437 pada BM25 dan 0,347 pada TF-IDF dasar. Di sisi lain, Jin et al. [7] mengusulkan kerangka Mul-RSR untuk rekomendasi peneliti pada ResearchGate dengan menggabungkan vektor teks Doc2Vec, jejaring ko-penulisan, dan indikator akademik melalui *Multi-Layer Perceptron* dan mekanisme *attention*.
 
-## 2.2 CBF, TF-IDF, dan Cosine
+## 2.2 Content-Based Filtering
 
 Sistem rekomendasi secara umum terbagi menjadi *Collaborative Filtering* (CF), *Content-Based Filtering* (CBF), dan pendekatan hibrida. Metode CF mengandalkan riwayat interaksi atau penilaian (*rating*) antarpengguna untuk menemukan pola kesamaan selera. Pada kasus pemilihan dosen pembimbing tugas akhir, mahasiswa hanya mengajukan rencana judul satu kali dan tidak tersedia matriks *rating* mahasiswa terhadap dosen, sehingga CF tidak dapat diterapkan secara langsung. Sebaliknya, CBF membandingkan fitur konten dari kueri teks masukan pengguna terhadap profil teks setiap kandidat dosen tanpa membutuhkan data *rating* pengguna lain.
 
 Representasi teks klasik yang banyak digunakan dalam CBF adalah model ruang vektor (*Vector Space Model*) dengan pembobotan *Term Frequency-Inverse Document Frequency* (TF-IDF) dan ukuran kemiripan *Cosine Similarity* yang dirumuskan oleh Salton dan Buckley [8]. TF-IDF memberi bobot tinggi pada istilah yang sering muncul pada suatu dokumen namun jarang muncul di dokumen lain, sehingga kata teknis pembeda topik otomatis menonjol dibandingkan kata umum. Perluasan ke N-Gram (1, 2) menangkap kata tunggal (*unigram*) sekaligus pasangan dua kata berurutan (*bigram*) seperti "machine learning", "mobile gis", atau "enterprise architecture" yang maknanya hilang jika dipecah. Pada penugasan penelaah naskah ilmiah (*reviewer assignment*) terhadap 663 makalah dan 524 penelaah, Bagheri et al. [4] membandingkan pendekatan graf pengetahuan dan model bahasa besar (MRR 0,7857) terhadap baseline TF-IDF *Cosine* yang sudah mencapai MRR sebesar 0,6958 dengan kebutuhan komputasi jauh lebih ringan. Studi oleh Zhu et al. [9] pada rekomendasi hibah penelitian NIH juga membandingkan BERT (Recall@1 sebesar 0,81) dengan TF-IDF (Recall@1 sebesar 0,69), menunjukkan bahwa meski model bahasa pralatih unggul pada korpus besar berbahasa Inggris dengan dukungan GPU, TF-IDF tetap kompetitif dan transparan ketika ukuran korpus terbatas dan keterjelasan kata kunci dibutuhkan pengguna.
 
-## 2.3 Cold-Start dan Metrik Top-K
+## 2.3 Masalah Cold-Start
 
 Kendala *cold-start* muncul ketika entitas baru belum memiliki riwayat interaksi historis sehingga gagal dikenali sistem. Pada konteks rekomendasi akademik, Sakib et al. [3] mengatasi *cold-start* dengan mengintegrasikan metadata kontekstual publik ke dalam skema hibrida, membuktikan bahwa pemanfaatan informasi publik tambahan mampu meningkatkan akurasi rekomendasi bagi entitas berdata minim. Prinsip yang sama relevan untuk departemen akademik: dosen baru yang belum pernah membimbing tugas akhir tetap memiliki rekam jejak publikasi ilmiah terbuka yang dapat digabungkan untuk membentuk profil keahlian.
 
+## 2.4 Evaluasi Pemeringkatan Top-K
+
 Dari sisi evaluasi, Zangerle dan Bauer [6] serta Castells dan Moffat [10] menjelaskan bahwa sistem rekomendasi berbasis daftar peringkat (*Top-K*) harus dinilai dengan metrik pemeringkatan, bukan akurasi klasifikasi tunggal. Metrik *Hit Rate@K* mengukur proporsi kueri yang memperoleh minimal satu kandidat relevan pada $K$ peringkat teratas, *Recall@K* mengukur kelengkapan seluruh kandidat relevan yang tertangkap (penting saat satu judul memiliki dua pembimbing), dan *Mean Reciprocal Rank@K* (*MRR@K*) mengukur seberapa awal kandidat relevan pertama muncul. Adapun Fan et al. [5] menekankan pentingnya protokol pembagian data bebas kebocoran agar hasil pengujian *offline* mencerminkan kondisi penggunaan nyata, sementara Krichene dan Rendle [11] mengingatkan bahwa nilai metrik pemeringkatan dipengaruhi ukuran himpunan kandidat dan batas $K$ sehingga pembandingan lintas studi perlu dibaca secara indikatif.
 
-## 2.4 Penelitian Terdahulu
+## 2.5 Penelitian Terdahulu
 
 Selain studi di atas, sejumlah penelitian lain memperkuat konteks evaluasi pemeringkatan pada domain akademik. Jeong et al. [12] menerapkan BERT dan *Graph Convolutional Networks* pada rekomendasi sitasi dengan hasil Recall@5 sebesar 0,6736 pada dataset AAN dan 0,4864 pada FullTextPeerRead. Tang et al. [13] mengevaluasi rekomendasi pakar menggunakan *Attentional Factorization Machines* pada sekitar 15 kandidat per kueri memakai metrik Hit@K dan MRR, ukuran kandidat yang sangat dekat dengan 17 dosen pada SI-REKTA. Li et al. [14] menguji *embedding* model bahasa pralatih dan graf pengetahuan pada konten pendidikan dengan Recall@3 sebesar 0,95 hingga 0,96 untuk satu item relevan per kueri. Sementara itu, Hadhiatma et al. [15] melaporkan Recall@25 sebesar 0,359 pada korpus DBLP menggunakan komunitas multi-topik dan *Modified PageRank*, sedangkan Wang et al. [16] mencatat MRR@5 sebesar 0,5378 pada DBLP dengan pemodelan representasi jaringan. Sintesis perbandingan delapan studi terdahulu dan posisi penelitian SI-REKTA disajikan pada Tabel 1.
 
@@ -235,28 +233,18 @@ Akurasi klasifikasi dan *Precision@3* tidak digunakan karena setiap judul tugas 
 
 ## 4.1 Profil Korpus Latih
 
-Penggabungan 576 catatan bimbingan tugas akhir latih dan 610 publikasi ilmiah membentuk 1.186 dokumen latih yang mencakup seluruh 17 dosen tetap DSI lintas empat Kelompok Keahlian. Sebaran dokumen latih per Kelompok Keahlian dirangkum pada Tabel 7, sedangkan rincian proporsi dokumen tugas akhir dan publikasi per dosen divisualisasikan pada Gambar 4.
-
-**Tabel 7. Ringkasan Sebaran Dokumen Latih per Kelompok Keahlian**
-
-| KK | Dosen | TA / Publikasi | Total (CS) |
-|---|---:|---|---:|
-| SD | 5 | 117 / 104 | 221 (2) |
-| RD-BI | 4 | 118 / 179 | 297 (1) |
-| SE | 5 | 219 / 199 | 418 (0) |
-| TK-ITI | 3 | 122 / 128 | 250 (0) |
-| **Total** | **17** | **576 / 610** | **1.186 (3)** |
+Penggabungan 576 catatan bimbingan tugas akhir latih dan 610 publikasi ilmiah membentuk 1.186 dokumen latih yang mewakili seluruh 17 dosen tetap DSI. Sebaran proporsi dokumen tugas akhir dan publikasi ilmiah untuk masing-masing dosen divisualisasikan pada Gambar 4.
 
 ![Distribusi Dokumen Training per 17 Dosen DSI](report_assets/distribusi_dokumen_dosen.png)  
 *Gambar 4. Distribusi Dokumen Training per 17 Dosen DSI.*
 
-Tabel 7 dan Gambar 4 memperlihatkan bahwa ketiga dosen berstatus publikasi saja tersebar pada KK Sistem Data (Hafzatin Nurlatifa, M.Eng. dengan 10 publikasi dan Nisa Dwi Angresti, M.Kom. dengan 8 publikasi) serta KK RD-BI (Febby Apri Wenando, M.Eng., Ph.D. dengan 48 publikasi). Jumlah fitur aktif bukan nol per profil dosen dalam ruang 8.332 dimensi berada pada rentang 124 hingga 2.171 fitur, sementara panjang vektor seluruh 17 profil telah disetarakan menjadi 1 melalui normalisasi L2.
+Gambar 4 memperlihatkan bahwa 14 dosen memiliki kombinasi riwayat bimbingan tugas akhir dan publikasi ilmiah, sedangkan tiga dosen berstatus publikasi saja (0 riwayat bimbingan tugas akhir), yaitu Febby Apri Wenando, M.Eng., Ph.D. (48 publikasi), Hafzatin Nurlatifa, M.Eng. (10 publikasi), dan Nisa Dwi Angresti, M.Kom. (8 publikasi). Jumlah dokumen latih antar dosen berkisar dari 8 hingga 188 dokumen (rasio 23,5 : 1), yang tercermin pada jumlah fitur aktif bukan nol per profil antara 124 hingga 2.171 fitur dalam ruang 8.332 dimensi, sementara panjang vektor seluruh 17 profil telah disetarakan menjadi 1 melalui normalisasi L2.
 
 ## 4.2 Evaluasi Kuantitatif
 
-Pengujian independen menggunakan pustaka ranx terhadap 113 judul tugas akhir uji (131 relasi bimbingan: 95 judul berpembimbing tunggal dan 18 judul berpembimbing ganda) menghasilkan Hit Rate@3 sebesar 0,7965 (79,65%), Recall@3 sebesar 0,7522 (75,22%), MRR@3 sebesar 0,6136 (61,36%), serta Conditional MRR sebesar 0,7704. Rincian lengkap metrik dan distribusi posisi kemunculan pembimbing relevan pertama disajikan pada Tabel 8 dan Gambar 5.
+Pengujian independen menggunakan pustaka ranx terhadap 113 judul tugas akhir uji (131 relasi bimbingan: 95 judul berpembimbing tunggal dan 18 judul berpembimbing ganda) menghasilkan Hit Rate@3 sebesar 0,7965 (79,65%), Recall@3 sebesar 0,7522 (75,22%), MRR@3 sebesar 0,6136 (61,36%), serta Conditional MRR sebesar 0,7704. Rincian lengkap metrik dan distribusi posisi kemunculan pembimbing relevan pertama disajikan pada Tabel 7 dan Gambar 5.
 
-**Tabel 8. Hasil Evaluasi Kuantitatif dan Distribusi Peringkat pada 113 Judul Uji**
+**Tabel 7. Hasil Evaluasi Kuantitatif dan Distribusi Peringkat pada 113 Judul Uji**
 
 | Indikator | Hasil | Keterangan |
 |---|---|---|
@@ -274,9 +262,33 @@ Pengujian independen menggunakan pustaka ranx terhadap 113 judul tugas akhir uji
 
 Dari 90 judul uji yang berhasil masuk Top-3, sebanyak 77 judul (85,56%) langsung menempatkan pembimbing historisnya pada peringkat #1 atau #2, sedangkan 13 judul lainnya berada pada peringkat #3. Konsentrasi pada dua posisi teratas tersebut menjelaskan tingginya nilai Conditional MRR sebesar 0,7704.
 
-## 4.3 Pengujian Kualitatif Web
+## 4.3 Implementasi Sistem Web
 
-Seluruh tujuh halaman web SI-REKTA telah diimplementasikan dan diuji langsung menggunakan empat contoh judul masukan: tiga topik lintas bidang Sistem Informasi (Mobile GIS, Machine Learning, dan Enterprise Architecture TOGAF) serta satu judul di luar domain Sistem Informasi (pertanian cabai merah). Ringkasan hasil pengujian disajikan pada Tabel 9.
+Model pemeringkatan TF-IDF dan *Cosine Similarity* telah diintegrasikan secara penuh ke dalam aplikasi web SI-REKTA yang menghubungkan antarmuka React dan TypeScript, layanan REST API FastAPI, mesin rekomendasi *in-memory*, serta basis data MySQL (sirekta_db) berisi 10 tabel 3NF. Aplikasi terdiri atas tujuh modul halaman aktif yang saling terhubung untuk mendukung alur penjajakan calon pembimbing dari pencarian topik hingga penelusuran profil lengkap dosen, sebagaimana dirangkum pada Tabel 8.
+
+**Tabel 8. Ringkasan Modul dan Fitur Utama Aplikasi Web SI-REKTA**
+
+| Modul Halaman | Rute | Fungsi Utama Pendukung Keputusan |
+|---|---|---|
+| Beranda | / | Ringkasan statistik sistem, alur kerja 3 langkah, dan tautan cepat pencarian |
+| Pencarian Rekomendasi | /cari | Formulir judul (validasi 6-30 kata), hasil Top-3, kata kunci cocok, peringatan *low confidence* |
+| Direktori Dosen | /dosen | Daftar 17 dosen tetap dilengkapi pencarian nama dan filter opsional bidang |
+| Profil Detail Dosen | /dosen/:id | Rekam jejak lengkap bimbingan TA, publikasi ilmiah, dan kata kunci keahlian |
+| Pedoman Tugas Akhir | /pedoman | Akses dokumen resmi prosedur dan persyaratan tugas akhir DSI |
+| Riwayat Pencarian | /riwayat | Penyimpanan lokal kueri sebelumnya untuk pembandingan ulang judul |
+| Informasi Sistem | /informasi | Penjelasan metodologi TF-IDF, evaluasi model, dan batasan sistem |
+
+Tampilan antarmuka utama halaman pencarian rekomendasi Top-3 beserta kartu dosen, lencana sumber profil, dan kata kunci kecocokan tanpa menampilkan skor mentah (*Zero Score Exposure*) diperlihatkan pada Gambar 6. Ketika mahasiswa memilih salah satu kartu dosen dari hasil pencarian maupun direktori, sistem membuka halaman profil detail yang memuat rekam jejak bimbingan tugas akhir dan daftar publikasi ilmiah dosen tersebut sebagaimana ditunjukkan pada Gambar 7.
+
+![Tampilan Halaman Pencarian dan Rekomendasi Top-3 SI-REKTA](report_assets/gambar_4_5_cari_top3.png)  
+*Gambar 6. Tampilan Halaman Pencarian dan Rekomendasi Top-3 SI-REKTA.*
+
+![Tampilan Halaman Profil Detail Dosen SI-REKTA](report_assets/gambar_4_7_profil_dosen.png)  
+*Gambar 7. Tampilan Halaman Profil Detail Dosen SI-REKTA.*
+
+## 4.4 Pengujian Kualitatif
+
+Setelah implementasi antarmuka selesai, dilakukan pengujian kualitatif langsung pada halaman pencarian SI-REKTA menggunakan empat contoh judul masukan: tiga topik lintas bidang Sistem Informasi (Mobile GIS, Machine Learning, dan Enterprise Architecture TOGAF) serta satu judul di luar domain Sistem Informasi (pertanian cabai merah). Ringkasan hasil pengujian disajikan pada Tabel 9.
 
 **Tabel 9. Hasil Pengujian Kualitatif Empat Kasus pada Antarmuka Web SI-REKTA**
 
@@ -287,13 +299,13 @@ Seluruh tujuh halaman web SI-REKTA telah diimplementasikan dan diuji langsung me
 | 3. Perancangan Enterprise Architecture Pelayanan Rumah Sakit TOGAF ADM | Tidak | #1 Adi Arga Arifnur, M.Kom. (rumah sakit, enterprise architecture, togaf); #2 Ricky Akbar, M.Kom. (enterprise, pelayanan, rumah sakit); #3 Dwi Welly Sukma Nirad, M.T. (rumah sakit) |
 | 4. Pengaruh Pupuk Organik Cair Terhadap Tanaman Cabai Merah | Ya (0,0452) | Peringatan aktif (< 0,05); kata cocok hanya istilah umum pengabdian (organik, tanaman, pupuk organik) |
 
-Bukti visual pengujian Kasus 2 dan Kasus 4 pada antarmuka web ditampilkan pada Gambar 6 dan Gambar 7. Pada Gambar 6, Febby Apri Wenando, M.Eng., Ph.D. yang memiliki 0 riwayat bimbingan tugas akhir (ditandai lencana "Profil dari publikasi") menempati peringkat #1 berkat kecocokan bigram "machine learning" serta kata kunci "algoritma" dan "sentimen". Pada Gambar 7, sistem mengaktifkan peringatan kuning "Hasil Kurang Meyakinkan" secara otomatis karena skor internal tertinggi hanya 0,0452 (di bawah ambang batas 0,05) sambil tetap menjaga aturan *Zero Score Exposure*.
+Bukti visual pengujian Kasus 2 dan Kasus 4 pada antarmuka web ditampilkan pada Gambar 8 dan Gambar 9. Pada Gambar 8, Febby Apri Wenando, M.Eng., Ph.D. yang memiliki 0 riwayat bimbingan tugas akhir (ditandai lencana "Profil dari publikasi") menempati peringkat #1 berkat kecocokan bigram "machine learning" serta kata kunci "algoritma" dan "sentimen". Pada Gambar 9, sistem mengaktifkan peringatan kuning "Hasil Kurang Meyakinkan" secara otomatis karena skor internal tertinggi hanya 0,0452 (di bawah ambang batas 0,05) sambil tetap menjaga aturan *Zero Score Exposure*.
 
 ![Pengujian Kasus Machine Learning dengan Mitigasi Cold-Start](report_assets/gambar_5_3_kasus2_ml_coldstart.png)  
-*Gambar 6. Pengujian Kasus Machine Learning dengan Mitigasi Cold-Start.*
+*Gambar 8. Pengujian Kasus Machine Learning dengan Mitigasi Cold-Start.*
 
 ![Peringatan Keyakinan Rendah pada Kueri di Luar Domain](report_assets/gambar_5_5_kasus4_low_confidence.png)  
-*Gambar 7. Peringatan Keyakinan Rendah pada Kueri di Luar Domain.*
+*Gambar 9. Peringatan Keyakinan Rendah pada Kueri di Luar Domain.*
 
 ---
 
@@ -315,11 +327,11 @@ Untuk membandingkan capaian tersebut dengan penelitian terdahulu, dilakukan tinj
 
 Seluruh ketiga metrik SI-REKTA masuk kategori indikatif "Baik", dengan Hit Rate@3 hanya terpaut 0,0035 dari kategori "Sangat Baik". Dibandingkan studi domain pencarian pakar dan rekomendasi akademik, MRR@3 sebesar 0,6136 berada di atas baseline TF-IDF (0,347) dan metode graf WISER (0,459) pada Cifariello et al. [2], melampaui MRR@5 sebesar 0,5378 pada Wang et al. [16], serta sebanding dengan baseline TF-IDF *Cosine* (0,6958) pada Bagheri et al. [4]. Pada kelengkapan rekomendasi, Recall@3 sebesar 0,7522 melampaui Recall@5 pada Jeong et al. [12] (0,4864-0,6736) dan Recall@25 pada Hadhiatma et al. [15] (0,359), walau berada di bawah Li et al. [14] (0,95-0,96) yang hanya memiliki satu item relevan per kueri. Mengikuti catatan metodologis Castells dan Moffat [10] serta Krichene dan Rendle [11], perbandingan ini tetap bersifat indikatif karena perbedaan jumlah kandidat (17 dosen di SI-REKTA dibanding ratusan hingga ribuan kandidat pada korpus terbuka), batas $K$, dan definisi relevansi.
 
-## 5.2 Cold-Start dan Zero Score
+## 5.2 Mitigasi Cold-Start
 
-Penggabungan 610 publikasi ilmiah bersama *mean pooling* dan normalisasi L2 mengatasi kendala *cold-start* secara nyata. Tanpa publikasi, ketiga dosen yang memiliki 0 catatan bimbingan tugas akhir akan memperoleh vektor nol dan tidak mungkin muncul pada daftar rekomendasi. Penyetaraan norma vektor menjadi 1 membuat dosen dengan 8 atau 48 publikasi memiliki peluang peringkat setara dengan dosen berdokumen 188 apabila istilah kueri cocok secara spesifik dengan publikasinya, sebagaimana terbukti pada Kasus 2 (Gambar 6).
+Penggabungan 610 publikasi ilmiah bersama *mean pooling* dan normalisasi L2 mengatasi kendala *cold-start* secara nyata. Tanpa publikasi, ketiga dosen yang memiliki 0 catatan bimbingan tugas akhir akan memperoleh vektor nol dan tidak mungkin muncul pada daftar rekomendasi. Penyetaraan norma vektor menjadi 1 membuat dosen dengan 8 atau 48 publikasi memiliki peluang peringkat setara dengan dosen berdokumen 188 apabila istilah kueri cocok secara spesifik dengan publikasinya, sebagaimana terbukti pada Kasus 2 (Gambar 8).
 
-Pada aspek antarmuka sistem pendukung keputusan, kebijakan *Zero Score Exposure* mencegah bias psikologis pengguna. Pada ruang 8.332 dimensi dengan teks kueri pendek 6 sampai 30 kata, nilai *Cosine Similarity* yang sudah sangat sesuai topik lazim berada di kisaran 0,15 hingga 0,35. Jika skor mentah ditampilkan sebagai persentase (misalnya "18%"), mahasiswa berisiko menganggap rekomendasi tersebut tidak akurat dan mengabaikan dosen yang sebenarnya tepat. Penyembunyian angka mentah, penyajian kata kunci kecocokan yang tertaut langsung ke halaman profil detail dosen, serta peringatan keyakinan rendah (ambang 0,05) mengarahkan mahasiswa menilai kesesuaian berdasarkan bukti rekam jejak akademik.
+Pada aspek antarmuka sistem pendukung keputusan, kebijakan *Zero Score Exposure* mencegah bias psikologis pengguna. Pada ruang 8.332 dimensi dengan teks kueri pendek 6 sampai 30 kata, nilai *Cosine Similarity* yang sudah sangat sesuai topik lazim berada di kisaran 0,15 hingga 0,35. Jika skor mentah ditampilkan sebagai persentase (misalnya "18%"), mahasiswa berisiko menganggap rekomendasi tersebut tidak akurat dan mengabaikan dosen yang sebenarnya tepat. Penyembunyian angka mentah, penyajian kata kunci kecocokan yang tertaut langsung ke halaman profil detail dosen (Gambar 7), serta peringatan keyakinan rendah (ambang 0,05) mengarahkan mahasiswa menilai kesesuaian berdasarkan bukti rekam jejak akademik.
 
 ## 5.3 Analisis Kasus Gagal
 
@@ -327,23 +339,23 @@ Sebanyak 23 dari 113 judul uji (20,35%) belum menempatkan pembimbing historisnya
 
 ### 5.3.1 Persaingan Batas Top-3
 
-Pola pertama diwakili oleh judul uji *"Penerapan Business Intelligence Berbasis Dashboard Dengan Fitur Clustering Untuk Analisis dan Visualisasi Data Tingkat Publikasi Dosen di Politeknik Negeri Padang (PNP)"* dengan pembimbing historis Dwi Welly Sukma Nirad, M.T., sebagaimana ditampilkan pada Gambar 8.
+Pola pertama diwakili oleh judul uji *"Penerapan Business Intelligence Berbasis Dashboard Dengan Fitur Clustering Untuk Analisis dan Visualisasi Data Tingkat Publikasi Dosen di Politeknik Negeri Padang (PNP)"* dengan pembimbing historis Dwi Welly Sukma Nirad, M.T., sebagaimana ditampilkan pada Gambar 10.
 
 ![Pengujian Kasus Gagal 1 pada Topik Business Intelligence](report_assets/gambar_5_6_gagal1_bi_pnp.png)  
-*Gambar 8. Pengujian Kasus Gagal 1 pada Topik Business Intelligence.*
+*Gambar 10. Pengujian Kasus Gagal 1 pada Topik Business Intelligence.*
 
-Pada pengujian Gambar 8, pembimbing historis berada pada peringkat #4 dengan skor internal 0,1072, tergeser tipis oleh tiga dosen lain di bidang yang sama, yaitu Rahmatika Pratama Santi, M.T. (0,2982), Hasdi Putra, M.T. (0,1757), dan Ricky Akbar, M.Kom. (0,1620). Pergeseran ini terjadi karena di DSI terdapat lebih dari tiga dosen yang aktif membimbing topik *Business Intelligence* dan *dashboard*, sedangkan ketiga dosen di Top-3 memiliki kepadatan bobot TF-IDF lebih tinggi pada frasa "business intelligence", "dashboard", dan "clustering". Jika mahasiswa hanya berhenti pada tiga kartu rekomendasi untuk topik yang diminati banyak dosen, pembimbing kompeten di peringkat #4 atau #5 berisiko terlewat dan pengajuan usulan bimbingan dapat menumpuk pada segelintir dosen teratas. Pada versi aplikasi saat ini, mahasiswa dapat melengkapi pencarian melalui halaman Direktori Dosen dengan filter Kelompok Keahlian, sementara pada pengembangan berikutnya penambahan opsi tampilan Top-5 dan informasi kuota bimbingan dapat membantu pemerataan distribusi.
+Pada pengujian Gambar 10, pembimbing historis berada pada peringkat #4 dengan skor internal 0,1072, tergeser tipis oleh tiga dosen lain di bidang yang sama, yaitu Rahmatika Pratama Santi, M.T. (0,2982), Hasdi Putra, M.T. (0,1757), dan Ricky Akbar, M.Kom. (0,1620). Pergeseran ini terjadi karena di DSI terdapat lebih dari tiga dosen yang aktif membimbing topik *Business Intelligence* dan *dashboard*, sedangkan ketiga dosen di Top-3 memiliki kepadatan bobot TF-IDF lebih tinggi pada frasa "business intelligence", "dashboard", dan "clustering". Jika mahasiswa hanya berhenti pada tiga kartu rekomendasi untuk topik yang diminati banyak dosen, pembimbing kompeten di peringkat #4 atau #5 berisiko terlewat dan pengajuan usulan bimbingan dapat menumpuk pada segelintir dosen teratas. Pada versi aplikasi saat ini, mahasiswa dapat melengkapi pencarian melalui halaman Direktori Dosen, sementara pada pengembangan berikutnya penambahan opsi tampilan Top-5 dan informasi kuota bimbingan dapat membantu pemerataan distribusi.
 
 ### 5.3.2 Faktor Non-Teks
 
-Pola kedua diwakili oleh judul uji *"Pembangunan Sistem Informasi Pencatatan Disiplin Kegiatan Siswa pada Pondok Pesantren Modern Nurul Ikhlas Padang Panjang Berbasis Web"* dengan pembimbing historis Hasdi Putra, M.T., sebagaimana diperlihatkan pada Gambar 9.
+Pola kedua diwakili oleh judul uji *"Pembangunan Sistem Informasi Pencatatan Disiplin Kegiatan Siswa pada Pondok Pesantren Modern Nurul Ikhlas Padang Panjang Berbasis Web"* dengan pembimbing historis Hasdi Putra, M.T., sebagaimana diperlihatkan pada Gambar 11.
 
 ![Pengujian Kasus Gagal 2 pada Topik Sistem Informasi Pesantren](report_assets/gambar_5_7_gagal2_pesantren_web.png)  
-*Gambar 9. Pengujian Kasus Gagal 2 pada Topik Sistem Informasi Pesantren.*
+*Gambar 11. Pengujian Kasus Gagal 2 pada Topik Sistem Informasi Pesantren.*
 
-Pada Gambar 9, pembimbing historis berada di peringkat #10 (skor internal 0,0245), sedangkan tiga posisi teratas ditempati oleh Husnil Kamil, M.T. (0,0688), Ricky Akbar, M.Kom. (0,0638), dan Haris Suryamen, M.Sc. (0,0509). Secara kata kunci, istilah "web", "pencatatan", "kegiatan", dan "siswa" memang paling dekat dengan rekam jejak ketiga dosen yang padat di pengembangan aplikasi web operasional, sementara korpus teks Hasdi Putra, M.T. didominasi topik *business intelligence*, *data*, dan *dashboard*. Perbedaan peringkat yang cukup jauh ini menunjukkan bahwa penetapan pembimbing di masa lalu juga dipengaruhi faktor kontekstual di luar teks judul, seperti kesesuaian latar belakang objek penelitian (institusi pendidikan Islam dan pondok pesantren), pertimbangan personal mahasiswa, maupun pemerataan beban bimbingan departemen yang tidak terekam pada vektor TF-IDF. Apabila hasil rekomendasi teks dianggap sebagai keputusan tunggal, faktor non-teks yang bernilai secara akademik dan sosial dapat terabaikan. Oleh karena itu, SI-REKTA diposisikan secara tegas sebagai alat bantu penjajakan awal, sedangkan penetapan resmi tetap melalui konsultasi mahasiswa bersama dosen dan komisi tugas akhir.
+Pada Gambar 11, pembimbing historis berada di peringkat #10 (skor internal 0,0245), sedangkan tiga posisi teratas ditempati oleh Husnil Kamil, M.T. (0,0688), Ricky Akbar, M.Kom. (0,0638), dan Haris Suryamen, M.Sc. (0,0509). Secara kata kunci, istilah "web", "pencatatan", "kegiatan", dan "siswa" memang paling dekat dengan rekam jejak ketiga dosen yang padat di pengembangan aplikasi web operasional, sementara korpus teks Hasdi Putra, M.T. didominasi topik *business intelligence*, *data*, dan *dashboard*. Perbedaan peringkat yang cukup jauh ini menunjukkan bahwa penetapan pembimbing di masa lalu juga dipengaruhi faktor kontekstual di luar teks judul, seperti kesesuaian latar belakang objek penelitian (institusi pendidikan Islam dan pondok pesantren), pertimbangan personal mahasiswa, maupun pemerataan beban bimbingan departemen yang tidak terekam pada vektor TF-IDF. Apabila hasil rekomendasi teks dianggap sebagai keputusan tunggal, faktor non-teks yang bernilai secara akademik dan sosial dapat terabaikan. Oleh karena itu, SI-REKTA diposisikan secara tegas sebagai alat bantu penjajakan awal, sedangkan penetapan resmi tetap melalui konsultasi mahasiswa bersama dosen dan komisi tugas akhir.
 
-## 5.4 Keterbatasan dan Implikasi
+## 5.4 Keterbatasan Sistem
 
 Selain dua pola kasus gagal di atas, terdapat beberapa keterbatasan teknis dan operasional yang perlu dicatat. Secara teknis, pencocokan berbasis kesamaan kata pada TF-IDF belum mengenali sinonim berbeda ejaan (seperti "pembelajaran mesin" terhadap "machine learning") maupun istilah baru di luar 8.332 fitur latih (*Out-of-Vocabulary*), dan ketiadaan koreksi salah ketik otomatis membuat kesalahan ejaan pada kata kunci utama dapat menurunkan ketepatan peringkat. Meskipun normalisasi L2 menyetarakan panjang vektor, dosen dengan 8 sampai 10 dokumen tetap memiliki cakupan kosakata lebih sempit (minimal 124 fitur aktif) dibandingkan dosen berdokumen banyak (hingga 2.171 fitur aktif), di samping kecenderungan istilah objek penelitian seperti "rumah sakit" pada Kasus 3 (Tabel 9) yang dapat mengalahkan bobot istilah metode. Secara operasional, sistem belum memantau kuota bimbingan, kesediaan dosen, maupun alur persetujuan resmi koordinator tugas akhir, serta korpus latih masih statis hingga diperbarui berkala.
 
