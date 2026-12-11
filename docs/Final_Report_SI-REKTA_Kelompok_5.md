@@ -128,8 +128,9 @@ Pengujian independen pada 113 judul TA uji menggunakan pustaka ranx menghasilkan
 - Tabel 1.1 Kebutuhan Fungsional dan Non-Fungsional SI-REKTA
 - Tabel 2.1 Struktur Kolom Dataset Sumber
 - Tabel 2.2 Contoh Hasil Sebelum dan Sesudah Text Preprocessing
-- Tabel 2.3 Rekonsiliasi Pembagian Data Training dan Testing
-- Tabel 2.4 Distribusi Dokumen Training 17 Dosen DSI
+- Tabel 2.3 Contoh Lima Baris Hasil Integrasi Dataset SI-REKTA
+- Tabel 2.4 Rekonsiliasi Pembagian Data Training dan Testing
+- Tabel 2.5 Distribusi Dokumen Training 17 Dosen DSI
 - Tabel 3.1 Perbandingan Pendekatan Algoritma Pemodelan
 - Tabel 3.2 Konfigurasi Parameter TfidfVectorizer Model SI-REKTA
 - Tabel 3.3 Pembobotan TF-IDF dan Normalisasi L2 Vektor Kueri
@@ -480,7 +481,17 @@ df_sirekta = pd.concat(
 Jumlah duplikasi yang dihapus             : 0
 Ukuran dataset akhir                      : 1317 baris x 4 kolom</pre></td></tr></table>
 
-Penggabungan kedua sumber data tersebut menghasilkan 1.317 baris data terpadu (707 catatan bimbingan dari 593 judul TA unik dan 610 publikasi ilmiah) tanpa nilai kosong maupun duplikasi, lalu hasilnya disimpan ke Dataset_SI_REKTA_Preprocessed.csv.
+Penggabungan kedua sumber data tersebut menghasilkan 1.317 baris data terpadu (707 catatan bimbingan dari 593 judul TA unik dan 610 publikasi ilmiah) tanpa nilai kosong maupun duplikasi, lalu hasilnya disimpan ke Dataset_SI_REKTA_Preprocessed.csv. Contoh lima baris hasil integrasi (tiga baris awal data tugas akhir dan dua baris awal data publikasi ilmiah) yang memperlihatkan struktur empat kolom terpadu disajikan pada Tabel 2.3.
+
+**Tabel 2.3 Contoh Lima Baris Hasil Integrasi Dataset SI-REKTA**
+
+| Nama Dosen | Judul Dokumen | Jenis Dokumen | Teks Dokumen Bersih |
+|---|---|---|---|
+| Prof. Surya Afnarius, Ph.D. | Pembangunan Aplikasi Mobile GIS Wisata Sejarah Provinsi Sumatera Barat | tugas_akhir | mobile gis wisata sejarah |
+| Prof. Surya Afnarius, Ph.D. | Pembangunan Aplikasi Mobile Geographic Information system Hotel di Sumatera Barat | tugas_akhir | mobile geographic hotel |
+| Prof. Surya Afnarius, Ph.D. | Pembangunan Aplikasi Mobile Gis Pariwisata : Event di Provinsi Sumatera Barat | tugas_akhir | mobile gis pariwisata event |
+| Prof. Surya Afnarius, Ph.D. | Developing web-based and mobile-based GIS for places of worship information to support halal tourism: A case study in Bukittinggi, Indonesia | publikasi | developing web mobile gis places worship support halal tourism bukittinggi |
+| Prof. Surya Afnarius, Ph.D. | Development of GIS for buildings in the customary village of minangkabau koto gadang, west Sumatra, Indonesia | publikasi | gis buildings customary village minangkabau koto gadang west sumatra |
 
 ## 2.4 Pembagian Data Training dan Testing
 
@@ -514,7 +525,7 @@ Jumlah seluruh dokumen training               : 1186
 Irisan judul identik train-test               : 0
 Proporsi testing dari kandidat TA             : 20.11%</pre></td></tr></table>
 
-**Tabel 2.3 Rekonsiliasi Pembagian Data Training dan Testing**
+**Tabel 2.4 Rekonsiliasi Pembagian Data Training dan Testing**
 
 | Subset | Judul TA Unik | Baris Relasi TA | Publikasi | Total Baris Matriks TF-IDF |
 |---|---:|---:|---:|---|
@@ -524,9 +535,9 @@ Proporsi testing dari kandidat TA             : 20.11%</pre></td></tr></table>
 
 Aturan *group-aware* menjaga agar judul TA dengan dua pembimbing tidak terpecah antara training dan testing, sekaligus mencegah 31 judul TA yang sama dengan publikasi masuk ke data uji. Seluruh pemeriksaan validasi otomatis lolos dengan 0 irisan judul identik.
 
-Setelah seluruh data dibersihkan, nama dosen disamakan ke 17 nama baku, dan dipisahkan menjadi 1.186 dokumen training, sebaran jumlah dokumen latih antar dosen memperlihatkan ketimpangan yang nyata. Jumlah dokumen training berkisar dari 8 dokumen (Nisa Dwi Angresti, M.Kom.) hingga 188 dokumen (Ricky Akbar, M.Kom.) dengan rasio 23,5 : 1, serta terdapat 3 dosen berstatus *publikasi-only* karena belum memiliki riwayat bimbingan TA pada dataset. Rincian jumlah dokumen training untuk seluruh 17 dosen disajikan pada Tabel 2.4.
+Setelah seluruh data dibersihkan, nama dosen disamakan ke 17 nama baku, dan dipisahkan menjadi 1.186 dokumen training, sebaran jumlah dokumen latih antar dosen memperlihatkan ketimpangan yang nyata. Jumlah dokumen training berkisar dari 8 dokumen (Nisa Dwi Angresti, M.Kom.) hingga 188 dokumen (Ricky Akbar, M.Kom.) dengan rasio 23,5 : 1, serta terdapat 3 dosen berstatus *publikasi-only* karena belum memiliki riwayat bimbingan TA pada dataset. Rincian jumlah dokumen training untuk seluruh 17 dosen disajikan pada Tabel 2.5.
 
-**Tabel 2.4 Distribusi Dokumen Training 17 Dosen DSI**
+**Tabel 2.5 Distribusi Dokumen Training 17 Dosen DSI**
 
 | No | Nama Dosen | KK | TA (Training) | Publikasi | Total Training | Status |
 |---:|---|---|---:|---:|---:|---|
@@ -549,7 +560,7 @@ Setelah seluruh data dibersihkan, nama dosen disamakan ke 17 nama baku, dan dipi
 | 17 | Ullya Mega Wahyuni, M.Kom. | SE | 20 | 23 | 43 | TA + Publikasi |
 | | **Total** | **4 KK** | **576** | **610** | **1.186** | **17 Dosen** |
 
-Untuk memperjelas perbandingan proporsi antara dokumen riwayat TA dan publikasi ilmiah pada masing-masing dosen, sebaran data pada Tabel 2.4 divisualisasikan pada Gambar 2.2.
+Untuk memperjelas perbandingan proporsi antara dokumen riwayat TA dan publikasi ilmiah pada masing-masing dosen, sebaran data pada Tabel 2.5 divisualisasikan pada Gambar 2.2.
 
 ![Distribusi Dokumen Training per 17 Dosen DSI](report_assets/distribusi_dokumen_dosen.png)  
 *Gambar 2.2 Distribusi Dokumen Training per 17 Dosen DSI.*
@@ -1088,18 +1099,18 @@ Berdasarkan hasil pengembangan, integrasi sistem, dan evaluasi yang telah dilaku
 
 ## 6.2 Saran Pengembangan Selanjutnya
 
-Berdasarkan keterbatasan model dan temuan analisis evaluasi pada Bab V, beberapa saran untuk pengembangan selanjutnya adalah sebagai berikut:
+Berdasarkan keterbatasan sistem dan temuan evaluasi pada Bab V, beberapa saran yang dapat diterapkan untuk pengembangan SI-REKTA selanjutnya adalah sebagai berikut:
 
-1. Menyediakan mekanisme pembaruan data riwayat TA dan publikasi setiap semester diikuti pelatihan ulang artefak model, serta menambahkan fitur tag minat riset yang dapat diperbarui langsung oleh dosen agar profil keahlian selalu mutakhir dan mencakup minat di luar korpus judul historis.
-2. Menguji kombinasi fitur leksikal TF-IDF dengan *multilingual embeddings* serta menambahkan modul koreksi ejaan otomatis untuk mengatasi keterbatasan *Out-of-Vocabulary*, sinonim berbeda ejaan, dan kesalahan ketik (*typo*) pada masukan pengguna.
-3. Menyediakan opsi perluasan daftar rekomendasi (seperti tampilan Top-5 pada topik yang diminati banyak dosen) serta menghubungkan sistem dengan data ketersediaan kuota bimbingan resmi apabila SI-REKTA dioperasikan secara penuh oleh Departemen Sistem Informasi.
-4. Melakukan validasi langsung bersama dosen atau koordinator tugas akhir serta uji kebergunaan (*usability testing*) kepada mahasiswa tingkat akhir untuk melengkapi evaluasi *offline* berbasis label pembimbing historis.
+1. Menyediakan fitur pembaruan data riwayat tugas akhir dan publikasi ilmiah setiap semester disertai pelatihan ulang model, mengingat profil keahlian dan kata kunci TF-IDF saat ini masih bergantung pada data historis statis serta masih terdapat perbedaan cakupan kosakata antar dosen (124 hingga 2.171 fitur aktif).
+2. Menambahkan fitur koreksi ejaan otomatis serta mengembangkan pendekatan hibrida TF-IDF dengan model bahasa dwibahasa, mengingat pencocokan berdasarkan kesamaan kata pada TF-IDF belum mengenali sinonim berbeda ejaan, istilah baru di luar 8.332 fitur pelatihan (*Out-of-Vocabulary*), maupun salah ketik (*typo*) pada masukan pengguna.
+3. Menambahkan opsi tampilan lebih dari tiga kandidat (misalnya Top-5) pada halaman pencarian, mengingat analisis kasus gagal pada topik yang diminati banyak dosen (seperti *Business Intelligence*) memperlihatkan bahwa pembimbing relevan dapat tergeser tipis ke peringkat #4 atau #5 tepat di bawah batas Top-3.
+4. Mendiskusikan kelayakan operasional dan keberlanjutan (*sustainability*) penerapan SI-REKTA bersama pihak Departemen Sistem Informasi, agar sistem yang saat ini terbatas pada pencocokan teks judul dapat diintegrasikan sebagai modul resmi pada sistem pengajuan tugas akhir yang terhubung dengan ketersediaan kuota bimbingan dosen serta alur persetujuan koordinator tugas akhir.
 
 ---
 
 # DAFTAR PUSTAKA
 
-Bagheri, F., Buscaldi, D., & Recupero, D. R. (2025). Leveraging knowledge graphs and LLMs for content-based reviewer assignment. *Journal of Intelligent Information Systems*, 64, 349-377. https://doi.org/10.1007/s10844-025-01004-9
+Bagheri, F., Buscaldi, D., & Recupero, D. R. (2025). Leveraging knowledge graphs and LLMs for content-based reviewer assignment. *Journal of Intelligent Information Systems*, 64(1), 349-377. https://doi.org/10.1007/s10844-025-01004-9
 
 Bassani, E. (2022). ranx: A blazing-fast Python library for ranking evaluation and comparison. In *Advances in Information Retrieval: 44th European Conference on IR Research (ECIR 2022)*, Part II (pp. 259-264). Springer. https://doi.org/10.1007/978-3-030-99739-7_30
 
@@ -1107,9 +1118,9 @@ Castells, P., & Moffat, A. (2022). Offline recommender system evaluation: Challe
 
 Cifariello, P., Ferragina, P., & Ponza, M. (2019). WISER: A semantic approach for expert finding in academia based on entity linking. *Information Systems*, 82, 1-16. https://doi.org/10.1016/j.is.2018.12.003
 
-Hadhiatma, A., Azhari, A., & Suyanto, Y. (2023). A Scientific Paper Recommendation Framework Based on Multi-Topic Communities and Modified PageRank. *IEEE Access*, 11, 25303-25317. https://doi.org/10.1109/access.2023.3251189
+Hadhiatma, A., Azhari, A., & Suyanto, Y. (2023). A Scientific Paper Recommendation Framework Based on Multi-Topic Communities and Modified PageRank. *IEEE Access*, 11, 25303-25317. https://doi.org/10.1109/ACCESS.2023.3251189
 
-Jeong, C., Jang, S., Park, E., & Choi, S. (2020). A context-aware citation recommendation model with BERT and graph convolutional networks. *Scientometrics*, 124, 1907-1922. https://doi.org/10.1007/s11192-020-03561-y
+Jeong, C., Jang, S., Shin, H., Park, E., & Choi, S. (2020). A context-aware citation recommendation model with BERT and graph convolutional networks. *Scientometrics*, 124, 1907-1922. https://doi.org/10.1007/s11192-020-03561-y
 
 Krichene, W., & Rendle, S. (2022). On sampled metrics for item recommendation. *Communications of the ACM*, 65, 75-83. https://doi.org/10.1145/3535335
 
@@ -1127,11 +1138,11 @@ Salton, G., & Buckley, C. (1988). Term-weighting approaches in automatic text re
 
 Studer, S., Bui, T. B., Drescher, C., Hanuschkin, A., Winkler, L., Peters, S., & Müller, K.-R. (2021). Towards CRISP-ML(Q): A machine learning process model with quality assurance methodology. *Machine Learning and Knowledge Extraction*, 3(2), 392-413. https://doi.org/10.3390/make3020020
 
-Tang, W., Lu, T., Li, D., Gu, H., & Gu, N. (2020). Hierarchical Attentional Factorization Machines for Expert Recommendation in Community Question Answering. *IEEE Access*, 8, 35331-35343. https://doi.org/10.1109/access.2020.2974893
+Tang, W., Lu, T., Li, D., Gu, H., & Gu, N. (2020). Hierarchical Attentional Factorization Machines for Expert Recommendation in Community Question Answering. *IEEE Access*, 8, 35331-35343. https://doi.org/10.1109/ACCESS.2020.2974893
 
-Wang, W. W., Tang, T., Xia, F., Gong, Z., Chen, Z., & Liu, H. (2020). Collaborative Filtering With Network Representation Learning for Citation Recommendation. *IEEE Transactions on Big Data*, 8, 1233-1246. https://doi.org/10.1109/tbdata.2020.3034976
+Wang, W. W., Tang, T., Xia, F., Gong, Z., Chen, Z., & Liu, H. (2020). Collaborative Filtering With Network Representation Learning for Citation Recommendation. *IEEE Transactions on Big Data*, 8, 1233-1246. https://doi.org/10.1109/TBDATA.2020.3034976
 
-Zangerle, E., & Bauer, C. (2022). Evaluating recommender systems: Survey and framework. *ACM Computing Surveys*, 55. https://doi.org/10.1145/3556536
+Zangerle, E., & Bauer, C. (2022). Evaluating recommender systems: Survey and framework. *ACM Computing Surveys*, 55(8), Article 170. https://doi.org/10.1145/3556536
 
 ---
 
