@@ -565,6 +565,10 @@ Untuk memperjelas perbandingan proporsi antara dokumen riwayat TA dan publikasi 
 ![Distribusi Dokumen Training per 17 Dosen DSI](report_assets/distribusi_dokumen_dosen.png)  
 *Gambar 2.2 Distribusi Dokumen Training per 17 Dosen DSI.*
 
+Berdasarkan pola batang bertumpuk pada Gambar 2.2, konsentrasi dokumen latih terlihat kuat pada empat dosen dengan koleksi di atas 100 dokumen, yaitu Ricky Akbar, M.Kom. (188 dokumen), Prof. Surya Afnarius, Ph.D. (152 dokumen), Fajril Akbar, M.Sc. (133 dokumen), dan Husnil Kamil, M.T. (110 dokumen). Keempat dosen tersebut menyumbang 583 dari 1.186 dokumen training atau sekitar 49,16% dari keseluruhan korpus latih. Di sisi lain, penggabungan 610 publikasi ilmiah memberi tambahan informasi topik yang besar bagi dosen dengan riwayat bimbingan tugas akhir masih sedikit, seperti Adi Arga Arifnur, M.Kom. (3 TA dan 20 publikasi), Hafizah Hanim, M.Kom. (4 TA dan 25 publikasi), dan Jefril Rahmadoni, M.Kom. (13 TA dan 56 publikasi). Bagi tiga dosen berstatus *publikasi-only*, yaitu Febby Apri Wenando, M.Eng., Ph.D. (48 publikasi), Hafzatin Nurlatifa, M.Eng. (10 publikasi), dan Nisa Dwi Angresti, M.Kom. (8 publikasi), korpus publikasi menjadi sumber utama pembentuk profil keahlian agar seluruh 17 dosen tetap terwakili di dalam model.
+
+Ketimpangan volume dokumen dengan rasio 23,5 : 1 serta keberadaan tiga dosen tanpa riwayat bimbingan tugas akhir membawa implikasi langsung pada perancangan model di Bab III. Apabila digunakan algoritma klasifikasi terawasi biasa seperti *Multinomial Naive Bayes* atau SVM, peluang awal kelas (*class prior*) berisiko memihak keempat dosen berdokumen terbanyak dan menyingkirkan dosen baru berdokumen sedikit. Oleh karena itu, temuan distribusi pada Tabel 2.5 dan Gambar 2.2 menjadi landasan pemilihan pendekatan *Content-Based Filtering* berbasis TF-IDF N-Gram (1, 2) yang dipadukan dengan *mean pooling* dan normalisasi L2. Penyetaraan panjang vektor seluruh 17 profil dosen ke nilai 1 membuat ketepatan kecocokan istilah topik menjadi penentu utama peringkat rekomendasi, tidak semata-mata banyaknya jumlah dokumen historis.
+
 ---
 
 # BAB III METODOLOGI DAN PENGEMBANGAN MODEL
